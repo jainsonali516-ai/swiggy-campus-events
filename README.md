@@ -61,6 +61,10 @@ A stall is shown to students only after **both** the organiser and the Swiggy te
 
 **Reviews:** after collecting an order, a student rates it 1–5 stars (plus an optional comment). Students see each stall's rating, and the stall list shows the best-rated stalls first. The Swiggy team's **Top stalls** tab ranks stalls by sales and flags any stall that 3+ students rated below 3.5 for a food quality check.
 
+**Queue and wait time:** every stall shows how many orders are waiting and about how long a new order would take (orders ahead + 1) × the stall's **minutes per order**, which the stall owner sets. Students see this on the stall list, the stall page and the cart, with a warning when the wait is 20 minutes or more, so they can pick a shorter queue. After ordering, the order page shows how many orders are before theirs and the time left.
+
+**Stall photos:** stall owners add up to 4 photos of their stall (resized on the phone before upload). Students see them on the stall list and stall page; the Swiggy team sees them on the food-check cards for the hygiene check.
+
 **Money split for every campus order** (simulated; payments are demo only). Example for ₹100 of food:
 
 | | Amount |

@@ -125,6 +125,10 @@ transaction(() => {
     for (const [name, cat, price, veg, avail] of s.items) insItem.run(id, name, cat, price, veg, avail);
   });
 
+  // Minutes each stall takes per order (the stall owner can change this). Used for wait times.
+  const PREP = { A: 3, B: 3, C: 5, D: 4, E: 6, F: 4, G: 3, H: 5 };
+  for (const [prefix, m] of Object.entries(PREP)) db.prepare('UPDATE stalls SET prep_minutes = ? WHERE order_prefix = ?').run(m, prefix);
+
   // ---------- Event registrations (NEW-2). The main demo student is left unregistered. ----------
   const insReg = db.prepare('INSERT INTO event_registrations (event_id, student_id, roll_no, phone) VALUES (?, ?, ?, ?)');
   otherStudents.forEach((s, i) => insReg.run(eventId, s.id, s.roll, i % 3 === 0 ? `98765432${10 + i}` : null));

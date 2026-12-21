@@ -9,7 +9,8 @@ import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import RegisterSheet from '../components/RegisterSheet.jsx';
 import { ErrorBox, Card, Chip, EmptyState, Button } from '../components/ui.jsx';
-import { FilterChips, Rating, StarPicker, StallTile, VegDot } from '../components/food.jsx';
+import { FilterChips, Rating, StarPicker, StallTile, VegDot, WaitBadge } from '../components/food.jsx';
+import { photoUrl } from '../lib/photos.js';
 
 export function formatDates(start, end) {
   const f = (d, opts) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', opts);
@@ -163,7 +164,7 @@ export default function EventPage() {
                 const from = filters.veg ? s.min_veg_price : filters.nonveg ? s.min_nonveg_price : s.min_price;
                 return (
                   <Link key={s.id} to={`/e/${slug}/s/${s.id}${vegParam}`} className={`flex gap-3 rounded-card border border-line bg-white p-3 transition hover:shadow-md ${s.is_open ? '' : 'opacity-60'}`}>
-                    <StallTile tag={s.tag} />
+                    <StallTile tag={s.tag} photo={s.cover_photo_id ? photoUrl(s.id, s.cover_photo_id) : null} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="truncate text-[17px] font-extrabold">{s.name}</h3>
@@ -178,7 +179,10 @@ export default function EventPage() {
                           {s.has_veg && !s.has_nonveg ? 'Pure veg' : s.has_veg && s.has_nonveg ? 'Veg & non-veg' : s.has_nonveg ? 'Non-veg' : ''}
                         </span>
                       </div>
-                      {from != null && <p className="mt-1 text-sm font-semibold">From ₹{from}</p>}
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        {from != null && <p className="text-sm font-semibold">From ₹{from}</p>}
+                        {s.is_open ? <WaitBadge minutes={s.wait_minutes} queue={s.queue_count} /> : null}
+                      </div>
                     </div>
                   </Link>
                 );

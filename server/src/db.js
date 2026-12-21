@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS stalls (
   fssai_no      TEXT,                                  -- food licence number given by the vendor (demo data)
   swiggy_note   TEXT,                                  -- reason shown to the vendor if the Swiggy team rejects
   is_open       INTEGER NOT NULL DEFAULT 1,
+  prep_minutes  INTEGER NOT NULL DEFAULT 4,            -- the stall owner's estimate: minutes to make one order
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -169,12 +170,26 @@ CREATE TABLE IF NOT EXISTS swiggy_demo_orders (
   is_simulated    INTEGER NOT NULL DEFAULT 0,  -- 1 if cart came from cached/simulated data
   created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Photos of a stall, uploaded by its owner. Students and the Swiggy team see them.
+-- Stored in the database (small, resized JPEGs) so the demo needs no file storage.
+CREATE TABLE IF NOT EXISTS stall_photos (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  stall_id   INTEGER NOT NULL REFERENCES stalls(id),
+  mime       TEXT NOT NULL,
+  data       BLOB NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;
 
 db.exec(SCHEMA);
 
 // A database made by an older version of the app is missing the new columns.
 const stallCols = db.prepare('PRAGMA table_info(stalls)').all().map((c) => c.name);
+// Columns added later are added in place, so an existing demo database keeps working.
+if (stallCols.length && !stallCols.includes('prep_minutes')) {
+  db.exec('ALTER TABLE stalls ADD COLUMN prep_minutes INTEGER NOT NULL DEFAULT 4');
+}
 if (!stallCols.includes('swiggy_status') && !process.argv[1]?.endsWith('seed.js')) {
   console.error('\n*** The database is from an older version of the app. Run:  npm run seed  ***\n');
 }
@@ -185,6 +200,21 @@ if (!stallCols.includes('swiggy_status') && !process.argv[1]?.endsWith('seed.js'
 export const RATING_COLS = (alias = 's') => `
   (SELECT ROUND(AVG(rv.rating), 1) FROM reviews rv WHERE rv.stall_id = ${alias}.id) AS avg_rating,
   (SELECT COUNT(*) FROM reviews rv WHERE rv.stall_id = ${alias}.id) AS review_count`;
+
+// Queue size and photos for a stall (SQL snippet, used as columns in stall lists).
+//   queue_count:    orders waiting to be made (placed or preparing)
+//   cover_photo_id: the first photo, or NULL;  photo_count: how many photos
+export const QUEUE_COLS = (alias = 's') => `
+  ${alias}.prep_minutes AS prep_minutes,
+  (SELECT COUNT(*) FROM orders q WHERE q.stall_id = ${alias}.id AND q.status IN ('placed','preparing')) AS queue_count,
+  (SELECT MIN(p.id) FROM stall_photos p WHERE p.stall_id = ${alias}.id) AS cover_photo_id,
+  (SELECT COUNT(*) FROM stall_photos p WHERE p.stall_id = ${alias}.id) AS photo_count`;
+
+// Estimated minutes until a NEW order at this stall is ready: the orders ahead plus your own.
+export const waitMinutes = (queueCount, prepMinutes) => (queueCount + 1) * prepMinutes;
+
+export const photoIds = (stallId) =>
+  db.prepare('SELECT id FROM stall_photos WHERE stall_id = ? ORDER BY id').all(stallId).map((p) => p.id);
 
 export function transaction(fn) {
   db.exec('BEGIN');

@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { usePolling } from '../lib/usePolling.js';
+import { photoUrl, shrinkPhoto } from '../lib/photos.js';
 import AppShell from '../components/AppShell.jsx';
 import { Button, Card, Chip, EmptyState, ErrorBox, FullPageSpinner } from '../components/ui.jsx';
 import { BottomSheet, Rating, VegDot } from '../components/food.jsx';
@@ -325,6 +326,8 @@ export default function VendorHome() {
               )}
             </Card>
 
+            <StallExtras stall={stall} onChange={load} />
+
             {/* Tabs */}
             <div className="mt-4 grid grid-cols-2 rounded-xl bg-surface p-1 text-sm font-semibold md:mt-6 md:max-w-md">
               {[['orders', `Orders${stall.active_orders ? ` (${stall.active_orders})` : ''}`], ['menu', 'Menu & stock']].map(([key, label]) => (
@@ -339,5 +342,76 @@ export default function VendorHome() {
         )}
       </div>
     </AppShell>
+  );
+}
+
+// Stall photos (students and the Swiggy team see them) and "minutes per order" (used for students' wait times)
+function StallExtras({ stall, onChange }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [prep, setPrep] = useState(stall.prep_minutes);
+  useEffect(() => { setPrep(stall.prep_minutes); }, [stall.id, stall.prep_minutes]);
+
+  async function savePrep(m) {
+    const v = Math.max(1, Math.min(60, m));
+    setPrep(v); setError('');
+    try { await api(`/vendor/stalls/${stall.id}/prep`, { method: 'PATCH', body: { prep_minutes: v } }); onChange(); }
+    catch (e) { setError(e.message); setPrep(stall.prep_minutes); }
+  }
+  async function upload(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setBusy(true); setError('');
+    try {
+      const image = await shrinkPhoto(file);
+      await api(`/vendor/stalls/${stall.id}/photos`, { method: 'POST', body: { image } });
+      onChange();
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+  async function remove(id) {
+    setError('');
+    try { await api(`/vendor/photos/${id}`, { method: 'DELETE' }); onChange(); }
+    catch (err) { setError(err.message); }
+  }
+
+  const ids = stall.photo_ids || [];
+  return (
+    <Card className="mt-3 grid gap-4 p-4 md:grid-cols-2 md:p-6">
+      <div>
+        <h2 className="font-extrabold">📷 Stall photos <span className="text-sm font-semibold text-muted">({ids.length}/4)</span></h2>
+        <p className="text-xs text-muted">Students see them on your stall. The Swiggy team uses them for the food check.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {ids.map((id) => (
+            <div key={id} className="relative">
+              <img src={photoUrl(stall.id, id)} alt="Your stall" className="h-20 w-28 rounded-xl border border-line object-cover" />
+              <button onClick={() => remove(id)} className="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-ink text-xs font-bold text-white" aria-label="Remove photo">✕</button>
+            </div>
+          ))}
+          {ids.length < 4 && (
+            <label className={`grid h-20 w-28 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-brand/50 text-center text-xs font-semibold text-brand ${busy ? 'opacity-60' : ''}`}>
+              {busy ? 'Uploading…' : <>＋ Add photo</>}
+              <input type="file" accept="image/*" className="hidden" onChange={upload} disabled={busy} />
+            </label>
+          )}
+        </div>
+      </div>
+      <div>
+        <h2 className="font-extrabold">🕒 Minutes per order</h2>
+        <p className="text-xs text-muted">About how long one order takes you. Students see their wait time from this and the number of orders ahead.</p>
+        <div className="mt-2 flex items-center gap-3">
+          <button onClick={() => savePrep(prep - 1)} className="h-9 w-9 rounded-lg border border-line text-lg font-bold" aria-label="One minute less">−</button>
+          <span className="w-16 text-center text-xl font-extrabold">{prep} min</span>
+          <button onClick={() => savePrep(prep + 1)} className="h-9 w-9 rounded-lg border border-line text-lg font-bold" aria-label="One minute more">＋</button>
+        </div>
+        {stall.status === 'approved' && (
+          <p className="mt-2 text-sm text-muted">
+            Right now: <b className="text-ink">{stall.queue_count} order{stall.queue_count === 1 ? '' : 's'} waiting</b> · a new order waits <b className="text-ink">about {stall.wait_minutes} min</b>
+          </p>
+        )}
+      </div>
+      {error && <div className="md:col-span-2"><ErrorBox>{error}</ErrorBox></div>}
+    </Card>
   );
 }

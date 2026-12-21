@@ -1,6 +1,6 @@
 // /api/stalls/*: public stall menu (opened from the event page or a stall QR).
 import { Router } from 'express';
-import { db, RATING_COLS } from '../db.js';
+import { db, RATING_COLS, QUEUE_COLS, waitMinutes, photoIds } from '../db.js';
 
 const router = Router();
 
@@ -9,7 +9,7 @@ const router = Router();
 router.get('/:id/menu', (req, res) => {
   const stall = db.prepare(`
     SELECT s.id, s.name, s.tag, s.description, s.is_open, s.status, s.order_prefix,
-           so.name AS society_name, e.slug AS event_slug, e.name AS event_name, ${RATING_COLS('s')}
+           so.name AS society_name, e.slug AS event_slug, e.name AS event_name, ${RATING_COLS('s')}, ${QUEUE_COLS('s')}
     FROM stalls s
     JOIN events e ON e.id = s.event_id
     LEFT JOIN societies so ON so.id = s.society_id AND so.status = 'approved'
@@ -30,7 +30,20 @@ router.get('/:id/menu', (req, res) => {
     .map((r) => ({ ...r, student_name: r.student_name.split(' ')[0] }));
 
   delete stall.status;
+  stall.wait_minutes = waitMinutes(stall.queue_count, stall.prep_minutes);
+  stall.photo_ids = photoIds(stall.id);
   res.json({ stall, items, reviews });
+});
+
+// GET /api/stalls/:id/photos/:photoId: a stall photo (public, so <img> tags can load it).
+// Photos are meant to be seen: students see them on the stall page, the Swiggy team in its food checks.
+router.get('/:id/photos/:photoId', (req, res) => {
+  const photo = db.prepare('SELECT mime, data FROM stall_photos WHERE id = ? AND stall_id = ?')
+    .get(Number(req.params.photoId), Number(req.params.id));
+  if (!photo) return res.status(404).json({ error: 'Photo not found' });
+  res.set('Content-Type', photo.mime);
+  res.set('Cache-Control', 'public, max-age=86400');
+  res.send(Buffer.from(photo.data));
 });
 
 // GET /api/stalls/:id/board: PUBLIC live board. Only order numbers, no names or items.

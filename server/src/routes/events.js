@@ -1,6 +1,6 @@
 // /api/events/*: event page data (public) + student event registration (NEW-2).
 import { Router } from 'express';
-import { db, RATING_COLS } from '../db.js';
+import { db, RATING_COLS, QUEUE_COLS, waitMinutes } from '../db.js';
 import { optionalAuth, requireRole } from '../auth.js';
 import { publicFees } from '../fees.js';
 
@@ -24,7 +24,7 @@ router.get('/:slug', optionalAuth, (req, res) => {
 
   // One row per approved stall, with a summary of its published menu
   const stalls = db.prepare(`
-    SELECT s.id, s.name, s.tag, s.description, s.is_open, so.name AS society_name, ${RATING_COLS('s')},
+    SELECT s.id, s.name, s.tag, s.description, s.is_open, so.name AS society_name, ${RATING_COLS('s')}, ${QUEUE_COLS('s')},
            COUNT(m.id)                                          AS item_count,
            COALESCE(SUM(m.is_available), 0)                     AS available_count,
            COALESCE(MAX(m.is_veg = 1), 0)                       AS has_veg,
@@ -38,7 +38,8 @@ router.get('/:slug', optionalAuth, (req, res) => {
     WHERE s.event_id = ? AND s.status = 'approved'
     GROUP BY s.id
     -- Open stalls first, then the best student ratings (stalls with no reviews yet go last)
-    ORDER BY s.is_open DESC, (review_count > 0) DESC, avg_rating DESC, review_count DESC, s.name`).all(event.id);
+    ORDER BY s.is_open DESC, (review_count > 0) DESC, avg_rating DESC, review_count DESC, s.name`).all(event.id)
+    .map((s) => ({ ...s, wait_minutes: waitMinutes(s.queue_count, s.prep_minutes) }));
 
   let registration = null;
   if (req.user?.role === 'student') {

@@ -18,7 +18,10 @@ import { getConnection } from './swiggy/oauth.js';
 
 const app = express();
 app.use(cors({ origin: config.publicAppUrl }));
-app.use(express.json());
+// Stall photo uploads are bigger than normal requests (a resized photo is up to about 1.5 MB as text)
+const smallJson = express.json();
+const photoJson = express.json({ limit: '3mb' });
+app.use((req, res, next) => (/^\/api\/vendor\/stalls\/\d+\/photos$/.test(req.path) ? photoJson : smallJson)(req, res, next));
 
 // GET /api/health: proves the server and database work (used by the frontend's setup page)
 app.get('/api/health', (req, res) => {

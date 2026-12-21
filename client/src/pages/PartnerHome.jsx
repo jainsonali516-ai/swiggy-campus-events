@@ -9,7 +9,7 @@ import { api } from '../lib/api.js';
 import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import { Button, Card, Chip, EmptyState, ErrorBox, FullPageSpinner, Input } from '../components/ui.jsx';
-import { Rating } from '../components/food.jsx';
+import { Rating, StallPhotos } from '../components/food.jsx';
 
 const TABS = [['checks', 'Food checks'], ['top', 'Top stalls'], ['payments', 'Payments']];
 const TONE = { approved: 'green', pending: 'orange', rejected: 'red' };
@@ -67,6 +67,11 @@ function StallCard({ s, onDone }) {
         <div className="flex justify-between gap-2"><span className="text-muted">FSSAI licence no.</span><span className="font-mono font-semibold">{s.fssai_no || 'not given'}</span></div>
         <div className="mt-1 flex justify-between gap-2"><span className="text-muted">Menu</span><span>{s.published_items} items{s.nonveg_items ? ` · ${s.nonveg_items} non-veg` : ' · all veg'}</span></div>
       </div>
+
+      {/* Photos the stall owner uploaded: helps the hygiene check */}
+      {s.photo_ids?.length > 0
+        ? <div className="mt-3"><p className="mb-1 text-xs font-semibold text-muted">Stall photos ({s.photo_ids.length}): tap to enlarge</p><StallPhotos stallId={s.id} ids={s.photo_ids} size="h-20 w-28" /></div>
+        : <p className="mt-3 text-xs text-muted">📷 No stall photos uploaded yet</p>}
 
       {/* The two halves of the approval */}
       <div className="mt-3 flex flex-wrap gap-2 text-xs">

@@ -5,10 +5,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { useCart } from '../lib/cart.jsx';
+import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import RegisterSheet from '../components/RegisterSheet.jsx';
 import { Button, Card, EmptyState, ErrorBox, Spinner } from '../components/ui.jsx';
-import { BottomSheet, QtyStepper, VegDot } from '../components/food.jsx';
+import { BottomSheet, QtyStepper, VegDot, WaitInfo } from '../components/food.jsx';
 
 export default function CartPage() {
   const { user } = useAuth();
@@ -28,6 +29,7 @@ export default function CartPage() {
     api(`/events/${slug}`).then(setEventInfo).catch((e) => setError(e.message));
   }, [slug]);
   useEffect(() => { loadEvent(); }, [loadEvent, user]);
+  usePolling(loadEvent, 8000); // keeps the queue and wait time fresh
 
   async function placeOrder() {
     setPaying(true); setError('');
@@ -63,6 +65,7 @@ export default function CartPage() {
   const fee = eventInfo?.fees?.platform_fee ?? 3; // flat platform fee per order (kept by Swiggy, simulated)
   const toPay = cart.total + fee;
   const registered = eventInfo?.registered;
+  const live = eventInfo?.stalls?.find((s) => s.id === cart.cart.stall.id); // queue + wait time right now
   const hasSoldOut = cart.lines.some((l) => soldOutIds.includes(l.id));
 
   return (
@@ -71,6 +74,7 @@ export default function CartPage() {
         <Link to={`/e/${slug}/s/${cart.cart.stall.id}`} className="text-sm font-semibold text-muted">← Back to menu</Link>
         <h1 className="mt-2 text-2xl font-extrabold">Your cart</h1>
         <p className="text-sm text-muted">from <b className="text-ink">{cart.cart.stall.name}</b> · pick up at the stall</p>
+        {live?.is_open ? <div className="mt-3"><WaitInfo minutes={live.wait_minutes} queue={live.queue_count} prep={live.prep_minutes} stallName={live.name} /></div> : null}
 
         <Card className="mt-4 divide-y divide-line px-4">
           {cart.lines.map((l) => {

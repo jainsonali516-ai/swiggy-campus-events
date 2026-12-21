@@ -93,6 +93,14 @@ export default function OrderPage() {
           <p className="mt-2 text-sm text-muted">
             {rejected ? order.stall_name : <>Go to <b className="text-ink">{order.stall_name}</b> and show order number <b className="text-ink">#{order.order_no}</b> when it's ready.</>}
           </p>
+          {order.wait_minutes != null && (
+            <div className="mx-auto mt-3 max-w-sm rounded-xl bg-surface p-3 text-sm">
+              <p className="font-semibold">
+                {order.orders_ahead === 0 ? 'Your order is next in line' : `${order.orders_ahead} order${order.orders_ahead === 1 ? '' : 's'} before yours`}
+              </p>
+              <p className="text-muted">Ready in <b className="text-ink">about {order.wait_minutes} min</b>. We'll tell you when it's ready.</p>
+            </div>
+          )}
         </Card>
 
         {/* Ask for notification permission AFTER the order is placed (FR-17) */}

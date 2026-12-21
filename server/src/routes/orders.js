@@ -1,6 +1,6 @@
 // /api/orders/*: placing and viewing campus orders. (Vendor status changes arrive in Phase 4.)
 import { Router } from 'express';
-import { db, transaction } from '../db.js';
+import { db, transaction, waitMinutes } from '../db.js';
 import { requireAuth, requireRole } from '../auth.js';
 import { notifyOrderReady } from '../push.js';
 import { splitFor } from '../fees.js';
@@ -18,6 +18,14 @@ export function loadOrder(id) {
   if (!order) return null;
   order.items = db.prepare('SELECT item_id, name_snapshot AS name, price_snapshot AS price, qty FROM order_items WHERE order_id = ?').all(id);
   order.review = db.prepare('SELECT rating, comment, created_at FROM reviews WHERE order_id = ?').get(id) || null;
+  // While the order is waiting: how many orders at this stall are ahead of it, and about how long until it's ready
+  if (order.status === 'placed' || order.status === 'preparing') {
+    order.orders_ahead = db.prepare(`SELECT COUNT(*) AS n FROM orders
+      WHERE stall_id = ? AND status IN ('placed','preparing') AND id < ?`).get(order.stall_id, order.id).n;
+    const prep = db.prepare('SELECT prep_minutes FROM stalls WHERE id = ?').get(order.stall_id).prep_minutes;
+    order.prep_minutes = prep;
+    order.wait_minutes = waitMinutes(order.orders_ahead, prep);
+  }
   return order;
 }
 

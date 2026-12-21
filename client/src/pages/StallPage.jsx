@@ -8,7 +8,8 @@ import { useCart } from '../lib/cart.jsx';
 import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import { ErrorBox, Chip, Card, EmptyState, Button } from '../components/ui.jsx';
-import { BottomSheet, CartBar, FilterChips, QtyStepper, Rating, StallTile, VegDot } from '../components/food.jsx';
+import { BottomSheet, CartBar, FilterChips, QtyStepper, Rating, StallPhotos, StallTile, VegDot, WaitInfo } from '../components/food.jsx';
+import { photoUrl } from '../lib/photos.js';
 
 function filterItems(items, f) {
   let list = items.filter((i) => {
@@ -65,7 +66,7 @@ export default function StallPage() {
           <>
             {/* Stall header */}
             <div className="mt-3 flex gap-3">
-              <StallTile tag={stall.tag} size="h-16 w-16 text-3xl md:h-24 md:w-24 md:text-5xl" />
+              <StallTile tag={stall.tag} size="h-16 w-16 text-3xl md:h-24 md:w-24 md:text-5xl" photo={stall.photo_ids?.length ? photoUrl(stall.id, stall.photo_ids[0]) : null} />
               <div className="min-w-0">
                 <h1 className="text-2xl font-extrabold leading-tight md:text-3xl">{stall.name}</h1>
                 <p className="text-sm text-muted">{stall.tag} · {stall.event_name}</p>
@@ -77,6 +78,8 @@ export default function StallPage() {
               </div>
             </div>
             {stall.description && <p className="mt-3 text-sm text-muted">{stall.description}</p>}
+            {stall.photo_ids?.length > 0 && <div className="mt-3"><StallPhotos stallId={stall.id} ids={stall.photo_ids} /></div>}
+            {stall.is_open ? <div className="mt-3 md:max-w-2xl"><WaitInfo minutes={stall.wait_minutes} queue={stall.queue_count} prep={stall.prep_minutes} stallName={stall.name} /></div> : null}
             {data.reviews?.length > 0 && <Reviews reviews={data.reviews} />}
             {!stall.is_open && (
               <div className="mt-3 rounded-xl bg-nonveg/10 p-3 text-sm font-semibold text-nonveg">This stall is closed right now. You can browse, but not order.</div>

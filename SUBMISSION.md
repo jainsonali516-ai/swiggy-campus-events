@@ -26,6 +26,8 @@ A mobile-first web app with four roles:
 - **Organisers** (the college fest committee) run the event: they approve societies, give stalls a space, see who registered, follow orders and revenue per stall, and print QR codes for the event and every stall.
 - **The Swiggy team** checks every stall's **food licence (FSSAI)** before it can sell, and sees how the money from every order is split. A stall goes live only when **both** the organiser and the Swiggy team approve it. Its **Top stalls** tab ranks stalls by sales and flags low-rated ones for a food quality check.
 - **Reviews:** after collecting their food, students rate it 1–5 stars. Ratings appear on every stall, and the stall list shows the best-rated first.
+- **Queue and wait time:** every stall shows how many orders are ahead and about how long a new order would take, based on the stall's own "minutes per order". Long waits (20+ min) show a warning, so students can choose another stall. The order page shows orders before yours and time left.
+- **Stall photos:** stall owners upload up to 4 photos. Students see them on the stall page; the Swiggy team uses them in the food check.
 
 ## Business model: how everyone earns
 Every campus order is paid through the platform, and the money is split automatically (calculated for every order in the prototype; the payment itself is simulated). For ₹100 of food:

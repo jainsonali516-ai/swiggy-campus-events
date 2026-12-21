@@ -1,6 +1,9 @@
 // Food-specific UI pieces: veg/non-veg marker, quantity stepper, filter chips,
-// bottom sheet (pop-up from the bottom), sticky cart bar, stall emoji.
+// bottom sheet (pop-up from the bottom), sticky cart bar, stall emoji,
+// wait-time badges and stall photos.
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { photoUrl } from '../lib/photos.js';
 
 // The square veg (green dot) / non-veg (red triangle) marker used on Indian menus
 export function VegDot({ veg, size = 14 }) {
@@ -118,8 +121,39 @@ export function stallEmoji(tag = '') {
   return map.find(([k]) => t.includes(k))?.[1] || '🍽️';
 }
 
-export function StallTile({ tag, size = 'h-20 w-20 text-4xl' }) {
+export function StallTile({ tag, size = 'h-20 w-20 text-4xl', photo = null }) {
+  if (photo) return <img src={photo} alt="" className={`shrink-0 rounded-2xl object-cover ${size}`} />;
   return <div className={`grid shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-soft to-[#ffe2d1] ${size}`}>{stallEmoji(tag)}</div>;
+}
+
+// ---------- Queue and wait time ----------
+// A wait of this many minutes or more counts as "long": the student is warned before ordering.
+export const LONG_WAIT = 20;
+const waitTone = (min) => (min >= LONG_WAIT ? 'bg-nonveg/10 text-nonveg' : min >= 10 ? 'bg-[#fff4d6] text-[#8a6100]' : 'bg-ok-soft text-ok');
+
+// Small badge for stall cards: "🕒 ~9 min · 2 ahead"
+export function WaitBadge({ minutes, queue }) {
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-bold ${waitTone(minutes)}`}
+      title={`${queue} order${queue === 1 ? '' : 's'} waiting · about ${minutes} minutes for a new order`}>
+      🕒 ~{minutes} min<span className="font-semibold opacity-80">· {queue ? `${queue} ahead` : 'no queue'}</span>
+    </span>
+  );
+}
+
+// Bigger box for the stall page and cart: people ahead + time, and a warning when the wait is long
+export function WaitInfo({ minutes, queue, prep, stallName, compact = false }) {
+  const long = minutes >= LONG_WAIT;
+  return (
+    <div className={`rounded-xl p-3 text-sm ${long ? 'border border-nonveg/30 bg-nonveg/5' : 'bg-surface'}`}>
+      <p className="font-semibold">
+        {queue === 0 ? <>No queue right now 🎉</> : <>{queue} order{queue === 1 ? '' : 's'} ahead of you</>}
+        {' · '}your food would be ready in <b className={long ? 'text-nonveg' : 'text-ink'}>about {minutes} min</b>
+      </p>
+      {!compact && <p className="mt-0.5 text-xs text-muted">Based on about {prep} min per order at {stallName || 'this stall'}. It updates every few seconds.</p>}
+      {long && <p className="mt-1 text-xs font-semibold text-nonveg">⚠ Long wait right now. You may want to pick a stall with a shorter queue.</p>}
+    </div>
+  );
 }
 
 // Student rating badge: "★ 4.6 (5)". Green for 4+, orange below. "New" when there are no reviews yet.
@@ -144,5 +178,29 @@ export function StarPicker({ value, onChange }) {
           className={`text-3xl leading-none transition ${n <= value ? 'text-[#f5b400]' : 'text-line hover:text-[#f5b400]/60'}`}>★</button>
       ))}
     </div>
+  );
+}
+
+// ---------- Stall photos ----------
+// A row of photos; tap one to see it large. Used on the stall page and in the Swiggy team's food checks.
+export function StallPhotos({ stallId, ids, size = 'h-28 w-40 md:h-36 md:w-52' }) {
+  const [open, setOpen] = useState(null);
+  if (!ids?.length) return null;
+  return (
+    <>
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {ids.map((id, i) => (
+          <button key={id} onClick={() => setOpen(id)} className="shrink-0" aria-label={`Open stall photo ${i + 1}`}>
+            <img src={photoUrl(stallId, id)} alt={`Stall photo ${i + 1}`} loading="lazy" className={`rounded-xl border border-line object-cover ${size}`} />
+          </button>
+        ))}
+      </div>
+      {open && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4" onClick={() => setOpen(null)} role="dialog" aria-label="Stall photo">
+          <img src={photoUrl(stallId, open)} alt="Stall photo, large" className="max-h-[85vh] max-w-full rounded-xl" />
+          <button className="absolute right-4 top-4 rounded-full bg-white px-3 py-1.5 text-sm font-bold">Close ✕</button>
+        </div>
+      )}
+    </>
   );
 }

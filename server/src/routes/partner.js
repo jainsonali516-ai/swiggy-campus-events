@@ -32,10 +32,12 @@ router.get('/stalls', (req, res) => {
            s.fssai_no, s.order_prefix, s.created_at,
            so.name AS society_name, u.name AS owner_name, u.email AS owner_email,
            (SELECT COUNT(*) FROM menu_items m WHERE m.stall_id = s.id AND m.is_draft = 0) AS published_items,
-           (SELECT SUM(m.is_veg = 0) FROM menu_items m WHERE m.stall_id = s.id AND m.is_draft = 0) AS nonveg_items
+           (SELECT SUM(m.is_veg = 0) FROM menu_items m WHERE m.stall_id = s.id AND m.is_draft = 0) AS nonveg_items,
+           (SELECT json_group_array(p.id) FROM stall_photos p WHERE p.stall_id = s.id) AS photo_ids_json
     FROM stalls s JOIN users u ON u.id = s.owner_id LEFT JOIN societies so ON so.id = s.society_id
     ORDER BY CASE WHEN s.swiggy_status = 'pending' AND s.status != 'rejected' THEN 0 WHEN s.status = 'pending' THEN 1
-                  WHEN s.status = 'approved' THEN 2 ELSE 3 END, s.name`).all();
+                  WHEN s.status = 'approved' THEN 2 ELSE 3 END, s.name`).all()
+    .map(({ photo_ids_json, ...s }) => ({ ...s, photo_ids: JSON.parse(photo_ids_json || '[]') }));
   res.json({ stalls });
 });
 

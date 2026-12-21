@@ -1,6 +1,6 @@
 // /api/vendor/*: only vendor accounts. A vendor only ever sees and changes their OWN stall.
 import { Router } from 'express';
-import { db, RATING_COLS } from '../db.js';
+import { db, RATING_COLS, QUEUE_COLS, waitMinutes, photoIds } from '../db.js';
 import { requireRole } from '../auth.js';
 
 const router = Router();
@@ -15,7 +15,7 @@ export function ownStall(stallId, userId) {
 router.get('/dashboard', (req, res) => {
   const stalls = db.prepare(`
     SELECT s.id, s.name, s.tag, s.status, s.organiser_status, s.swiggy_status, s.swiggy_note, s.fssai_no,
-           s.is_open, s.order_prefix, so.name AS society_name, e.slug AS event_slug, ${RATING_COLS('s')},
+           s.is_open, s.order_prefix, so.name AS society_name, e.slug AS event_slug, ${RATING_COLS('s')}, ${QUEUE_COLS('s')},
            (SELECT COALESCE(SUM(o.total), 0) FROM orders o WHERE o.stall_id = s.id AND o.status != 'rejected') AS food_total,
            (SELECT COALESCE(SUM(o.vendor_payout), 0) FROM orders o WHERE o.stall_id = s.id AND o.status != 'rejected') AS vendor_payout,
            (SELECT COUNT(*) FROM orders o WHERE o.stall_id = s.id AND o.status IN ('placed','preparing','ready')) AS active_orders,
@@ -23,7 +23,8 @@ router.get('/dashboard', (req, res) => {
     FROM stalls s
     JOIN events e ON e.id = s.event_id
     LEFT JOIN societies so ON so.id = s.society_id
-    WHERE s.owner_id = ? ORDER BY s.id`).all(req.user.id);
+    WHERE s.owner_id = ? ORDER BY s.id`).all(req.user.id)
+    .map((s) => ({ ...s, wait_minutes: waitMinutes(s.queue_count, s.prep_minutes), photo_ids: photoIds(s.id) }));
   const societies = db.prepare('SELECT id, name, status FROM societies WHERE owner_id = ?').all(req.user.id);
   res.json({ stalls, societies });
 });
@@ -72,6 +73,43 @@ router.patch('/stalls/:id/open', (req, res) => {
   const value = req.body?.is_open ? 1 : 0;
   db.prepare('UPDATE stalls SET is_open = ? WHERE id = ?').run(value, stall.id);
   res.json({ is_open: value });
+});
+
+// PATCH /api/vendor/stalls/:id/prep  { prep_minutes }: how long one order takes (1-60 min).
+// Students see the wait time worked out from this and the number of orders ahead.
+router.patch('/stalls/:id/prep', (req, res) => {
+  const stall = ownStall(req.params.id, req.user.id);
+  if (!stall) return res.status(404).json({ error: 'Stall not found' });
+  const m = Number(req.body?.prep_minutes);
+  if (!Number.isInteger(m) || m < 1 || m > 60) return res.status(400).json({ error: 'Minutes per order must be a whole number from 1 to 60' });
+  db.prepare('UPDATE stalls SET prep_minutes = ? WHERE id = ?').run(m, stall.id);
+  res.json({ prep_minutes: m });
+});
+
+// POST /api/vendor/stalls/:id/photos  { image: "data:image/jpeg;base64,..." }: add a stall photo.
+// The app shrinks photos on the phone before sending, so each is small. Up to 4 photos per stall.
+const MAX_PHOTOS = 4;
+const MAX_PHOTO_BYTES = 1.5 * 1024 * 1024;
+router.post('/stalls/:id/photos', (req, res) => {
+  const stall = ownStall(req.params.id, req.user.id);
+  if (!stall) return res.status(404).json({ error: 'Stall not found' });
+  const count = db.prepare('SELECT COUNT(*) AS n FROM stall_photos WHERE stall_id = ?').get(stall.id).n;
+  if (count >= MAX_PHOTOS) return res.status(409).json({ error: `You can add up to ${MAX_PHOTOS} photos. Remove one first.` });
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(req.body?.image || ''));
+  if (!m) return res.status(400).json({ error: 'Please choose a JPG, PNG or WebP photo' });
+  const data = Buffer.from(m[2], 'base64');
+  if (data.length === 0 || data.length > MAX_PHOTO_BYTES) return res.status(413).json({ error: 'This photo is too large. Please choose a smaller one.' });
+  const info = db.prepare('INSERT INTO stall_photos (stall_id, mime, data) VALUES (?, ?, ?)').run(stall.id, m[1], data);
+  res.status(201).json({ id: Number(info.lastInsertRowid), photo_ids: photoIds(stall.id) });
+});
+
+// DELETE /api/vendor/photos/:id: remove one of your own stall's photos
+router.delete('/photos/:id', (req, res) => {
+  const photo = db.prepare(`SELECT p.id, p.stall_id FROM stall_photos p JOIN stalls s ON s.id = p.stall_id
+    WHERE p.id = ? AND s.owner_id = ?`).get(Number(req.params.id), req.user.id);
+  if (!photo) return res.status(404).json({ error: 'Photo not found' });
+  db.prepare('DELETE FROM stall_photos WHERE id = ?').run(photo.id);
+  res.json({ photo_ids: photoIds(photo.stall_id) });
 });
 
 // =====================================================================
