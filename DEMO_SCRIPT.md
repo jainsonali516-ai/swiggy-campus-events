@@ -11,7 +11,7 @@ This follows the video plan in PRD §16, with about 15 s added for "Order from S
    ```bash
    npm run seed
    ```
-   This puts everything back to the start: 16 sample orders, **student@demo.in not registered yet**, and the **Music Society** and **Slice of Heaven** stall waiting for approval (Slice of Heaven needs both the organiser and the Swiggy team).
+   This puts everything back to the start: 39 sample orders and 23 student reviews, **student@demo.in not registered yet**, and the **Music Society** and **Slice of Heaven** stall waiting for approval (Slice of Heaven needs both the organiser and the Swiggy team).
 2. **Start the app** with `npm run dev`, then open http://localhost:5173.
 3. **Check that Swiggy is connected.** Log in as **organiser@demo.in**, open the **Swiggy** tab, and check that it says **Connected**. If it doesn't, click **Connect Swiggy** and sign in with the team account's phone and OTP.
    The connection lasts 5 days and renews itself.
@@ -71,7 +71,9 @@ This follows the video plan in PRD §16, with about 15 s added for "Order from S
    > "The college runs the fest. The organiser approves clubs and gives each stall a space."
 5. **Swiggy team** window → **Food checks** tab. Show the **FSSAI licence number** on Slice of Heaven and tap **Approve food check**. Show it appear on the student's event page.
    > "Swiggy checks every stall's food licence. A stall goes live only when both approve."
-6. Open the **Payments** tab.
+6. Open the **Top stalls** tab: stalls ranked by sales with student ratings. **Shake It Up** is flagged: "needs a food quality check".
+   > "Students rate their food after collecting it. Swiggy sees the best sellers and spots bad food early."
+7. Open the **Payments** tab.
    > "Every order is split automatically: on ₹100 of food, the student pays ₹103, Swiggy keeps ₹10, the organiser gets ₹3 and the stall gets ₹90. The money is simulated in this prototype."
 
 ### 2:35–3:05 · Swiggy MCP: menu import *(vendor window)*
@@ -111,6 +113,7 @@ Show the "What is real vs simulated" table below.
 | **NEW-2:** students must register for the event before ordering, checked on the server | **Real** |
 | Organiser approvals, registered students list, stats, QR codes | **Real** |
 | Two approvals per stall: organiser (stall space) + Swiggy team (FSSAI food licence check) | **Real** (licence numbers are sample data) |
+| Student reviews (1–5 stars after collecting), stall ratings, stalls sorted by rating, Swiggy team's top stalls and low-rating warning | **Real** (past reviews are sample data) |
 | Money split per order: ₹3 platform fee + 7% to Swiggy, 3% to the organiser, the rest to the stall | **Real calculation**, but the money is **simulated** |
 | Swiggy menu import for vendors | **Real**: Swiggy MCP search and menu calls through the team's Swiggy account. If Swiggy can't be reached, it uses cached real Swiggy menus, clearly labelled **"Simulated Swiggy data"** |
 | **NEW-3:** "Order from Swiggy" search, menu, cart and bill | **Real**: live Swiggy MCP, using the team's Swiggy cart |
@@ -141,6 +144,7 @@ Show the "What is real vs simulated" table below.
 | MCP onboarding: live search, menu, import as drafts, prices required before publishing; manual add still works when Swiggy is down | ✅ |
 | Organiser: approve or reject stalls and societies; QR codes open the right pages | ✅ |
 | NEW-1: a stall can't link to a pending society; it can once the organiser approves | ✅ |
+| Reviews: only after collecting, once per order, only your own; rating updates the stall; list sorted by rating; top stalls ranked by sales; low-rated stall flagged | ✅ |
 | Swiggy team: a stall is hidden until both the organiser and the Swiggy team approve; either one rejecting hides it; each role is blocked from the other's pages; new stalls need a 14-digit FSSAI number; the money split adds up | ✅ |
 | NEW-2: an unregistered student can't order (server returns NOT_REGISTERED) | ✅ |
 | NEW-3: no real Swiggy order can be placed (allow-list; Swiggy cart empty after testing) | ✅ |

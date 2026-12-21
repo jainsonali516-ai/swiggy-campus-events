@@ -3,7 +3,7 @@
 //
 // Creates: 1 event (3-day fest), 3 approved societies + 1 pending,
 // 8 stalls (7 approved, 1 pending), Indian campus menus, demo accounts,
-// some event registrations and some orders, so every screen has data.
+// some event registrations, orders and student reviews, so every screen has data.
 // All of this is SIMULATED seed data.
 import bcrypt from 'bcryptjs';
 import { config } from './config.js';
@@ -136,6 +136,39 @@ transaction(() => {
   const insOI = db.prepare('INSERT INTO order_items (order_id, item_id, name_snapshot, price_snapshot, qty) VALUES (?, ?, ?, ?, ?)');
   const itemsOf = (stallId) => db.prepare('SELECT * FROM menu_items WHERE stall_id = ? AND is_available = 1').all(stallId);
 
+  // ---------- Yesterday: collected orders WITH student reviews (ratings for the stall list) ----------
+  // [stall prefix, [rating, comment|null], ...]. Shake It Up gets low ratings, so the Swiggy
+  // team's "Top stalls" tab shows a food quality warning in the demo.
+  const insReview = db.prepare('INSERT INTO reviews (order_id, stall_id, student_id, rating, comment, created_at) VALUES (?, ?, ?, ?, ?, datetime(\'now\', ?))');
+  const pastReviews = [
+    ['A', [5, 'Best cutting chai on campus!'], [4, null], [5, 'Cheese Maggi was perfect after the dance show'], [4, null]],
+    ['B', [4, 'Pani puri was super fresh'], [5, null], [4, null]],
+    ['C', [4, 'Chicken momos were hot and juicy'], [3, null], [4, null]],
+    ['D', [5, 'Huge portion, tasted like Hyderabad'], [5, null], [4, null], [5, null], [4, 'Worth the price']],
+    ['E', [4, 'Crispy dosa, good chutney'], [4, null]],
+    ['F', [3, null], [4, 'Paneer tikka roll was good']],
+    ['G', [3, null], [2, 'Shake was watery and not cold'], [3, null], [2, 'Waited 20 minutes for a lassi']],
+  ];
+  const seqByStall = {};
+  let k = 0;
+  for (const [prefix, ...reviews] of pastReviews) {
+    const stallId = stallIds[prefix];
+    const menu = itemsOf(stallId);
+    for (const [rating, comment] of reviews) {
+      const seq = (seqByStall[prefix] = (seqByStall[prefix] || 0) + 1);
+      const m = menu[k % menu.length];
+      const studentId = otherStudents[k % otherStudents.length].id;
+      const ago = `-${26 - (k % 6)} hours`;
+      const sp = splitFor(m.price);
+      const orderId = Number(insOrder.run(stallId, studentId, seq, `${prefix}-${String(seq).padStart(3, '0')}`, 'collected', m.price,
+        sp.platform_fee, sp.swiggy_commission, sp.organiser_share, sp.vendor_payout, ago, ago).lastInsertRowid);
+      insOI.run(orderId, m.id, m.name, m.price, 1);
+      insReview.run(orderId, stallId, studentId, rating, comment, ago);
+      k++;
+    }
+  }
+
+  // ---------- Today ----------
   // [stall prefix, status, minutes ago]
   const sampleOrders = [
     ['A', 'collected', 95], ['A', 'collected', 80], ['A', 'ready', 9], ['A', 'preparing', 5], ['A', 'placed', 2],
@@ -144,7 +177,6 @@ transaction(() => {
     ['D', 'collected', 50], ['D', 'collected', 40], ['D', 'ready', 8],
     ['E', 'preparing', 7], ['F', 'collected', 30], ['G', 'placed', 1],
   ];
-  const seqByStall = {};
   sampleOrders.forEach(([prefix, status, minsAgo], i) => {
     const stallId = stallIds[prefix];
     const seq = (seqByStall[prefix] = (seqByStall[prefix] || 0) + 1);
@@ -172,7 +204,7 @@ transaction(() => {
 const count = (t) => db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n;
 console.log('Seeded database at', config.dbFile);
 console.log(`  users ${count('users')}, events ${count('events')}, societies ${count('societies')}, stalls ${count('stalls')},`
-  + ` menu items ${count('menu_items')}, registrations ${count('event_registrations')}, orders ${count('orders')}`);
+  + ` menu items ${count('menu_items')}, registrations ${count('event_registrations')}, orders ${count('orders')}, reviews ${count('reviews')}`);
 console.log(`\nDemo logins (password for all: ${DEMO_PASSWORD})`);
 console.log('  organiser@demo.in   organiser');
 console.log('  swiggy@demo.in      Swiggy team (food licence checks + money split)');

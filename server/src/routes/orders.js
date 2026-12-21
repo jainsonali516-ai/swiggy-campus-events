@@ -17,6 +17,7 @@ export function loadOrder(id) {
     WHERE o.id = ?`).get(id);
   if (!order) return null;
   order.items = db.prepare('SELECT item_id, name_snapshot AS name, price_snapshot AS price, qty FROM order_items WHERE order_id = ?').all(id);
+  order.review = db.prepare('SELECT rating, comment, created_at FROM reviews WHERE order_id = ?').get(id) || null;
   return order;
 }
 
@@ -116,6 +117,23 @@ router.patch('/:id/status', requireRole('vendor'), async (req, res) => {
     notifyOrderReady(updated).catch((err) => console.error('[push] failed:', err.message)); // don't make the vendor wait
   }
   res.json({ order: updated });
+});
+
+// POST /api/orders/:id/review  { rating: 1-5, comment? }: the student who placed the order,
+// only after collecting it, once per order. Ratings are shown on the stall list and stall page.
+router.post('/:id/review', requireRole('student'), (req, res) => {
+  const order = db.prepare('SELECT * FROM orders WHERE id = ? AND student_id = ?').get(Number(req.params.id), req.user.id);
+  if (!order) return res.status(404).json({ error: 'Order not found' });
+  if (order.status !== 'collected') return res.status(409).json({ error: 'You can review an order after you collect it' });
+  const rating = Number(req.body?.rating);
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return res.status(400).json({ error: 'Pick 1 to 5 stars' });
+  const comment = String(req.body?.comment || '').trim().slice(0, 200) || null;
+  if (db.prepare('SELECT 1 FROM reviews WHERE order_id = ?').get(order.id)) {
+    return res.status(409).json({ error: 'You already reviewed this order' });
+  }
+  db.prepare('INSERT INTO reviews (order_id, stall_id, student_id, rating, comment) VALUES (?, ?, ?, ?, ?)')
+    .run(order.id, order.stall_id, req.user.id, rating, comment);
+  res.status(201).json({ review: db.prepare('SELECT rating, comment, created_at FROM reviews WHERE order_id = ?').get(order.id) });
 });
 
 // GET /api/orders/mine: the student's own orders, newest first

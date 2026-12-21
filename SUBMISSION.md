@@ -24,7 +24,8 @@ A mobile-first web app with four roles:
 - **Students** scan the event QR code, browse approved stalls and filter them (veg, price, available now). They register for the event once, order with a demo payment, and get a big order number. When the stall marks the order ready, a **push notification** arrives, even if the app is closed. A **live board** at each stall shows order numbers as they become ready.
 - **Stall owners (vendors)** see orders arrive live and move each one through accept → preparing → ready → collected, or reject it with a reason. They mark items sold out, and students see the change within about 5 seconds. They can **import their menu from Swiggy** to get started quickly.
 - **Organisers** (the college fest committee) run the event: they approve societies, give stalls a space, see who registered, follow orders and revenue per stall, and print QR codes for the event and every stall.
-- **The Swiggy team** checks every stall's **food licence (FSSAI)** before it can sell, and sees how the money from every order is split. A stall goes live only when **both** the organiser and the Swiggy team approve it.
+- **The Swiggy team** checks every stall's **food licence (FSSAI)** before it can sell, and sees how the money from every order is split. A stall goes live only when **both** the organiser and the Swiggy team approve it. Its **Top stalls** tab ranks stalls by sales and flags low-rated ones for a food quality check.
+- **Reviews:** after collecting their food, students rate it 1–5 stars. Ratings appear on every stall, and the stall list shows the best-rated first.
 
 ## Business model: how everyone earns
 Every campus order is paid through the platform, and the money is split automatically (calculated for every order in the prototype; the payment itself is simulated). For ₹100 of food:
@@ -63,6 +64,7 @@ We connect to Swiggy's official **MCP Food server** (`mcp.swiggy.com/food`). A t
   - push notifications (on HTTPS or localhost, with permission)
   - society and stall approvals (stalls need both the organiser and the Swiggy team), event registration and QR codes
   - the money split worked out for every order (the money itself is simulated)
+  - student reviews, stall ratings and the top-stalls ranking
   - Swiggy search, menus, cart and bill.
 - **Simulated:**
   - payment (labelled **"Demo payment"**)
@@ -82,7 +84,7 @@ The full table is in [DEMO_SCRIPT.md](DEMO_SCRIPT.md#what-is-real-vs-simulated).
   - prices are always taken from the server
   - each order saves the item names and prices as they were at the time.
 - **Live updates:** the app polls every 3–5 seconds, plus Web Push (VAPID) for "order ready".
-- **Testing:** an automated walk-through of every acceptance criterion (74 checks, all passing), covering the server and the screens at phone size.
+- **Testing:** an automated walk-through of every acceptance criterion (84 checks, all passing), covering the server and the screens at phone size.
 
 ## Limitations (honest)
 - "Order from Swiggy" uses **one shared team account**, so all students share one Swiggy cart. That's fine for a demo but not for real use; it would need per-user Swiggy sign-in or a partner API.

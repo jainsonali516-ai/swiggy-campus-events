@@ -121,3 +121,28 @@ export function stallEmoji(tag = '') {
 export function StallTile({ tag, size = 'h-20 w-20 text-4xl' }) {
   return <div className={`grid shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-soft to-[#ffe2d1] ${size}`}>{stallEmoji(tag)}</div>;
 }
+
+// Student rating badge: "★ 4.6 (5)". Green for 4+, orange below. "New" when there are no reviews yet.
+export function Rating({ avg, count, big = false }) {
+  if (!count) return <span className={`inline-flex items-center rounded-md bg-surface px-1.5 py-0.5 font-semibold text-muted ${big ? 'text-sm' : 'text-xs'}`}>New</span>;
+  const good = avg >= 4;
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-bold text-white ${good ? 'bg-ok' : avg >= 3 ? 'bg-[#e0a800]' : 'bg-nonveg'} ${big ? 'text-sm' : 'text-xs'}`}
+      title={`${avg} out of 5 from ${count} student review${count === 1 ? '' : 's'}`}>
+      ★ {Number(avg).toFixed(1)}<span className="font-semibold opacity-90">({count})</span>
+    </span>
+  );
+}
+
+// Tap-to-rate stars (1-5)
+export function StarPicker({ value, onChange }) {
+  return (
+    <div className="flex gap-1" role="radiogroup" aria-label="Rating">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} star${n > 1 ? 's' : ''}`}
+          onClick={() => onChange(n)}
+          className={`text-3xl leading-none transition ${n <= value ? 'text-[#f5b400]' : 'text-line hover:text-[#f5b400]/60'}`}>★</button>
+      ))}
+    </div>
+  );
+}

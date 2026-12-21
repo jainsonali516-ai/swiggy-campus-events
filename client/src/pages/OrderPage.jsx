@@ -8,6 +8,7 @@ import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import { Card, ErrorBox, FullPageSpinner } from '../components/ui.jsx';
 import NotifyCard from '../components/NotifyCard.jsx';
+import { StarPicker } from '../components/food.jsx';
 
 const STEPS = [
   { key: 'placed', label: 'Order placed', sub: 'Waiting for the stall to accept' },
@@ -145,6 +146,8 @@ export default function OrderPage() {
           <p className="mt-2 text-xs text-faint">Placed at {timeOf(order.created_at)}</p>
         </Card>
 
+        {order.status === 'collected' && <ReviewCard order={order} onSaved={load} />}
+
         {!finished && (
           <Link to={`/board/${order.stall_id}`} className="block rounded-card border border-line bg-white py-3 text-center text-sm font-semibold">
             📺 See {order.stall_name}'s live board
@@ -156,5 +159,47 @@ export default function OrderPage() {
         {error && <p className="text-center text-xs text-muted">Connection problem, retrying…</p>}
       </div>
     </AppShell>
+  );
+}
+
+// After collecting: rate the food (1-5 stars + optional comment). Once per order.
+// Ratings decide the order of stalls on the event page.
+function ReviewCard({ order, onSaved }) {
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  if (order.review) {
+    return (
+      <Card className="p-4 text-sm">
+        <p className="font-extrabold">Thanks for your review!</p>
+        <p className="mt-1"><span className="text-lg text-[#f5b400]">{'★'.repeat(order.review.rating)}</span><span className="text-lg text-line">{'★'.repeat(5 - order.review.rating)}</span>
+          {order.review.comment && <span className="text-muted"> "{order.review.comment}"</span>}</p>
+      </Card>
+    );
+  }
+  async function save() {
+    setBusy(true); setError('');
+    try { await api(`/orders/${order.id}/review`, { method: 'POST', body: { rating, comment } }); await onSaved(); }
+    catch (e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
+  return (
+    <Card className="border-brand/40 p-4">
+      <p className="font-extrabold">How was your food from {order.stall_name}?</p>
+      <p className="text-xs text-muted">Your rating helps other students pick a stall.</p>
+      <div className="mt-2"><StarPicker value={rating} onChange={setRating} /></div>
+      {rating > 0 && (
+        <>
+          <textarea rows={2} maxLength={200} value={comment} onChange={(e) => setComment(e.target.value)}
+            placeholder="Anything to add? (optional)" className="mt-2 w-full rounded-xl border border-line px-3 py-2 text-sm outline-none focus:border-brand" />
+          {error && <p className="mt-1 text-sm text-nonveg">{error}</p>}
+          <button onClick={save} disabled={busy} className="mt-2 w-full rounded-xl bg-brand py-2.5 font-semibold text-white disabled:opacity-60">
+            {busy ? 'Saving…' : 'Submit review'}
+          </button>
+        </>
+      )}
+    </Card>
   );
 }

@@ -1,6 +1,6 @@
 // /api/stalls/*: public stall menu (opened from the event page or a stall QR).
 import { Router } from 'express';
-import { db } from '../db.js';
+import { db, RATING_COLS } from '../db.js';
 
 const router = Router();
 
@@ -9,7 +9,7 @@ const router = Router();
 router.get('/:id/menu', (req, res) => {
   const stall = db.prepare(`
     SELECT s.id, s.name, s.tag, s.description, s.is_open, s.status, s.order_prefix,
-           so.name AS society_name, e.slug AS event_slug, e.name AS event_name
+           so.name AS society_name, e.slug AS event_slug, e.name AS event_name, ${RATING_COLS('s')}
     FROM stalls s
     JOIN events e ON e.id = s.event_id
     LEFT JOIN societies so ON so.id = s.society_id AND so.status = 'approved'
@@ -23,8 +23,14 @@ router.get('/:id/menu', (req, res) => {
     FROM menu_items WHERE stall_id = ? AND is_draft = 0
     ORDER BY category, id`).all(stall.id);
 
+  // Latest written reviews (first name only, for privacy)
+  const reviews = db.prepare(`SELECT rv.rating, rv.comment, rv.created_at, u.name AS student_name
+    FROM reviews rv JOIN users u ON u.id = rv.student_id
+    WHERE rv.stall_id = ? AND rv.comment IS NOT NULL ORDER BY rv.id DESC LIMIT 3`).all(stall.id)
+    .map((r) => ({ ...r, student_name: r.student_name.split(' ')[0] }));
+
   delete stall.status;
-  res.json({ stall, items });
+  res.json({ stall, items, reviews });
 });
 
 // GET /api/stalls/:id/board: PUBLIC live board. Only order numbers, no names or items.

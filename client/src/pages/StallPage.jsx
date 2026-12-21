@@ -8,7 +8,7 @@ import { useCart } from '../lib/cart.jsx';
 import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import { ErrorBox, Chip, Card, EmptyState, Button } from '../components/ui.jsx';
-import { BottomSheet, CartBar, FilterChips, QtyStepper, StallTile, VegDot } from '../components/food.jsx';
+import { BottomSheet, CartBar, FilterChips, QtyStepper, Rating, StallTile, VegDot } from '../components/food.jsx';
 
 function filterItems(items, f) {
   let list = items.filter((i) => {
@@ -69,13 +69,24 @@ export default function StallPage() {
               <div className="min-w-0">
                 <h1 className="text-2xl font-extrabold leading-tight md:text-3xl">{stall.name}</h1>
                 <p className="text-sm text-muted">{stall.tag} · {stall.event_name}</p>
-                <div className="mt-1 flex flex-wrap gap-1.5">
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <Rating avg={stall.avg_rating} count={stall.review_count} />
                   {stall.is_open ? <Chip tone="green">Open now</Chip> : <Chip tone="red">Closed</Chip>}
                   {stall.society_name ? <Chip tone="orange">by {stall.society_name}</Chip> : <Chip>Outside vendor</Chip>}
                 </div>
               </div>
             </div>
             {stall.description && <p className="mt-3 text-sm text-muted">{stall.description}</p>}
+            {data.reviews?.length > 0 && (
+              <div className="mt-3 rounded-xl bg-surface p-3">
+                <p className="text-xs font-bold uppercase tracking-wide text-muted">What students say</p>
+                <ul className="mt-1.5 space-y-1.5 text-sm md:grid md:grid-cols-3 md:gap-3 md:space-y-0">
+                  {data.reviews.map((r, i) => (
+                    <li key={i}><span className="font-bold text-[#c98f00]">{'★'.repeat(r.rating)}</span> "{r.comment}" <span className="text-xs text-muted">· {r.student_name}</span></li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {!stall.is_open && (
               <div className="mt-3 rounded-xl bg-nonveg/10 p-3 text-sm font-semibold text-nonveg">This stall is closed right now. You can browse, but not order.</div>
             )}

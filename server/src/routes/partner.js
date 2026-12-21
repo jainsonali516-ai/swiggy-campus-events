@@ -4,7 +4,7 @@
 //   2. sees how the money from each order is split (SIMULATED: payments are demo only)
 // It does NOT manage the event, societies, students or QR codes: that stays with the organiser.
 import { Router } from 'express';
-import { db } from '../db.js';
+import { db, RATING_COLS } from '../db.js';
 import { requireRole } from '../auth.js';
 import { decideStall } from '../stallApproval.js';
 import { FEES } from '../fees.js';
@@ -54,6 +54,23 @@ router.post('/stalls/:id/reject', (req, res) => {
   const result = decideStall(Number(req.params.id), 'swiggy', 'rejected', reason);
   if (!result) return res.status(404).json({ error: 'Not found' });
   res.json(result);
+});
+
+// GET /api/partner/top-stalls: live stalls ranked by sales, with student ratings.
+// Low ratings (below 3.5 with at least 3 reviews) are flagged for a food quality check.
+router.get('/top-stalls', (req, res) => {
+  const stalls = db.prepare(`
+    SELECT s.id, s.name, s.tag, so.name AS society_name, ${RATING_COLS('s')},
+           (SELECT COUNT(*) FROM orders o WHERE o.stall_id = s.id AND o.${PAID}) AS orders,
+           (SELECT COALESCE(SUM(o.total), 0) FROM orders o WHERE o.stall_id = s.id AND o.${PAID}) AS food_total,
+           (SELECT COALESCE(SUM(o.platform_fee + o.swiggy_commission), 0) FROM orders o WHERE o.stall_id = s.id AND o.${PAID}) AS swiggy_earned,
+           (SELECT rv.comment FROM reviews rv WHERE rv.stall_id = s.id AND rv.rating <= 2 AND rv.comment IS NOT NULL ORDER BY rv.id DESC LIMIT 1) AS latest_complaint
+    FROM stalls s LEFT JOIN societies so ON so.id = s.society_id
+    WHERE s.status = 'approved'
+    ORDER BY food_total DESC, orders DESC, s.name`).all();
+  res.json({
+    stalls: stalls.map((s, i) => ({ ...s, rank: i + 1, needs_check: s.review_count >= 3 && s.avg_rating < 3.5 })),
+  });
 });
 
 // GET /api/partner/payments: where the money from campus orders goes (SIMULATED)

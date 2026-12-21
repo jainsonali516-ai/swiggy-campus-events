@@ -9,7 +9,7 @@ import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import RegisterSheet from '../components/RegisterSheet.jsx';
 import { ErrorBox, Card, Chip, EmptyState, Button } from '../components/ui.jsx';
-import { FilterChips, StallTile, VegDot } from '../components/food.jsx';
+import { FilterChips, Rating, StallTile, VegDot } from '../components/food.jsx';
 
 export function formatDates(start, end) {
   const f = (d, opts) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', opts);
@@ -140,7 +140,7 @@ export default function EventPage() {
             {/* Filters + stall list */}
             <div className="mt-6 flex items-end justify-between md:mt-8">
               <h2 className="text-lg font-extrabold md:text-2xl">Food stalls</h2>
-              <span className="text-xs text-muted">{stalls.length} of {data.stalls.length}</span>
+              <span className="text-xs text-muted">{stalls.length} of {data.stalls.length} · best rated first</span>
             </div>
             <div className="mt-3"><FilterChips filters={filters} onChange={setFilters} /></div>
 
@@ -162,7 +162,7 @@ export default function EventPage() {
                         <h3 className="truncate text-[17px] font-extrabold">{s.name}</h3>
                         {s.is_open ? <Chip tone="green">Open</Chip> : <Chip tone="red">Closed</Chip>}
                       </div>
-                      <p className="truncate text-sm text-muted">{s.tag}</p>
+                      <p className="flex items-center gap-2 truncate text-sm text-muted"><Rating avg={s.avg_rating} count={s.review_count} />{s.tag}</p>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
                         {s.society_name ? <Chip tone="orange">by {s.society_name}</Chip> : <Chip>Outside vendor</Chip>}
                         <span className="inline-flex items-center gap-1 text-muted">

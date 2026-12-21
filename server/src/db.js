@@ -134,6 +134,18 @@ CREATE TABLE IF NOT EXISTS event_registrations (
   UNIQUE (event_id, student_id)
 );
 
+-- Student reviews: one per COLLECTED order, 1-5 stars + optional comment.
+-- Stall ratings (shown to students, used to sort the stall list) are the average of these.
+CREATE TABLE IF NOT EXISTS reviews (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id   INTEGER NOT NULL UNIQUE REFERENCES orders(id),
+  stall_id   INTEGER NOT NULL REFERENCES stalls(id),
+  student_id INTEGER NOT NULL REFERENCES users(id),
+  rating     INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment    TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 -- One row only (id = 1): the team's single Swiggy connection. Server-side only.
 CREATE TABLE IF NOT EXISTS swiggy_connection (
   id            INTEGER PRIMARY KEY CHECK (id = 1),
@@ -168,6 +180,12 @@ if (!stallCols.includes('swiggy_status') && !process.argv[1]?.endsWith('seed.js'
 }
 
 // Small helper: run a function inside a transaction (all-or-nothing).
+// Average rating and number of reviews for a stall (SQL snippet, used as columns in stall lists).
+// The average is rounded to 1 decimal, e.g. 4.3. NULL when the stall has no reviews yet.
+export const RATING_COLS = (alias = 's') => `
+  (SELECT ROUND(AVG(rv.rating), 1) FROM reviews rv WHERE rv.stall_id = ${alias}.id) AS avg_rating,
+  (SELECT COUNT(*) FROM reviews rv WHERE rv.stall_id = ${alias}.id) AS review_count`;
+
 export function transaction(fn) {
   db.exec('BEGIN');
   try {

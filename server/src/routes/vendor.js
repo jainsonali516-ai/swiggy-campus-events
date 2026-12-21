@@ -1,6 +1,6 @@
 // /api/vendor/*: only vendor accounts. A vendor only ever sees and changes their OWN stall.
 import { Router } from 'express';
-import { db } from '../db.js';
+import { db, RATING_COLS } from '../db.js';
 import { requireRole } from '../auth.js';
 
 const router = Router();
@@ -15,7 +15,7 @@ export function ownStall(stallId, userId) {
 router.get('/dashboard', (req, res) => {
   const stalls = db.prepare(`
     SELECT s.id, s.name, s.tag, s.status, s.organiser_status, s.swiggy_status, s.swiggy_note, s.fssai_no,
-           s.is_open, s.order_prefix, so.name AS society_name, e.slug AS event_slug,
+           s.is_open, s.order_prefix, so.name AS society_name, e.slug AS event_slug, ${RATING_COLS('s')},
            (SELECT COALESCE(SUM(o.total), 0) FROM orders o WHERE o.stall_id = s.id AND o.status != 'rejected') AS food_total,
            (SELECT COALESCE(SUM(o.vendor_payout), 0) FROM orders o WHERE o.stall_id = s.id AND o.status != 'rejected') AS vendor_payout,
            (SELECT COUNT(*) FROM orders o WHERE o.stall_id = s.id AND o.status IN ('placed','preparing','ready')) AS active_orders,

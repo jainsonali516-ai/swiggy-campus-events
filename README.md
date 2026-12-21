@@ -53,6 +53,8 @@ Event: **Utsav '26**. Its slug is `utsav-2026` and its page is `/e/utsav-2026`.
 
 A stall is shown to students only after **both** the organiser and the Swiggy team approve it.
 
+**Reviews:** after collecting an order, a student rates it 1–5 stars (plus an optional comment). Students see each stall's rating, and the stall list shows the best-rated stalls first. The Swiggy team's **Top stalls** tab ranks stalls by sales and flags any stall that 3+ students rated below 3.5 for a food quality check.
+
 **Money split for every campus order** (simulated; payments are demo only). Example for ₹100 of food:
 
 | | Amount |

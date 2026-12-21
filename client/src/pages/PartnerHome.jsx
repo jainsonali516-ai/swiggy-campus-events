@@ -9,8 +9,9 @@ import { api } from '../lib/api.js';
 import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import { Button, Card, Chip, EmptyState, ErrorBox, FullPageSpinner, Input } from '../components/ui.jsx';
+import { Rating } from '../components/food.jsx';
 
-const TABS = [['checks', 'Food checks'], ['payments', 'Payments']];
+const TABS = [['checks', 'Food checks'], ['top', 'Top stalls'], ['payments', 'Payments']];
 const TONE = { approved: 'green', pending: 'orange', rejected: 'red' };
 const WORD = { approved: 'approved', pending: 'waiting', rejected: 'rejected' };
 const rupees = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
@@ -134,6 +135,66 @@ function FoodChecks() {
   );
 }
 
+// ---------------- Top stalls ----------------
+// Live stalls ranked by sales, with student ratings. Low-rated stalls get a food quality warning.
+function TopStalls() {
+  const { data, error, load } = useLoad('/partner/top-stalls', 10000);
+  if (!data) return error ? <ErrorBox onRetry={load}>{error}</ErrorBox> : <FullPageSpinner />;
+  const list = data.stalls;
+  const max = Math.max(1, ...list.map((s) => s.food_total));
+  const flagged = list.filter((s) => s.needs_check);
+  const medal = ['🥇', '🥈', '🥉'];
+
+  return (
+    <div className="space-y-4">
+      {flagged.length > 0 && (
+        <div className="rounded-card border border-nonveg/30 bg-nonveg/5 p-4 text-sm">
+          <p className="font-extrabold text-nonveg">⚠ {flagged.length} stall{flagged.length > 1 ? 's need' : ' needs'} a food quality check</p>
+          {flagged.map((s) => (
+            <p key={s.id} className="mt-1"><b>{s.name}</b>: rated {s.avg_rating} by {s.review_count} students{s.latest_complaint ? <> · latest complaint: "{s.latest_complaint}"</> : null}</p>
+          ))}
+          <p className="mt-1 text-xs text-muted">Visit the stall, or withdraw its approval on the Food checks tab.</p>
+        </div>
+      )}
+
+      {/* Top 3 */}
+      <div className="grid gap-3 md:grid-cols-3">
+        {list.slice(0, 3).map((s, i) => (
+          <Card key={s.id} className={`p-4 ${i === 0 ? 'border-brand/50 bg-brand-soft' : ''}`}>
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-3xl">{medal[i]}</span>
+              <Rating avg={s.avg_rating} count={s.review_count} />
+            </div>
+            <h3 className="mt-1 text-lg font-extrabold">{s.name}</h3>
+            <p className="text-xs text-muted">{s.tag}{s.society_name ? ` · by ${s.society_name}` : ''}</p>
+            <p className="mt-2 text-2xl font-extrabold">{rupees(s.food_total)}</p>
+            <p className="text-xs text-muted">{s.orders} orders · Swiggy earned {rupees(s.swiggy_earned)}</p>
+          </Card>
+        ))}
+      </div>
+
+      {/* Full ranking */}
+      <Card className="p-4 md:p-5">
+        <h2 className="mb-2 font-extrabold">All live stalls, by sales</h2>
+        <ol className="space-y-3">
+          {list.map((s) => (
+            <li key={s.id}>
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span className="min-w-0 truncate"><b className="mr-1.5 text-muted">#{s.rank}</b><b>{s.name}</b>
+                  {s.needs_check && <span className="ml-1.5 text-xs font-bold text-nonveg">⚠ check</span>}</span>
+                <span className="flex shrink-0 items-center gap-2"><Rating avg={s.avg_rating} count={s.review_count} /><span className="w-16 text-right font-semibold">{rupees(s.food_total)}</span></span>
+              </div>
+              <div className="mt-1 h-2 rounded-full bg-surface"><div className="h-2 rounded-full bg-brand" style={{ width: `${(s.food_total / max) * 100}%` }} /></div>
+              <p className="mt-0.5 text-xs text-muted">{s.orders} orders</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 text-xs text-faint">Sales are food totals of paid orders (simulated payments). Ratings come from students after they collect their food. A stall is flagged when 3+ students rate it below 3.5.</p>
+      </Card>
+    </div>
+  );
+}
+
 // ---------------- Payments ----------------
 function Payments() {
   const { data, error, load } = useLoad('/partner/payments', 5000);
@@ -246,7 +307,9 @@ export default function PartnerHome() {
         <p className="mb-4 text-sm text-muted">
           You check the food and handle payments. The college organiser runs the event: stall spaces, societies, students and QR codes.
         </p>
-        {tab === 'checks' ? <FoodChecks /> : <Payments />}
+        {tab === 'checks' && <FoodChecks />}
+        {tab === 'top' && <TopStalls />}
+        {tab === 'payments' && <Payments />}
       </div>
     </AppShell>
   );

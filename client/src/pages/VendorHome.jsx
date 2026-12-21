@@ -9,7 +9,7 @@ import { useAuth } from '../lib/auth.jsx';
 import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import { Button, Card, Chip, EmptyState, ErrorBox, FullPageSpinner } from '../components/ui.jsx';
-import { BottomSheet, VegDot } from '../components/food.jsx';
+import { BottomSheet, Rating, VegDot } from '../components/food.jsx';
 
 const STATUS_TONE = { approved: 'green', pending: 'orange', rejected: 'red' };
 const STEP_ICON = { approved: '✅', pending: '⏳', rejected: '❌' };
@@ -285,7 +285,10 @@ export default function VendorHome() {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h1 className="truncate text-xl font-extrabold md:text-2xl">{stall.name}</h1>
-                  <p className="text-sm text-muted">{stall.tag}{stall.society_name ? ` · by ${stall.society_name}` : ' · Outside vendor'}</p>
+                  <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+                    {stall.status === 'approved' && <Rating avg={stall.avg_rating} count={stall.review_count} />}
+                    {stall.tag}{stall.society_name ? ` · by ${stall.society_name}` : ' · Outside vendor'}
+                  </p>
                 </div>
                 <Chip tone={STATUS_TONE[stall.status]}>{stall.status === 'approved' ? 'Live' : stall.status}</Chip>
               </div>
