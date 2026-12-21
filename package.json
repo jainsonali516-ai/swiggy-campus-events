@@ -1,0 +1,19 @@
+{
+  "name": "swiggy-campus-events",
+  "private": true,
+  "description": "Hackathon concept prototype: order-ahead food at college events (Swiggy Food Challenge).",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c yellow,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "seed": "npm run seed -w server",
+    "spike": "npm run spike -w server",
+    "build": "npm run build -w client",
+    "phone": "node server/scripts/phone-link.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

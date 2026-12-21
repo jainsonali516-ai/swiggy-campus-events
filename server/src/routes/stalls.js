@@ -1,0 +1,47 @@
+// /api/stalls/*: public stall menu (opened from the event page or a stall QR).
+import { Router } from 'express';
+import { db } from '../db.js';
+
+const router = Router();
+
+// GET /api/stalls/:id/menu: stall header + its published menu.
+// Sold-out items ARE included (with is_available = 0) so the page can show them disabled.
+router.get('/:id/menu', (req, res) => {
+  const stall = db.prepare(`
+    SELECT s.id, s.name, s.tag, s.description, s.is_open, s.status, s.order_prefix,
+           so.name AS society_name, e.slug AS event_slug, e.name AS event_name
+    FROM stalls s
+    JOIN events e ON e.id = s.event_id
+    LEFT JOIN societies so ON so.id = s.society_id AND so.status = 'approved'
+    WHERE s.id = ?`).get(Number(req.params.id));
+
+  // Pending/rejected stalls are invisible to students
+  if (!stall || stall.status !== 'approved') return res.status(404).json({ error: 'Stall not found' });
+
+  const items = db.prepare(`
+    SELECT id, name, category, price, is_veg, is_available
+    FROM menu_items WHERE stall_id = ? AND is_draft = 0
+    ORDER BY category, id`).all(stall.id);
+
+  delete stall.status;
+  res.json({ stall, items });
+});
+
+// GET /api/stalls/:id/board: PUBLIC live board. Only order numbers, no names or items.
+router.get('/:id/board', (req, res) => {
+  const stall = db.prepare(`SELECT s.id, s.name, s.tag, s.status, s.is_open, e.name AS event_name, e.slug AS event_slug
+    FROM stalls s JOIN events e ON e.id = s.event_id WHERE s.id = ?`).get(Number(req.params.id));
+  if (!stall || stall.status !== 'approved') return res.status(404).json({ error: 'Stall not found' });
+  const numbers = (status) => db.prepare(`SELECT order_no FROM orders WHERE stall_id = ? AND status = ? ORDER BY updated_at ASC, id ASC`)
+    .all(stall.id, status).map((o) => o.order_no);
+  delete stall.status;
+  // "Placed" orders are shown with "Preparing" so students see their number straight away
+  res.json({
+    stall,
+    preparing: [...numbers('placed'), ...numbers('preparing')],
+    ready: numbers('ready'),
+    updated_at: new Date().toISOString(),
+  });
+});
+
+export default router;

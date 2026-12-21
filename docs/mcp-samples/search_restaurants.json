@@ -1,0 +1,212 @@
+{
+  "_meta": {
+    "widgetFlags": {
+      "chatgptPlatformOverrides": true
+    },
+    "renderId": "fe124643-a6ae-4770-8888-3c794a14a4c3"
+  },
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"restaurants\":[{\"id\":\"446812\",\"name\":\"Biryani By Kilo (Ad)\",\"cuisines\":[\"Biryani\",\"Hyderabadi\",\"North Indian\",\"Kebabs\",\"Mughlai\",\"Desserts\"],\"avgRating\":4.1,\"totalRatings\":\"5.2K+\",\"costForTwo\":\"₹700 for two\",\"areaName\":\"Rohini\",\"deliveryTimeMinutes\":33,\"deliveryTimeRange\":\"30-40 MINS\",\"imageUrl\":\"https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/2/16/bd339be5-163b-4284-9214-29411f84914a_ca88bf94-a8e0-4ee2-ad95-3c3dad4c322e.jpg\",\"availabilityStatus\":\"OPEN\"},{\"id\":\"73682\",\"name\":\"Biryani Blues\",\"cuisines\":[\"Biryani\",\"Hyderabadi\",\"Lucknowi\",\"Kebabs\",\"Desserts\",\"Beverages\"],\"avgRating\":4,\"totalRatings\":\"22K+\",\"costForTwo\":\"₹400 for two\",\"areaName\":\"Rohini\",\"deliveryTimeMinutes\":27,\"deliveryTimeRange\":\"20-25 MINS\",\"imageUrl\":\"https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/8/3/4212e047-b31c-4448-bc23-c2330abeeb37_f81c1236-0b5f-4b60-b220-7722c3878f3c.jpg\",\"availabilityStatus\":\"OPEN\"},{\"id\":\"1171301\",\"name\":\"Charcoal Eats - Biryani & Beyond (Ad)\",\"cuisines\":[\"Biryani\",\"Kebabs\",\"North Indian\",\"Mughlai\"],\"avgRating\":4.2,\"totalRatings\":\"866\",\"costForTwo\":\"₹400 for two\",\"areaName\":\"Rohini\",\"deliveryTimeMinutes\":22,\"deliveryTimeRange\":\"15-20 MINS\",\"imageUrl\":\"https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/2/9/b55dde60-9a5f-467c-be7f-3af7eb07dfc7_ecfff8ac-d841-4daf-bc3e-919be7cf5293.jpg\",\"availabilityStatus\":\"OPEN\"},{\"id\":\"780423\",\"name\":\"Thalairaj Biryani\",\"cuisines\":[\"Andhra\",\"Biryani\",\"Hyderabadi\",\"South Indian\",\"Indian\",\"Kebabs\",\"Snacks\",\"Beverages\"],\"avgRating\":4.6,\"totalRatings\":\"5.9K+\",\"costForTwo\":\"₹250 for two\",\"areaName\":\"Rohini\",\"deliveryTimeMinutes\":30,\"deliveryTimeRange\":\"25-30 MINS\",\"imageUrl\":\"https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/4/f5a8f0b8-a71f-4369-aa1f-6eae7fbdf4e5_c82667ef-b768-42a9-a7de-782fb2aaad19.png\",\"availabilityStatus\":\"OPEN\"},{\"id\":\"1161981\",\"name\":\"Dum Biryani By Punjabi Angithi (Ad)\",\"cuisines\":[\"Biryani\",\"Tandoor\",\"North Indian\"],\"avgRating\":4.1,\"totalRatings\":\"91\",\"costForTwo\":\"₹400 for two\",\"areaName\":\"Saraswati Vihar\",\"deliveryTimeMinutes\":28,\"deliveryTimeRange\":\"25-30 MINS\",\"veg\":true,\"imageUrl\":\"https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/8/6/df584c26-ce79-47ed-8330-c5f77cbf1d4f_42f59a8b-de2c-4530-8358-7d67f18070bc.JPG\",\"availabilityStatus\":\"OPEN\"},{\"id\":\"432557\",\"name\":\"Bikkgane Biryani\",\"cuisines\":[\"Biryani\"],\"avgRating\":4.3,\"totalRatings\":\"6.9K+\",\"costForTwo\":\"₹350 for two\",\"areaName\":\"Rohini\",\"deliveryTimeMinutes\":36,\"deliveryTimeRange\":\"30-35 MINS\",\"imageUrl\":\"https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/6/23/424bede7-24cc-4874-b793-aecce54ea2b8_665fe391-1c03-4e70-8589-43c0a6a143ef.jpg_compressed\",\"availabilityStatus\":\"OPEN\"},{\"id\":\"605411\",\"name\":\"Dum Safar Biryani (Ad)\",\"cuisines\":[\"Biryani\",\"Hyderabadi\",\"Kebabs\",\"North Indian\",\"barbeque\"],\"avgRating\":4,\"totalRatings\":\"1.4K+\",\"costForTwo\":\"₹500 for two\",\"areaName\":\"Rohini\",\"deliveryTimeMinutes\":34,\"deliveryTimeRange\":\"30-35 MINS\",\"imageUrl\":\"https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/8/19/df808c26-afab-4d22-8a55-ac265460e318_757a05a0-c746-41fe-87e3-4a18002ed0fa.png\",\"availabilityStatus\":\"OPEN\"},{\"id\":\"15666\",\"name\":\"Behrouz Biryani\",\"cuisines\":[\"Biryani\",\"North Indian\",\"Kebabs\",\"Mughlai\",\"Beverages\",\"Desserts\"],\"avgRating\":4.2,\"totalRatings\":\"16K+\",\"costForTwo\":\"₹500 for two\",\"areaName\":\"Rohini\",\"deliveryTimeMinutes\":32,\"deliveryTimeRange\":\"25-35 MINS\",\"imageUrl\":\"https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/2/2/8579fdd2-d448-4b34-8b6c-19a9d99649ad_324a5c58-910f-4567-83e5-174d560438ee.jpeg\",\"availabilityStatus\":\"OPEN\"},{\"id\":\"354629\",\"name\":\"BOX8 - Desi Meals (Ad)\",\"cuisines\":[\"North Indian\",\"Biryani\",\"Thalis\",\"Home Food\"],\"avgRating\":4.4,\"totalRatings\":\"6.1K+\",\"costForTwo\":\"₹200 for two\",\"areaName\":\"Rohini\",\"deliveryTimeMinutes\":25,\"deliveryTimeRange\":\"20-30 MINS\",\"imageUrl\":\"https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/7/15/e942a9b1-cd16-4c31-b96f-e86a2224a535_34be00da-9d5a-4cc0-a294-c6a06b458af0.jpg_compressed\",\"availabilityStatus\":\"OPEN\"},{\"id\":\"1201171\",\"name\":\"1881 Dum House: Lucknow's Legacy\",\"cuisines\":[\"North Indian\",\"Biryani\",\"Awadhi\"],\"avgRating\":4.4,\"totalRatings\":\"664\",\"costForTwo\":\"₹200 for two\",\"areaName\":\"Rohini\",\"deliveryTimeMinutes\":25,\"deliveryTimeRange\":\"20-30 MINS\",\"imageUrl\":\"https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/10/13/7a0c4cc9-087d-4db5-a142-8f7afa27fb4b_f0fa9ea7-4e34-45c8-a9ad-716ab92aab7f.jpg\",\"availabilityStatus\":\"OPEN\"}],\"dishes\":[],\"total\":10,\"totalRestaurants\":278,\"totalDishes\":0,\"query\":\"biryani\",\"hasMore\":true,\"nextOffset\":10}\n\nThe restaurant widget shows the restaurants with their rating, cost for two, distance and delivery time. Keep your reply to one or two lines (a short recommendation or next step): do not list or tabulate the restaurants, ratings, prices or distances unless the user asked about specific ones; then answer just that."
+    }
+  ],
+  "structuredContent": {
+    "restaurants": [
+      {
+        "id": "446812",
+        "name": "Biryani By Kilo (Ad)",
+        "cuisines": [
+          "Biryani",
+          "Hyderabadi",
+          "North Indian",
+          "Kebabs",
+          "Mughlai",
+          "Desserts"
+        ],
+        "avgRating": 4.1,
+        "totalRatings": "5.2K+",
+        "costForTwo": "₹700 for two",
+        "areaName": "Rohini",
+        "deliveryTimeMinutes": 33,
+        "deliveryTimeRange": "30-40 MINS",
+        "imageUrl": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/2/16/bd339be5-163b-4284-9214-29411f84914a_ca88bf94-a8e0-4ee2-ad95-3c3dad4c322e.jpg",
+        "availabilityStatus": "OPEN"
+      },
+      {
+        "id": "73682",
+        "name": "Biryani Blues",
+        "cuisines": [
+          "Biryani",
+          "Hyderabadi",
+          "Lucknowi",
+          "Kebabs",
+          "Desserts",
+          "Beverages"
+        ],
+        "avgRating": 4,
+        "totalRatings": "22K+",
+        "costForTwo": "₹400 for two",
+        "areaName": "Rohini",
+        "deliveryTimeMinutes": 27,
+        "deliveryTimeRange": "20-25 MINS",
+        "imageUrl": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/8/3/4212e047-b31c-4448-bc23-c2330abeeb37_f81c1236-0b5f-4b60-b220-7722c3878f3c.jpg",
+        "availabilityStatus": "OPEN"
+      },
+      {
+        "id": "1171301",
+        "name": "Charcoal Eats - Biryani & Beyond (Ad)",
+        "cuisines": [
+          "Biryani",
+          "Kebabs",
+          "North Indian",
+          "Mughlai"
+        ],
+        "avgRating": 4.2,
+        "totalRatings": "866",
+        "costForTwo": "₹400 for two",
+        "areaName": "Rohini",
+        "deliveryTimeMinutes": 22,
+        "deliveryTimeRange": "15-20 MINS",
+        "imageUrl": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/2/9/b55dde60-9a5f-467c-be7f-3af7eb07dfc7_ecfff8ac-d841-4daf-bc3e-919be7cf5293.jpg",
+        "availabilityStatus": "OPEN"
+      },
+      {
+        "id": "780423",
+        "name": "Thalairaj Biryani",
+        "cuisines": [
+          "Andhra",
+          "Biryani",
+          "Hyderabadi",
+          "South Indian",
+          "Indian",
+          "Kebabs",
+          "Snacks",
+          "Beverages"
+        ],
+        "avgRating": 4.6,
+        "totalRatings": "5.9K+",
+        "costForTwo": "₹250 for two",
+        "areaName": "Rohini",
+        "deliveryTimeMinutes": 30,
+        "deliveryTimeRange": "25-30 MINS",
+        "imageUrl": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/4/f5a8f0b8-a71f-4369-aa1f-6eae7fbdf4e5_c82667ef-b768-42a9-a7de-782fb2aaad19.png",
+        "availabilityStatus": "OPEN"
+      },
+      {
+        "id": "1161981",
+        "name": "Dum Biryani By Punjabi Angithi (Ad)",
+        "cuisines": [
+          "Biryani",
+          "Tandoor",
+          "North Indian"
+        ],
+        "avgRating": 4.1,
+        "totalRatings": "91",
+        "costForTwo": "₹400 for two",
+        "areaName": "Saraswati Vihar",
+        "deliveryTimeMinutes": 28,
+        "deliveryTimeRange": "25-30 MINS",
+        "veg": true,
+        "imageUrl": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/8/6/df584c26-ce79-47ed-8330-c5f77cbf1d4f_42f59a8b-de2c-4530-8358-7d67f18070bc.JPG",
+        "availabilityStatus": "OPEN"
+      },
+      {
+        "id": "432557",
+        "name": "Bikkgane Biryani",
+        "cuisines": [
+          "Biryani"
+        ],
+        "avgRating": 4.3,
+        "totalRatings": "6.9K+",
+        "costForTwo": "₹350 for two",
+        "areaName": "Rohini",
+        "deliveryTimeMinutes": 36,
+        "deliveryTimeRange": "30-35 MINS",
+        "imageUrl": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/6/23/424bede7-24cc-4874-b793-aecce54ea2b8_665fe391-1c03-4e70-8589-43c0a6a143ef.jpg_compressed",
+        "availabilityStatus": "OPEN"
+      },
+      {
+        "id": "605411",
+        "name": "Dum Safar Biryani (Ad)",
+        "cuisines": [
+          "Biryani",
+          "Hyderabadi",
+          "Kebabs",
+          "North Indian",
+          "barbeque"
+        ],
+        "avgRating": 4,
+        "totalRatings": "1.4K+",
+        "costForTwo": "₹500 for two",
+        "areaName": "Rohini",
+        "deliveryTimeMinutes": 34,
+        "deliveryTimeRange": "30-35 MINS",
+        "imageUrl": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/8/19/df808c26-afab-4d22-8a55-ac265460e318_757a05a0-c746-41fe-87e3-4a18002ed0fa.png",
+        "availabilityStatus": "OPEN"
+      },
+      {
+        "id": "15666",
+        "name": "Behrouz Biryani",
+        "cuisines": [
+          "Biryani",
+          "North Indian",
+          "Kebabs",
+          "Mughlai",
+          "Beverages",
+          "Desserts"
+        ],
+        "avgRating": 4.2,
+        "totalRatings": "16K+",
+        "costForTwo": "₹500 for two",
+        "areaName": "Rohini",
+        "deliveryTimeMinutes": 32,
+        "deliveryTimeRange": "25-35 MINS",
+        "imageUrl": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/2/2/8579fdd2-d448-4b34-8b6c-19a9d99649ad_324a5c58-910f-4567-83e5-174d560438ee.jpeg",
+        "availabilityStatus": "OPEN"
+      },
+      {
+        "id": "354629",
+        "name": "BOX8 - Desi Meals (Ad)",
+        "cuisines": [
+          "North Indian",
+          "Biryani",
+          "Thalis",
+          "Home Food"
+        ],
+        "avgRating": 4.4,
+        "totalRatings": "6.1K+",
+        "costForTwo": "₹200 for two",
+        "areaName": "Rohini",
+        "deliveryTimeMinutes": 25,
+        "deliveryTimeRange": "20-30 MINS",
+        "imageUrl": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/7/15/e942a9b1-cd16-4c31-b96f-e86a2224a535_34be00da-9d5a-4cc0-a294-c6a06b458af0.jpg_compressed",
+        "availabilityStatus": "OPEN"
+      },
+      {
+        "id": "1201171",
+        "name": "1881 Dum House: Lucknow's Legacy",
+        "cuisines": [
+          "North Indian",
+          "Biryani",
+          "Awadhi"
+        ],
+        "avgRating": 4.4,
+        "totalRatings": "664",
+        "costForTwo": "₹200 for two",
+        "areaName": "Rohini",
+        "deliveryTimeMinutes": 25,
+        "deliveryTimeRange": "20-30 MINS",
+        "imageUrl": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/10/13/7a0c4cc9-087d-4db5-a142-8f7afa27fb4b_f0fa9ea7-4e34-45c8-a9ad-716ab92aab7f.jpg",
+        "availabilityStatus": "OPEN"
+      }
+    ],
+    "dishes": [],
+    "total": 10,
+    "totalRestaurants": 278,
+    "totalDishes": 0,
+    "query": "biryani",
+    "hasMore": true,
+    "nextOffset": 10
+  }
+}

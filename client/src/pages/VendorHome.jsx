@@ -1,0 +1,324 @@
+// S8: Vendor dashboard (vendor accounts only).
+// Tab 1 "Orders": live queue (refreshes every 3 s) with Accept / Ready / Collected / Reject.
+// Tab 2 "Menu": in stock / sold out switches (students see the change within ~5 s).
+// Also: stall open/closed switch and a link to the public live board.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api } from '../lib/api.js';
+import { useAuth } from '../lib/auth.jsx';
+import { usePolling } from '../lib/usePolling.js';
+import AppShell from '../components/AppShell.jsx';
+import { Button, Card, Chip, EmptyState, ErrorBox, FullPageSpinner } from '../components/ui.jsx';
+import { BottomSheet, VegDot } from '../components/food.jsx';
+
+const STATUS_TONE = { approved: 'green', pending: 'orange', rejected: 'red' };
+const REJECT_REASONS = ['Item ran out', 'Stall is closing', 'Too many orders right now'];
+
+// On/off switch
+export function Toggle({ on, onChange, label, disabled }) {
+  return (
+    <button
+      role="switch" aria-checked={on} aria-label={label} disabled={disabled}
+      onClick={() => onChange(!on)}
+      className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? 'bg-ok' : 'bg-[#d4d5d9]'} disabled:opacity-50`}
+    >
+      <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} />
+    </button>
+  );
+}
+
+function minutesAgo(sqlDate) {
+  const mins = Math.max(0, Math.round((Date.now() - new Date(sqlDate.replace(' ', 'T') + 'Z')) / 60000));
+  return mins === 0 ? 'just now' : `${mins} min ago`;
+}
+
+// ---------- One order card in the queue ----------
+function OrderCard({ order, onAction, busy, isNew }) {
+  const actions = {
+    placed: [{ label: 'Accept & prepare', to: 'preparing' }],
+    preparing: [{ label: 'Mark ready', to: 'ready' }],
+    ready: [{ label: 'Mark collected', to: 'collected' }],
+  }[order.status] || [];
+  const tone = { placed: 'border-brand', preparing: 'border-[#f5b400]', ready: 'border-ok' }[order.status];
+
+  return (
+    <Card className={`border-l-4 p-4 ${tone} ${isNew ? '[animation:pop_.35s_ease-out] ring-2 ring-brand/40' : ''}`}>
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-3xl font-extrabold leading-none tracking-tight">#{order.order_no}</p>
+          <p className="mt-1 text-xs text-muted">{order.student_name} · {minutesAgo(order.created_at)}</p>
+        </div>
+        <p className="text-lg font-extrabold">₹{order.total}</p>
+      </div>
+      <ul className="mt-3 space-y-0.5 text-[15px]">
+        {order.items.map((it, i) => <li key={i}><b>{it.qty} ×</b> {it.name}</li>)}
+      </ul>
+      <div className="mt-4 flex gap-2">
+        {order.status !== 'ready' && (
+          <Button variant="danger" className="!px-3 !py-2.5 text-sm" disabled={busy} onClick={() => onAction(order, 'rejected')}>Reject</Button>
+        )}
+        {actions.map((a) => (
+          <Button key={a.to} className={`flex-1 !py-2.5 ${a.to === 'ready' ? '!bg-ok' : ''}`} loading={busy} onClick={() => onAction(order, a.to)}>
+            {a.label}
+          </Button>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+// ---------- Orders tab ----------
+function OrdersTab({ stall }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const [busyId, setBusyId] = useState(null);
+  const [rejecting, setRejecting] = useState(null);
+  const [reason, setReason] = useState('');
+  const [toast, setToast] = useState('');
+  const [newIds, setNewIds] = useState([]);
+  const known = useRef(null); // order ids we have already seen
+
+  const load = useCallback(() => {
+    api(`/vendor/stalls/${stall.id}/orders`).then((d) => {
+      const ids = d.active.map((o) => o.id);
+      if (known.current) {
+        const fresh = d.active.filter((o) => !known.current.has(o.id) && o.status === 'placed');
+        if (fresh.length) {
+          setNewIds(fresh.map((o) => o.id));
+          setToast(`New order ${fresh.map((o) => '#' + o.order_no).join(', ')}`);
+          navigator.vibrate?.(150);
+          setTimeout(() => setToast(''), 4000);
+        }
+      }
+      known.current = new Set([...(known.current || []), ...ids]);
+      setData(d); setError('');
+    }).catch((e) => setError(e.message));
+  }, [stall.id]);
+  useEffect(() => { known.current = null; setData(null); load(); }, [load]);
+  usePolling(load, 3000);
+
+  async function changeStatus(order, status, why) {
+    if (status === 'rejected' && !why) { setRejecting(order); setReason(''); return; }
+    setBusyId(order.id);
+    try {
+      await api(`/orders/${order.id}/status`, { method: 'PATCH', body: { status, reason: why } });
+      setRejecting(null);
+      load();
+    } catch (e) {
+      setToast(e.message); setTimeout(() => setToast(''), 4000);
+      load();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  if (!data && error) return <ErrorBox onRetry={load}>{error}</ErrorBox>;
+  if (!data) return <FullPageSpinner />;
+
+  const groups = [
+    ['New', data.active.filter((o) => o.status === 'placed')],
+    ['Preparing', data.active.filter((o) => o.status === 'preparing')],
+    ['Ready for pickup', data.active.filter((o) => o.status === 'ready')],
+  ];
+
+  return (
+    <>
+      {toast && (
+        <div className="fixed left-1/2 top-16 z-40 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white shadow-lg [animation:pop_.2s_ease-out]">{toast}</div>
+      )}
+      {error && <p className="mb-2 text-center text-xs text-muted">Connection problem, retrying…</p>}
+      {data.active.length === 0 && (
+        <Card><EmptyState icon="🧑‍🍳" title="No active orders">New orders appear here automatically.</EmptyState></Card>
+      )}
+      {groups.map(([title, list]) => list.length > 0 && (
+        <section key={title} className="mb-5">
+          <h2 className="mb-2 text-sm font-extrabold uppercase tracking-wide text-muted">{title} <span className="text-faint">({list.length})</span></h2>
+          <div className="space-y-3">
+            {list.map((o) => <OrderCard key={o.id} order={o} busy={busyId === o.id} isNew={newIds.includes(o.id)} onAction={changeStatus} />)}
+          </div>
+        </section>
+      ))}
+
+      {data.done.length > 0 && (
+        <details className="mt-2">
+          <summary className="cursor-pointer text-sm font-semibold text-muted">Completed & rejected ({data.done.length})</summary>
+          <ul className="mt-2 divide-y divide-line rounded-card border border-line bg-white px-4 text-sm">
+            {data.done.map((o) => (
+              <li key={o.id} className="flex items-center justify-between py-2.5">
+                <span><b>#{o.order_no}</b> <span className="text-muted">· ₹{o.total}</span></span>
+                {o.status === 'collected' ? <Chip tone="green">Collected</Chip> : <span title={o.reject_reason}><Chip tone="red">Rejected</Chip></span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {/* Reject with reason */}
+      <BottomSheet open={Boolean(rejecting)} onClose={() => setRejecting(null)}>
+        <h2 className="text-xl font-extrabold">Reject order #{rejecting?.order_no}?</h2>
+        <p className="mt-1 text-sm text-muted">The student will see this reason.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {REJECT_REASONS.map((r) => (
+            <button key={r} onClick={() => setReason(r)}
+              className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${reason === r ? 'border-ink bg-ink text-white' : 'border-line'}`}>{r}</button>
+          ))}
+        </div>
+        <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={140} placeholder="Or type a reason"
+          className="mt-3 w-full rounded-xl border border-line px-3 py-3 outline-none focus:border-brand" />
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <Button variant="secondary" onClick={() => setRejecting(null)}>Cancel</Button>
+          <Button className="!bg-nonveg" disabled={!reason.trim()} loading={busyId === rejecting?.id}
+            onClick={() => changeStatus(rejecting, 'rejected', reason.trim())}>Reject order</Button>
+        </div>
+      </BottomSheet>
+    </>
+  );
+}
+
+// ---------- Menu tab: sold-out switches ----------
+function MenuTab({ stall }) {
+  const [items, setItems] = useState(null);
+  const [error, setError] = useState('');
+
+  const load = useCallback(() => {
+    api(`/vendor/stalls/${stall.id}/items`).then((d) => { setItems(d.items); setError(''); }).catch((e) => setError(e.message));
+  }, [stall.id]);
+  useEffect(() => { load(); }, [load]);
+
+  async function toggle(item, available) {
+    setItems((list) => list.map((i) => (i.id === item.id ? { ...i, is_available: available ? 1 : 0 } : i))); // update screen right away
+    try {
+      await api(`/vendor/items/${item.id}/availability`, { method: 'PATCH', body: { is_available: available } });
+    } catch (e) {
+      setError(e.message); load(); // undo on failure
+    }
+  }
+
+  if (!items && error) return <ErrorBox onRetry={load}>{error}</ErrorBox>;
+  if (!items) return <FullPageSpinner />;
+  if (!items.length) {
+    return (
+      <Card><EmptyState icon="📋" title="No published items yet">
+        <Link to={`/vendor/menu/${stall.id}`} className="font-semibold text-brand">Add or import your menu →</Link>
+      </EmptyState></Card>
+    );
+  }
+
+  const soldOut = items.filter((i) => !i.is_available).length;
+  return (
+    <>
+      <p className="mb-3 text-sm text-muted">Turn an item off when it runs out. Students see it as <b>Sold out</b> within a few seconds.</p>
+      {error && <div className="mb-3"><ErrorBox>{error}</ErrorBox></div>}
+      <Card className="divide-y divide-line px-4">
+        {items.map((i) => (
+          <div key={i.id} className="flex items-center justify-between gap-3 py-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2"><VegDot veg={i.is_veg} size={12} /><span className={`truncate font-semibold ${i.is_available ? '' : 'text-faint line-through'}`}>{i.name}</span></div>
+              <p className="text-sm text-muted">₹{i.price} · {i.is_available ? <span className="text-ok">In stock</span> : <span className="font-semibold text-nonveg">Sold out</span>}</p>
+            </div>
+            <Toggle on={Boolean(i.is_available)} onChange={(v) => toggle(i, v)} label={`${i.name} in stock`} />
+          </div>
+        ))}
+      </Card>
+      {soldOut > 0 && <p className="mt-2 text-center text-xs text-muted">{soldOut} item{soldOut > 1 ? 's' : ''} sold out</p>}
+    </>
+  );
+}
+
+// ---------- Page ----------
+export default function VendorHome() {
+  const { user } = useAuth();
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const [stallId, setStallId] = useState(null);
+  const [tab, setTab] = useState('orders');
+
+  const load = useCallback(() => {
+    api('/vendor/dashboard').then((d) => {
+      setData(d);
+      setStallId((id) => id ?? d.stalls[0]?.id ?? null);
+    }).catch((e) => setError(e.message));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  usePolling(load, 10000); // picks up "approved" status and order counts
+
+  const stall = data?.stalls.find((s) => s.id === stallId);
+
+  async function setOpen(open) {
+    setData((d) => ({ ...d, stalls: d.stalls.map((s) => (s.id === stall.id ? { ...s, is_open: open ? 1 : 0 } : s)) }));
+    try { await api(`/vendor/stalls/${stall.id}/open`, { method: 'PATCH', body: { is_open: open } }); }
+    catch (e) { setError(e.message); load(); }
+  }
+
+  return (
+    <AppShell title="Stall dashboard">
+      <div className="p-4 pb-10">
+        {error && !data && <ErrorBox onRetry={load}>{error}</ErrorBox>}
+        {!data && !error && <FullPageSpinner />}
+
+        {data && data.stalls.length === 0 && (
+          <>
+            <h1 className="mb-3 text-xl font-bold">Hi {user.name.split(' ')[0]} 👋</h1>
+            <Card className="p-2">
+              <EmptyState icon="🏪" title="You don't have a stall yet">
+                Register your society (optional), create your stall, and import a menu from Swiggy.
+              </EmptyState>
+              <Link to="/vendor/setup" className="mx-2 mb-2 block rounded-xl bg-brand py-3 text-center font-semibold text-white">Set up your stall</Link>
+            </Card>
+          </>
+        )}
+
+        {stall && (
+          <>
+            {data.stalls.length > 1 && (
+              <select value={stallId} onChange={(e) => setStallId(Number(e.target.value))} className="mb-3 w-full rounded-xl border border-line bg-white px-3 py-2 font-semibold">
+                {data.stalls.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            )}
+
+            {/* Stall header */}
+            <Card className="p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h1 className="truncate text-xl font-extrabold">{stall.name}</h1>
+                  <p className="text-sm text-muted">{stall.tag}{stall.society_name ? ` · by ${stall.society_name}` : ' · Outside vendor'}</p>
+                </div>
+                <Chip tone={STATUS_TONE[stall.status]}>{stall.status === 'approved' ? 'Live' : stall.status}</Chip>
+              </div>
+              {stall.status === 'approved' ? (
+                <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
+                  <span className="text-sm font-semibold">{stall.is_open ? 'Open: taking orders' : 'Closed: not taking orders'}</span>
+                  <Toggle on={Boolean(stall.is_open)} onChange={setOpen} label="Stall open" />
+                </div>
+              ) : (
+                <p className="mt-3 rounded-xl bg-brand-soft p-3 text-sm text-brand">
+                  {stall.status === 'pending' ? 'Waiting for the organiser to approve your stall. Students can\'t see it yet.' : 'This stall was rejected by the organiser.'}
+                </p>
+              )}
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Link to={`/vendor/menu/${stall.id}`} className="rounded-xl border border-line py-2 text-center text-sm font-semibold">✏️ Edit menu</Link>
+                <Link to="/vendor/setup" className="rounded-xl border border-line py-2 text-center text-sm font-semibold">🏛 Society / new stall</Link>
+              </div>
+              {stall.status === 'approved' && (
+                <Link to={`/board/${stall.id}`} target="_blank" className="mt-3 block rounded-xl bg-surface py-2 text-center text-sm font-semibold">
+                  📺 Open live board (for a screen at your stall) ↗
+                </Link>
+              )}
+            </Card>
+
+            {/* Tabs */}
+            <div className="mt-4 grid grid-cols-2 rounded-xl bg-surface p-1 text-sm font-semibold">
+              {[['orders', `Orders${stall.active_orders ? ` (${stall.active_orders})` : ''}`], ['menu', 'Menu & stock']].map(([key, label]) => (
+                <button key={key} onClick={() => setTab(key)}
+                  className={`rounded-lg py-2 ${tab === key ? 'bg-white shadow-sm' : 'text-muted'}`}>{label}</button>
+              ))}
+            </div>
+            <div className="mt-4">
+              {tab === 'orders' ? <OrdersTab stall={stall} /> : <MenuTab stall={stall} />}
+            </div>
+          </>
+        )}
+      </div>
+    </AppShell>
+  );
+}

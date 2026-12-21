@@ -1,0 +1,139 @@
+// /api/orders/*: placing and viewing campus orders. (Vendor status changes arrive in Phase 4.)
+import { Router } from 'express';
+import { db, transaction } from '../db.js';
+import { requireAuth, requireRole } from '../auth.js';
+import { notifyOrderReady } from '../push.js';
+
+const router = Router();
+
+// Loads one order with its items and stall, in the shape the frontend uses.
+export function loadOrder(id) {
+  const order = db.prepare(`
+    SELECT o.id, o.order_no, o.status, o.total, o.reject_reason, o.created_at, o.updated_at,
+           o.student_id, o.stall_id, s.name AS stall_name, s.owner_id AS stall_owner_id,
+           e.slug AS event_slug, e.name AS event_name
+    FROM orders o JOIN stalls s ON s.id = o.stall_id JOIN events e ON e.id = s.event_id
+    WHERE o.id = ?`).get(id);
+  if (!order) return null;
+  order.items = db.prepare('SELECT item_id, name_snapshot AS name, price_snapshot AS price, qty FROM order_items WHERE order_id = ?').all(id);
+  return order;
+}
+
+// POST /api/orders  { stall_id, items: [{ item_id, qty }] }
+// Payment is SIMULATED ("Demo payment"): nothing is charged.
+router.post('/', requireRole('student'), (req, res) => {
+  const stallId = Number(req.body?.stall_id);
+  const lines = Array.isArray(req.body?.items) ? req.body.items : [];
+
+  const stall = db.prepare('SELECT * FROM stalls WHERE id = ?').get(stallId);
+  if (!stall || stall.status !== 'approved') return res.status(404).json({ error: 'This stall is not available' });
+  if (!stall.is_open) return res.status(409).json({ error: `${stall.name} is closed right now`, code: 'STALL_CLOSED' });
+
+  // NEW-2: only students registered for this event can order (checked here, on the server)
+  const registered = db.prepare('SELECT 1 FROM event_registrations WHERE event_id = ? AND student_id = ?').get(stall.event_id, req.user.id);
+  if (!registered) {
+    return res.status(403).json({ error: 'Please register for this event before ordering', code: 'NOT_REGISTERED' });
+  }
+
+  // Validate the cart: 1-20 of each item, items must belong to this stall
+  if (lines.length === 0) return res.status(400).json({ error: 'Your cart is empty' });
+  const qtyById = new Map();
+  for (const l of lines) {
+    const id = Number(l?.item_id);
+    const qty = Number(l?.qty);
+    if (!Number.isInteger(id) || !Number.isInteger(qty) || qty < 1 || qty > 20) {
+      return res.status(400).json({ error: 'Invalid quantity in cart' });
+    }
+    qtyById.set(id, (qtyById.get(id) || 0) + qty);
+  }
+  const ids = [...qtyById.keys()];
+  const menu = db.prepare(`SELECT * FROM menu_items WHERE stall_id = ? AND is_draft = 0 AND id IN (${ids.map(() => '?').join(',')})`)
+    .all(stallId, ...ids);
+  if (menu.length !== ids.length) {
+    return res.status(400).json({ error: 'Some items are no longer on this menu. Please refresh.', code: 'ITEM_MISSING' });
+  }
+
+  // Item sold out between "add to cart" and checkout -> block the order and say which
+  const soldOut = menu.filter((m) => !m.is_available);
+  if (soldOut.length) {
+    return res.status(409).json({
+      error: `Sorry, ${soldOut.map((m) => m.name).join(', ')} just sold out. Remove ${soldOut.length > 1 ? 'them' : 'it'} to continue.`,
+      code: 'SOLD_OUT',
+      sold_out_ids: soldOut.map((m) => m.id),
+    });
+  }
+
+  // Prices always come from the database, never from the browser
+  const total = menu.reduce((sum, m) => sum + m.price * qtyById.get(m.id), 0);
+
+  const orderId = transaction(() => {
+    const seq = db.prepare('SELECT COALESCE(MAX(seq), 0) + 1 AS n FROM orders WHERE stall_id = ?').get(stallId).n;
+    const orderNo = `${stall.order_prefix}-${String(seq).padStart(3, '0')}`; // e.g. A-014
+    const id = Number(db.prepare('INSERT INTO orders (stall_id, student_id, seq, order_no, status, total) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(stallId, req.user.id, seq, orderNo, 'placed', total).lastInsertRowid);
+    const insItem = db.prepare('INSERT INTO order_items (order_id, item_id, name_snapshot, price_snapshot, qty) VALUES (?, ?, ?, ?, ?)');
+    for (const m of menu) insItem.run(id, m.id, m.name, m.price, qtyById.get(m.id)); // snapshot name + price
+    return id;
+  });
+
+  res.status(201).json({ order: loadOrder(orderId), payment: { simulated: true, label: 'Demo payment' } });
+});
+
+// Which status changes a vendor may make (anything else is refused)
+const NEXT = {
+  placed: ['preparing', 'rejected'],
+  preparing: ['ready', 'rejected'],
+  ready: ['collected'],
+  collected: [],
+  rejected: [],
+};
+
+// PATCH /api/orders/:id/status  { status, reason? }: vendor of THIS stall only.
+// Reject needs a reason (the student sees it). Going to "ready" sends a push notification.
+router.patch('/:id/status', requireRole('vendor'), async (req, res) => {
+  const order = db.prepare(`SELECT o.*, s.owner_id FROM orders o JOIN stalls s ON s.id = o.stall_id WHERE o.id = ?`)
+    .get(Number(req.params.id));
+  if (!order || order.owner_id !== req.user.id) return res.status(404).json({ error: 'Order not found' });
+
+  const status = req.body?.status;
+  if (!NEXT[order.status]?.includes(status)) {
+    return res.status(409).json({ error: `Can't change an order from "${order.status}" to "${status}"`, current: order.status });
+  }
+  const reason = String(req.body?.reason || '').trim().slice(0, 140);
+  if (status === 'rejected' && !reason) return res.status(400).json({ error: 'Please give a reason for rejecting' });
+
+  db.prepare(`UPDATE orders SET status = ?, reject_reason = ?, updated_at = datetime('now') WHERE id = ?`)
+    .run(status, status === 'rejected' ? reason : null, order.id);
+  const updated = loadOrder(order.id);
+  delete updated.stall_owner_id;
+
+  if (status === 'ready') {
+    notifyOrderReady(updated).catch((err) => console.error('[push] failed:', err.message)); // don't make the vendor wait
+  }
+  res.json({ order: updated });
+});
+
+// GET /api/orders/mine: the student's own orders, newest first
+router.get('/mine', requireRole('student'), (req, res) => {
+  const orders = db.prepare(`
+    SELECT o.id, o.order_no, o.status, o.total, o.created_at, s.name AS stall_name
+    FROM orders o JOIN stalls s ON s.id = o.stall_id
+    WHERE o.student_id = ? ORDER BY o.id DESC LIMIT 20`).all(req.user.id);
+  res.json({ orders });
+});
+
+// GET /api/orders/:id: visible to the student who placed it, the stall's vendor, and organisers
+router.get('/:id', requireAuth, (req, res) => {
+  const order = loadOrder(Number(req.params.id));
+  const u = req.user;
+  const allowed = order && (
+    (u.role === 'student' && order.student_id === u.id) ||
+    (u.role === 'vendor' && order.stall_owner_id === u.id) ||
+    u.role === 'organiser'
+  );
+  if (!allowed) return res.status(404).json({ error: 'Order not found' });
+  delete order.stall_owner_id;
+  res.json({ order });
+});
+
+export default router;

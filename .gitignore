@@ -1,0 +1,12 @@
+node_modules/
+dist/
+
+# Secrets: never commit these
+.env
+.env.local
+
+# SQLite database (contains users, orders and the server-side Swiggy token)
+server/data/*.db
+server/data/*.db-*
+
+.DS_Store

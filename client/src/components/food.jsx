@@ -1,0 +1,123 @@
+// Food-specific UI pieces: veg/non-veg marker, quantity stepper, filter chips,
+// bottom sheet (pop-up from the bottom), sticky cart bar, stall emoji.
+import { Link } from 'react-router-dom';
+
+// The square veg (green dot) / non-veg (red triangle) marker used on Indian menus
+export function VegDot({ veg, size = 14 }) {
+  const color = veg ? 'var(--color-veg)' : 'var(--color-nonveg)';
+  return (
+    <span
+      title={veg ? 'Veg' : 'Non-veg'}
+      aria-label={veg ? 'Veg' : 'Non-veg'}
+      className="inline-grid shrink-0 place-items-center rounded-[3px] border-[1.5px] bg-white"
+      style={{ width: size, height: size, borderColor: color }}
+    >
+      {veg ? (
+        <span className="rounded-full" style={{ width: size * 0.45, height: size * 0.45, background: color }} />
+      ) : (
+        <span style={{ width: 0, height: 0, borderLeft: `${size * 0.28}px solid transparent`, borderRight: `${size * 0.28}px solid transparent`, borderBottom: `${size * 0.45}px solid ${color}` }} />
+      )}
+    </span>
+  );
+}
+
+// "ADD" button that becomes a  −  2  +  stepper once the item is in the cart
+export function QtyStepper({ qty, onAdd, onChange, disabled }) {
+  if (disabled) {
+    return <span className="inline-flex h-9 w-24 items-center justify-center rounded-lg border border-line bg-surface text-xs font-bold text-faint">SOLD OUT</span>;
+  }
+  if (!qty) {
+    return (
+      <button onClick={onAdd} className="h-9 w-24 rounded-lg border border-line bg-white text-sm font-extrabold text-ok shadow-sm hover:bg-ok-soft">
+        ADD
+      </button>
+    );
+  }
+  return (
+    <span className="inline-flex h-9 w-24 items-center justify-between rounded-lg border border-line bg-white text-ok shadow-sm">
+      <button onClick={() => onChange(qty - 1)} className="h-full w-8 text-lg font-bold" aria-label="Remove one">−</button>
+      <span className="text-sm font-extrabold">{qty}</span>
+      <button onClick={() => onChange(qty + 1)} className="h-full w-8 text-lg font-bold" aria-label="Add one">+</button>
+    </span>
+  );
+}
+
+// Horizontal row of filter chips. `filters` is an object like { veg: true, under100: false }.
+export const FILTERS = [
+  { key: 'veg', label: 'Veg', icon: <VegDot veg size={12} /> },
+  { key: 'nonveg', label: 'Non-veg', icon: <VegDot veg={false} size={12} /> },
+  { key: 'priceAsc', label: 'Price: low to high' },
+  { key: 'under100', label: 'Under ₹100' },
+  { key: 'available', label: 'Available now' },
+];
+
+export function FilterChips({ filters, onChange }) {
+  function toggle(key) {
+    const next = { ...filters, [key]: !filters[key] };
+    // Veg and Non-veg can't both be on
+    if (key === 'veg' && next.veg) next.nonveg = false;
+    if (key === 'nonveg' && next.nonveg) next.veg = false;
+    onChange(next);
+  }
+  return (
+    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      {FILTERS.map((f) => (
+        <button
+          key={f.key}
+          onClick={() => toggle(f.key)}
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
+            filters[f.key] ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink'
+          }`}
+        >
+          {f.icon}
+          {f.label}
+          {filters[f.key] && <span className="ml-0.5 text-xs opacity-70">✕</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// Pop-up panel that slides up from the bottom (used for confirmations and forms)
+export function BottomSheet({ open, onClose, children }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={onClose}>
+      <div
+        className="w-full max-w-[480px] rounded-t-[24px] bg-white p-5 pb-8 shadow-2xl [animation:sheet-up_.2s_ease-out]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// Green bar stuck to the bottom of the menu: "2 items | ₹115   View cart →"
+export function CartBar({ count, total, stallName }) {
+  if (!count) return null;
+  return (
+    <div className="sticky bottom-0 z-30 bg-gradient-to-t from-white via-white to-white/0 px-4 pb-4 pt-2">
+      <Link to="/cart" className="flex items-center justify-between rounded-2xl bg-ok px-4 py-3 text-white shadow-lg">
+        <span>
+          <span className="block text-sm font-extrabold">{count} item{count > 1 ? 's' : ''} | ₹{total}</span>
+          {stallName && <span className="block text-xs opacity-90">from {stallName}</span>}
+        </span>
+        <span className="font-bold">View cart →</span>
+      </Link>
+    </div>
+  );
+}
+
+// A friendly picture for each stall (we have no photos in the prototype)
+export function stallEmoji(tag = '') {
+  const t = tag.toLowerCase();
+  const map = [['momo', '🥟'], ['biryani', '🍛'], ['chaat', '🥙'], ['south', '🥞'], ['dosa', '🥞'], ['roll', '🌯'],
+    ['shake', '🥤'], ['dessert', '🧁'], ['pizza', '🍕'], ['chai', '☕'], ['snack', '🍜'], ['burger', '🍔'], ['chinese', '🥡']];
+  return map.find(([k]) => t.includes(k))?.[1] || '🍽️';
+}
+
+export function StallTile({ tag, size = 'h-20 w-20 text-4xl' }) {
+  return <div className={`grid shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-soft to-[#ffe2d1] ${size}`}>{stallEmoji(tag)}</div>;
+}

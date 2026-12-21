@@ -1,0 +1,232 @@
+// /api/vendor/*: only vendor accounts. A vendor only ever sees and changes their OWN stall.
+import { Router } from 'express';
+import { db } from '../db.js';
+import { requireRole } from '../auth.js';
+
+const router = Router();
+router.use(requireRole('vendor')); // every route below is vendor-only
+
+// Returns the stall if this vendor owns it, otherwise null
+export function ownStall(stallId, userId) {
+  return db.prepare('SELECT * FROM stalls WHERE id = ? AND owner_id = ?').get(Number(stallId), userId) || null;
+}
+
+// GET /api/vendor/dashboard: the vendor's stall(s) and society
+router.get('/dashboard', (req, res) => {
+  const stalls = db.prepare(`
+    SELECT s.id, s.name, s.tag, s.status, s.is_open, s.order_prefix, so.name AS society_name, e.slug AS event_slug,
+           (SELECT COUNT(*) FROM orders o WHERE o.stall_id = s.id AND o.status IN ('placed','preparing','ready')) AS active_orders,
+           (SELECT COUNT(*) FROM menu_items m WHERE m.stall_id = s.id AND m.is_draft = 0) AS menu_items
+    FROM stalls s
+    JOIN events e ON e.id = s.event_id
+    LEFT JOIN societies so ON so.id = s.society_id
+    WHERE s.owner_id = ? ORDER BY s.id`).all(req.user.id);
+  const societies = db.prepare('SELECT id, name, status FROM societies WHERE owner_id = ?').all(req.user.id);
+  res.json({ stalls, societies });
+});
+
+// GET /api/vendor/stalls/:id/orders: active orders (oldest first, so the queue is fair)
+// plus the 20 most recently finished ones
+router.get('/stalls/:id/orders', (req, res) => {
+  const stall = ownStall(req.params.id, req.user.id);
+  if (!stall) return res.status(404).json({ error: 'Stall not found' });
+
+  const withItems = (orders) => {
+    const items = db.prepare('SELECT name_snapshot AS name, qty FROM order_items WHERE order_id = ?');
+    return orders.map((o) => ({ ...o, items: items.all(o.id) }));
+  };
+  const cols = `o.id, o.order_no, o.status, o.total, o.reject_reason, o.created_at, o.updated_at, u.name AS student_name`;
+  const active = db.prepare(`SELECT ${cols} FROM orders o JOIN users u ON u.id = o.student_id
+    WHERE o.stall_id = ? AND o.status IN ('placed','preparing','ready') ORDER BY o.id ASC`).all(stall.id);
+  const done = db.prepare(`SELECT ${cols} FROM orders o JOIN users u ON u.id = o.student_id
+    WHERE o.stall_id = ? AND o.status IN ('collected','rejected') ORDER BY o.updated_at DESC, o.id DESC LIMIT 20`).all(stall.id);
+  res.json({ active: withItems(active), done: withItems(done) });
+});
+
+// GET /api/vendor/stalls/:id/items: the stall's published menu (for the availability toggles)
+router.get('/stalls/:id/items', (req, res) => {
+  const stall = ownStall(req.params.id, req.user.id);
+  if (!stall) return res.status(404).json({ error: 'Stall not found' });
+  const items = db.prepare('SELECT id, name, category, price, is_veg, is_available FROM menu_items WHERE stall_id = ? AND is_draft = 0 ORDER BY category, id')
+    .all(stall.id);
+  res.json({ items });
+});
+
+// PATCH /api/vendor/items/:id/availability  { is_available: true|false }: sold-out toggle
+router.patch('/items/:id/availability', (req, res) => {
+  const item = db.prepare(`SELECT m.* FROM menu_items m JOIN stalls s ON s.id = m.stall_id
+    WHERE m.id = ? AND s.owner_id = ?`).get(Number(req.params.id), req.user.id);
+  if (!item) return res.status(404).json({ error: 'Item not found' });
+  const value = req.body?.is_available ? 1 : 0;
+  db.prepare('UPDATE menu_items SET is_available = ? WHERE id = ?').run(value, item.id);
+  res.json({ item: { ...item, is_available: value } });
+});
+
+// PATCH /api/vendor/stalls/:id/open  { is_open: true|false }: open/closed toggle
+router.patch('/stalls/:id/open', (req, res) => {
+  const stall = ownStall(req.params.id, req.user.id);
+  if (!stall) return res.status(404).json({ error: 'Stall not found' });
+  const value = req.body?.is_open ? 1 : 0;
+  db.prepare('UPDATE stalls SET is_open = ? WHERE id = ?').run(value, stall.id);
+  res.json({ is_open: value });
+});
+
+// =====================================================================
+// Onboarding (Phase 6): society registration (NEW-1), stall creation,
+// menu editing, and importing a Swiggy menu as DRAFTS.
+// =====================================================================
+
+const text = (v, max = 200) => String(v ?? '').trim().slice(0, max);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// POST /api/vendor/societies: register a college society/club. Starts as "pending".
+router.post('/societies', (req, res) => {
+  const b = req.body || {};
+  const f = {
+    name: text(b.name, 80), college: text(b.college, 120), contact_name: text(b.contact_name, 80),
+    contact_email: text(b.contact_email, 120).toLowerCase(), phone: text(b.phone, 15).replace(/\s+/g, ''),
+    description: text(b.description, 300),
+  };
+  const errors = {};
+  if (f.name.length < 2) errors.name = 'Enter the society name';
+  if (f.college.length < 2) errors.college = 'Enter the college name';
+  if (f.contact_name.length < 2) errors.contact_name = 'Enter a contact person';
+  if (!EMAIL_RE.test(f.contact_email)) errors.contact_email = 'Enter a valid email';
+  if (!/^(\+91)?[6-9]\d{9}$/.test(f.phone)) errors.phone = 'Enter a 10-digit mobile number';
+  if (Object.keys(errors).length) return res.status(400).json({ error: 'Please fix the highlighted fields', fields: errors });
+
+  const id = Number(db.prepare(`INSERT INTO societies (name, college, contact_name, contact_email, phone, description, owner_id, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`).run(f.name, f.college, f.contact_name, f.contact_email, f.phone, f.description, req.user.id).lastInsertRowid);
+  res.status(201).json({ society: db.prepare('SELECT * FROM societies WHERE id = ?').get(id) });
+});
+
+// GET /api/vendor/societies: the vendor's own societies (with status)
+router.get('/societies', (req, res) => {
+  res.json({ societies: db.prepare('SELECT * FROM societies WHERE owner_id = ? ORDER BY id DESC').all(req.user.id) });
+});
+
+// Next unused order-number letter for this event: A, B, ... Z, then AA, AB, ...
+function nextPrefix(eventId) {
+  const used = new Set(db.prepare('SELECT order_prefix FROM stalls WHERE event_id = ?').all(eventId).map((r) => r.order_prefix));
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for (const a of ['', ...letters]) for (const b of letters) if (!used.has(a + b)) return a + b;
+  return `S${Date.now() % 1000}`;
+}
+
+// POST /api/vendor/stalls  { name, tag, description, society_id|null }: starts as "pending"
+router.post('/stalls', (req, res) => {
+  const event = db.prepare('SELECT id FROM events ORDER BY start_date DESC LIMIT 1').get();
+  if (!event) return res.status(400).json({ error: 'No event is open for stalls yet' });
+  const name = text(req.body?.name, 60);
+  const tag = text(req.body?.tag, 40);
+  const description = text(req.body?.description, 200);
+  const errors = {};
+  if (name.length < 2) errors.name = 'Enter your stall name';
+  if (tag.length < 2) errors.tag = 'Enter the type of food, e.g. "Momos"';
+
+  // Optional society link: must be this vendor's own APPROVED society
+  let societyId = req.body?.society_id ? Number(req.body.society_id) : null;
+  if (societyId) {
+    const soc = db.prepare('SELECT * FROM societies WHERE id = ? AND owner_id = ?').get(societyId, req.user.id);
+    if (!soc) errors.society_id = 'Society not found';
+    else if (soc.status !== 'approved') errors.society_id = 'This society is not approved yet. Choose "Outside vendor" for now.';
+  }
+  if (Object.keys(errors).length) return res.status(400).json({ error: 'Please fix the highlighted fields', fields: errors });
+
+  const id = Number(db.prepare(`INSERT INTO stalls (event_id, owner_id, society_id, name, tag, description, order_prefix, status, is_open)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 1)`).run(event.id, req.user.id, societyId, name, tag, description, nextPrefix(event.id)).lastInsertRowid);
+  res.status(201).json({ stall: db.prepare('SELECT * FROM stalls WHERE id = ?').get(id) });
+});
+
+// GET /api/vendor/stalls/:id/menu: every item INCLUDING drafts (for the menu editor)
+router.get('/stalls/:id/menu', (req, res) => {
+  const stall = ownStall(req.params.id, req.user.id);
+  if (!stall) return res.status(404).json({ error: 'Stall not found' });
+  const items = db.prepare('SELECT * FROM menu_items WHERE stall_id = ? ORDER BY is_draft DESC, category, id').all(stall.id);
+  res.json({ stall: { id: stall.id, name: stall.name, status: stall.status }, items });
+});
+
+function validItem(b, { requirePrice }) {
+  const f = {
+    name: text(b?.name, 80),
+    category: text(b?.category, 60) || 'Menu',
+    price: Math.round(Number(b?.price)),
+    is_veg: b?.is_veg ? 1 : 0,
+  };
+  const errors = {};
+  if (f.name.length < 2) errors.name = 'Enter the item name';
+  if (requirePrice && (!Number.isFinite(f.price) || f.price < 1 || f.price > 5000)) errors.price = 'Set a price between ₹1 and ₹5000';
+  if (!Number.isFinite(f.price) || f.price < 0) f.price = 0;
+  return { f, errors };
+}
+
+// POST /api/vendor/stalls/:id/items: manual add. Always works, even without Swiggy (FR-24).
+router.post('/stalls/:id/items', (req, res) => {
+  const stall = ownStall(req.params.id, req.user.id);
+  if (!stall) return res.status(404).json({ error: 'Stall not found' });
+  const { f, errors } = validItem(req.body, { requirePrice: true });
+  if (Object.keys(errors).length) return res.status(400).json({ error: 'Please fix the highlighted fields', fields: errors });
+  const id = Number(db.prepare(`INSERT INTO menu_items (stall_id, name, category, price, is_veg, is_available, is_draft, source)
+    VALUES (?, ?, ?, ?, ?, 1, 0, 'manual')`).run(stall.id, f.name, f.category, f.price, f.is_veg).lastInsertRowid);
+  res.status(201).json({ item: db.prepare('SELECT * FROM menu_items WHERE id = ?').get(id) });
+});
+
+// POST /api/vendor/stalls/:id/import  { items: [{ name, category, is_veg, reference_price }] }
+// Swiggy items arrive as DRAFTS with price 0: the vendor must set their OWN price before
+// publishing (FR-23). Swiggy's price is only kept on screen as a reference.
+router.post('/stalls/:id/import', (req, res) => {
+  const stall = ownStall(req.params.id, req.user.id);
+  if (!stall) return res.status(404).json({ error: 'Stall not found' });
+  const items = Array.isArray(req.body?.items) ? req.body.items.slice(0, 60) : [];
+  if (!items.length) return res.status(400).json({ error: 'Pick at least one item to import' });
+  const ins = db.prepare(`INSERT INTO menu_items (stall_id, name, category, price, is_veg, is_available, is_draft, source, swiggy_ref_price)
+    VALUES (?, ?, ?, 0, ?, 1, 1, 'swiggy_import', ?)`);
+  let count = 0;
+  for (const it of items) {
+    const name = text(it?.name, 80);
+    if (name.length < 2) continue;
+    const ref = Math.round(Number(it?.reference_price));
+    ins.run(stall.id, name, text(it?.category, 60) || 'Menu', it?.is_veg ? 1 : 0, ref > 0 ? ref : null);
+    count++;
+  }
+  res.status(201).json({ imported: count });
+});
+
+// PATCH /api/vendor/items/:id  { name, category, price, is_veg }: edit an item (draft or published)
+router.patch('/items/:id', (req, res) => {
+  const item = db.prepare('SELECT m.* FROM menu_items m JOIN stalls s ON s.id = m.stall_id WHERE m.id = ? AND s.owner_id = ?')
+    .get(Number(req.params.id), req.user.id);
+  if (!item) return res.status(404).json({ error: 'Item not found' });
+  const { f, errors } = validItem({ ...item, ...req.body }, { requirePrice: !item.is_draft });
+  if (Object.keys(errors).length) return res.status(400).json({ error: 'Please fix the highlighted fields', fields: errors });
+  db.prepare('UPDATE menu_items SET name = ?, category = ?, price = ?, is_veg = ? WHERE id = ?').run(f.name, f.category, f.price, f.is_veg, item.id);
+  res.json({ item: db.prepare('SELECT * FROM menu_items WHERE id = ?').get(item.id) });
+});
+
+// DELETE /api/vendor/items/:id (past orders keep their snapshot of name + price)
+router.delete('/items/:id', (req, res) => {
+  const item = db.prepare('SELECT m.id FROM menu_items m JOIN stalls s ON s.id = m.stall_id WHERE m.id = ? AND s.owner_id = ?')
+    .get(Number(req.params.id), req.user.id);
+  if (!item) return res.status(404).json({ error: 'Item not found' });
+  db.prepare('DELETE FROM menu_items WHERE id = ?').run(item.id);
+  res.json({ ok: true });
+});
+
+// POST /api/vendor/stalls/:id/publish: publish all drafts. Every draft needs a price first.
+router.post('/stalls/:id/publish', (req, res) => {
+  const stall = ownStall(req.params.id, req.user.id);
+  if (!stall) return res.status(404).json({ error: 'Stall not found' });
+  const drafts = db.prepare('SELECT id, name, price FROM menu_items WHERE stall_id = ? AND is_draft = 1').all(stall.id);
+  if (!drafts.length) return res.status(400).json({ error: 'There are no drafts to publish' });
+  const missing = drafts.filter((d) => !(d.price >= 1));
+  if (missing.length) {
+    return res.status(400).json({
+      error: `Set your own price for ${missing.length} item${missing.length > 1 ? 's' : ''} before publishing`,
+      missing_price_ids: missing.map((d) => d.id),
+    });
+  }
+  db.prepare('UPDATE menu_items SET is_draft = 0 WHERE stall_id = ? AND is_draft = 1').run(stall.id);
+  res.json({ published: drafts.length });
+});
+
+export default router;

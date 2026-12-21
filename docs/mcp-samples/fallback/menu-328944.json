@@ -1,0 +1,1162 @@
+{
+  "restaurant": {
+    "id": "328944",
+    "name": "Giri Momos Wala",
+    "area": "Pitampura",
+    "cuisines": [
+      "Chinese"
+    ]
+  },
+  "categories": [
+    {
+      "title": "Recommended",
+      "items": [
+        {
+          "swiggy_id": "62361559",
+          "name": "Chicken Tandoori Momos  ",
+          "description": "Deliciously marinated chicken bursting with smoky flavors, cooked in a traditional tandoor for an ir...",
+          "price": 119,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/8/5/bfdbf1a5-83c8-4d2f-9f66-59e1c85b19fd_bead5ad3-a002-4df2-a22e-4b82fb21a686.JPG"
+        },
+        {
+          "swiggy_id": "62361477",
+          "name": "Chicken Steam Momos  ",
+          "description": "Delicate steamed dumplings filled with savory chicken, bursting with flavor and irresistible goodnes...",
+          "price": 99,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/kxlihdyrdthh4tttg36y"
+        },
+        {
+          "swiggy_id": "62361583",
+          "name": "Chicken Afghani Momos ",
+          "description": "Juicy chicken marinated with flavorful spices, cooked to perfection, and served in a delightful Afgh...",
+          "price": 129,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/3de0d6b3bd9e5b59c3ba4dcded05babc"
+        },
+        {
+          "swiggy_id": "62361580",
+          "name": "Paneer Afghani Momos ",
+          "description": "A delectable vegetarian delight inspired by Afghani flavors, highlighting tender cubes of paneer in ...",
+          "price": 129,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/3de0d6b3bd9e5b59c3ba4dcded05babc"
+        },
+        {
+          "swiggy_id": "62361475",
+          "name": "Paneer Steam Momos  ",
+          "description": "Deliciously steamed momos filled with flavorful paneer.",
+          "price": 99,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/ibxcisywphodqzcwxjkl"
+        },
+        {
+          "swiggy_id": "62361492",
+          "name": "Chicken Fried Momos ",
+          "description": "Crispy and flavorful chicken-filled dumplings that will satisfy your cravings in every bite.",
+          "price": 109,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/lmxe9ylk6cvth441driw"
+        },
+        {
+          "swiggy_id": "62361528",
+          "name": "Chicken KFC Momos ",
+          "description": "Delectable chicken momos from KFC, a must-try for non-veg momo lovers!",
+          "price": 119,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/e300b0f13cc19ad9e82688a256948b20"
+        },
+        {
+          "swiggy_id": "62361555",
+          "name": "Paneer Tandoori ",
+          "description": "Experience the rich and smoky flavors of this delectable vegetarian delight, perfectly grilled to te...",
+          "price": 119,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/mjzriszpjyzocgzfxtvf"
+        },
+        {
+          "swiggy_id": "62361526",
+          "name": "Paneer KFC Momos ",
+          "description": "A delectable fusion of crispy and flavorful paneer-filled momos that will leave you craving for more...",
+          "price": 119,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/15e866f0fcdc9d6e34ca2c56c6505e4c"
+        },
+        {
+          "swiggy_id": "62361537",
+          "name": "Mozzarella KFC Momos ",
+          "description": "Deliciously cheesy and crispy vegetarian dumplings with a twist.",
+          "price": 129,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/1c5c24494f04e838794e891e446b96d6"
+        }
+      ]
+    },
+    {
+      "title": "Momos",
+      "items": [
+        {
+          "swiggy_id": "62361477",
+          "name": "Chicken Steam Momos  ",
+          "description": "Delicate steamed dumplings filled with savory chicken, bursting with flavor and irresistible goodnes...",
+          "price": 99,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/kxlihdyrdthh4tttg36y"
+        },
+        {
+          "swiggy_id": "62361475",
+          "name": "Paneer Steam Momos  ",
+          "description": "Deliciously steamed momos filled with flavorful paneer.",
+          "price": 99,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/ibxcisywphodqzcwxjkl"
+        },
+        {
+          "swiggy_id": "62361526",
+          "name": "Paneer KFC Momos ",
+          "description": "A delectable fusion of crispy and flavorful paneer-filled momos that will leave you craving for more...",
+          "price": 119,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/15e866f0fcdc9d6e34ca2c56c6505e4c"
+        },
+        {
+          "swiggy_id": "62361473",
+          "name": "Veg Steam Momos ",
+          "description": "Vegetable",
+          "price": 89,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/8/5/9784abff-f420-4a1b-96a1-96b4bf90556c_f545747d-c40e-4b15-8c52-03b4a9a552a6.JPG"
+        },
+        {
+          "swiggy_id": "62361537",
+          "name": "Mozzarella KFC Momos ",
+          "description": "Deliciously cheesy and crispy vegetarian dumplings with a twist.",
+          "price": 129,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/1c5c24494f04e838794e891e446b96d6"
+        },
+        {
+          "swiggy_id": "62361528",
+          "name": "Chicken KFC Momos ",
+          "description": "Delectable chicken momos from KFC, a must-try for non-veg momo lovers!",
+          "price": 119,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/e300b0f13cc19ad9e82688a256948b20"
+        },
+        {
+          "swiggy_id": "62361492",
+          "name": "Chicken Fried Momos ",
+          "description": "Crispy and flavorful chicken-filled dumplings that will satisfy your cravings in every bite.",
+          "price": 109,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/lmxe9ylk6cvth441driw"
+        },
+        {
+          "swiggy_id": "62361490",
+          "name": "Paneer Fried Momos ",
+          "description": "Delight in the irresistible fusion of crispy fried goodness and savory paneer in this flavorful vegg...",
+          "price": 109,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/fc7jwwvt2iqjfttbwjzm"
+        },
+        {
+          "swiggy_id": "62361510",
+          "name": "Chicken Achari Momos ",
+          "description": "Tantalize your taste buds with these succulent and flavorful chicken momos, infused with the tangy a...",
+          "price": 129,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/8/5/ae977e6b-4189-4e80-b96e-b88c68bec9fd_c8d0497d-17ce-45c4-aa0d-7740fd13d14e.JPG"
+        },
+        {
+          "swiggy_id": "62361523",
+          "name": "Veg KFC Momos ",
+          "description": "Delicious and flavorful, these vegetarian Momos deliver a delightful crunch and scrumptious twist on...",
+          "price": 109,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/2dd7162244ff93bcc5da31b991d2bef1"
+        }
+      ]
+    },
+    {
+      "title": "Tandoori Momos",
+      "items": [
+        {
+          "swiggy_id": "62361559",
+          "name": "Chicken Tandoori Momos  ",
+          "description": "Deliciously marinated chicken bursting with smoky flavors, cooked in a traditional tandoor for an ir...",
+          "price": 119,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/8/5/bfdbf1a5-83c8-4d2f-9f66-59e1c85b19fd_bead5ad3-a002-4df2-a22e-4b82fb21a686.JPG"
+        },
+        {
+          "swiggy_id": "62361552",
+          "name": "Veg Tandoori Momos ",
+          "description": "Serves 1 | Delicious and flavorful veg tandoori momos, bursting with smoky and aromatic flavors.",
+          "price": 109,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/kxet0lrwo90oiey5ze3x"
+        },
+        {
+          "swiggy_id": "62361555",
+          "name": "Paneer Tandoori ",
+          "description": "Experience the rich and smoky flavors of this delectable vegetarian delight, perfectly grilled to te...",
+          "price": 119,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/mjzriszpjyzocgzfxtvf"
+        },
+        {
+          "swiggy_id": "62361568",
+          "name": "Mozzarella Tandoori Momos ",
+          "description": "Serves 1 | Delight in the flavorful blend of mozzarella and tandoori spices in these delectable veg ...",
+          "price": 129,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/8/5/cde96a7a-5465-41bd-85b8-f78557c11cf6_7bed28c6-ed27-40e4-ac40-146dda14308f.JPG"
+        },
+        {
+          "swiggy_id": "62361574",
+          "name": "Angry Tandoori Momos (Super Spicy)",
+          "description": "Serves 1 | Fiery and flavorful, these Tandoori Momos pack a punch that will keep you craving for mor...",
+          "price": 119,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/bedbcb8d-bd85-4127-9107-b97212f73076_41f9e0ff-3942-49f7-9924-fc849ec7600e.JPG"
+        },
+        {
+          "swiggy_id": "62361571",
+          "name": "Mushroom Tandoori ",
+          "description": "Delicious tandoori momos stuffed with flavorful mushrooms, bringing a burst of earthy goodness to yo...",
+          "price": 119,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "62361564",
+          "name": "Sweet Corn Tandoori ",
+          "description": "Indulge in the delectable flavors of our sizzling Sweet Corn Tandoori, a tempting vegetarian delight...",
+          "price": 119,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/5bc9ccc7-cdb8-49be-8acb-03b911f20466_81286a5f-4b20-4d3c-ad7d-02e8fe61684a.JPG"
+        },
+        {
+          "swiggy_id": "62361562",
+          "name": "Soyabean Tandoori ",
+          "description": "Deliciously marinated, grilled soyabean momos with a delightful Tandoori twist.",
+          "price": 109,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/8/5/7c953539-a621-4ea0-9a2f-f628cc943124_cccc4060-3383-476b-aeaa-ab1cba837333.JPG"
+        }
+      ]
+    },
+    {
+      "title": "Afghani Momos",
+      "items": [
+        {
+          "swiggy_id": "62361580",
+          "name": "Paneer Afghani Momos ",
+          "description": "A delectable vegetarian delight inspired by Afghani flavors, highlighting tender cubes of paneer in ...",
+          "price": 129,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/3de0d6b3bd9e5b59c3ba4dcded05babc"
+        },
+        {
+          "swiggy_id": "62361583",
+          "name": "Chicken Afghani Momos ",
+          "description": "Juicy chicken marinated with flavorful spices, cooked to perfection, and served in a delightful Afgh...",
+          "price": 129,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/3de0d6b3bd9e5b59c3ba4dcded05babc"
+        },
+        {
+          "swiggy_id": "62361578",
+          "name": "Veg Afghani Momos ",
+          "description": "Serves 1 | Delight in the savory and flavorful taste of these mouthwatering vegetarian delights, ins...",
+          "price": 119,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/0cbd74e87082cdfa7857300d8f13874c"
+        },
+        {
+          "swiggy_id": "62361590",
+          "name": "Sweet Corn Afghani Momos ",
+          "description": "Indulge in the exquisite flavors of this delectable Afghani specialty, featuring tender sweet corn e...",
+          "price": 129,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "62361593",
+          "name": "Mozzarella Afghani Momos",
+          "description": "Serves 1 | Deliciously stuffed with a creamy and melty mozzarella filling, these vegetarian Afghani ...",
+          "price": 139,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/dea75b60b12ae6ecf97d7009338807ff"
+        },
+        {
+          "swiggy_id": "62361586",
+          "name": "Soyabean Afghani Momos ",
+          "description": "Delicious Afghani-inspired veggie momos filled with the goodness of soybeans.",
+          "price": 119,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/0cbd74e87082cdfa7857300d8f13874c"
+        },
+        {
+          "swiggy_id": "62361595",
+          "name": "Mushroom Afghani Momos ",
+          "description": "A delightful blend of flavors, this veggie-filled dish will transport your taste buds to the exotic ...",
+          "price": 129,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        }
+      ]
+    },
+    {
+      "title": "Noodles",
+      "items": [
+        {
+          "swiggy_id": "62361620",
+          "name": "Veg Chowmein (full)",
+          "description": "A delightful blend of flavors and textures in a classic noodle dish.",
+          "price": 209,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/trzljny1r91b3vpb7sfy"
+        },
+        {
+          "swiggy_id": "62361491",
+          "name": "Chicken Hakka Sakka Noodles (Full)",
+          "description": "A delectable blend of tender chicken and savory Hakka style noodles, a non-vegetarian delight that e...",
+          "price": 289,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "62361489",
+          "name": "Chicken Singapuri (Full)",
+          "description": "Delicious noodles with tender chicken, inspired by the vibrant flavors of Singapore.",
+          "price": 289,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "62361622",
+          "name": "Veg Singapuri Noodles (full)",
+          "description": "A flavorful medley of noodles with vibrant and savory flavors inspired by Singaporean cuisine.",
+          "price": 239,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/6be572cab65e967aee10eaf385b05974"
+        },
+        {
+          "swiggy_id": "62361486",
+          "name": "Chicken Chilli Garlic Noodles (Full)",
+          "description": "A tantalizing blend of tender chicken, aromatic garlic, and flavorful spices tossed with noodles for...",
+          "price": 289,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "62361476",
+          "name": "Egg Chilli Garlic Noodles (Full)",
+          "description": "A flavorful combination of noodles and eggs, infused with a tantalizing blend of garlic and aromatic...",
+          "price": 269,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/6ba9704d-55fc-4c35-867b-7d1cf90f71e6_77c677a1-23e0-4cc0-b04a-e95642964744.JPG"
+        },
+        {
+          "swiggy_id": "62361484",
+          "name": "Chicken Chowmein (Full)",
+          "description": "A tantalizing blend of flavors and textures, this savory medley of stir-fried noodles and succulent ...",
+          "price": 259,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "62361621",
+          "name": "Veg Chilli Garlic Noodles (full)",
+          "description": "A tantalizing fusion of flavors where savory garlic meets a vibrant array of veggies, tossed with te...",
+          "price": 239,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/kkxwebekedegbnsenue7"
+        },
+        {
+          "swiggy_id": "62361623",
+          "name": "Veg Hakka Sakka Noodles (full)",
+          "description": "Delight in a delectable medley of fresh vegetables and flavorful noodles, perfect for those craving ...",
+          "price": 239,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/qehb6fxlq0uibcf6kzpd"
+        },
+        {
+          "swiggy_id": "62361474",
+          "name": "Egg Chowmein (Full)",
+          "description": "A delectable blend of egg and noodles, Egg Chowmein is a delightful dish that is sure to satisfy you...",
+          "price": 239,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        }
+      ]
+    },
+    {
+      "title": "Tandoori Dishes (veg)",
+      "items": [
+        {
+          "swiggy_id": "62361532",
+          "name": "Malai Paneer Tikka",
+          "description": "Delicious marinated paneer cooked in a traditional tandoor for a rich and creamy flavor.",
+          "price": 299,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/00911bfe-408a-4b7a-a327-20e283afb533_e84f0406-b2a5-4b9f-9607-0acdf0cc7e4b.JPG"
+        },
+        {
+          "swiggy_id": "62361527",
+          "name": "Achari Paneer Tikka",
+          "description": "Deliciously marinated paneer tikka bursting with tangy and aromatic flavors.",
+          "price": 299,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/6d06d091-525d-4f20-b12d-cf1e03910c35_3729922b-4392-46dd-b4d4-6371c64b25d9.JPG"
+        },
+        {
+          "swiggy_id": "62361539",
+          "name": "Malai Claap",
+          "description": "Creamy and succulent tandoori dish that will melt in your mouth.",
+          "price": 279,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/fpgihtt3rwzq2j5siz7t"
+        },
+        {
+          "swiggy_id": "62361536",
+          "name": "Achari Chaap",
+          "description": "Tantalizing tandoori delight bursting with bold and tangy flavors.",
+          "price": 279,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "62361522",
+          "name": "Paneer Tikka ",
+          "description": "A delectable tandoori delight with succulent cubes of marinated paneer, bursting with flavors and gr...",
+          "price": 279,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/nhwmvl4eeqwtdny8g0aa"
+        },
+        {
+          "swiggy_id": "62361524",
+          "name": "Masala Paneer Tikka",
+          "description": "Flavorful grilled paneer marinated with aromatic spices, a succulent and delectable Tandoori delight...",
+          "price": 299,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/jno9evcygktqbegn4umr"
+        },
+        {
+          "swiggy_id": "62361545",
+          "name": "Afghani Chaap",
+          "description": "Indulge in the mouthwatering flavors of this tender and flavorful Tandoori delicacy from Afghanistan...",
+          "price": 279,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "62361533",
+          "name": "Masala Chaap",
+          "description": "A mouthwatering blend of aromatic Indian spices grilled to perfection, offering a delightful burst o...",
+          "price": 249,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        }
+      ]
+    },
+    {
+      "title": "Stuffed Chaap",
+      "items": [
+        {
+          "swiggy_id": "62361592",
+          "name": "Afghani Stuffed Chaap (Full)",
+          "description": "Juicy, tender and bursting with savory flavors, this delightful Afghani Stuffed Chaap is a veggie lo...",
+          "price": 299,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "62361577",
+          "name": "Malai Stuffed Chaap (Full)",
+          "description": "A delectable blend of creamy malai and flavorful stuffing, creating a tantalizing dish that's sure t...",
+          "price": 299,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/f93361d25e2a69acaed21e48d93217e6"
+        },
+        {
+          "swiggy_id": "62361585",
+          "name": "Achari Stuffed Chaap (Full)",
+          "description": "A delectable and flavorful Stuffed Chaap bursting with tangy Achari goodness.",
+          "price": 299,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "62361581",
+          "name": "Masala Stuffed Chaap (Full)",
+          "description": "A delectable and flavorsome veg dish with a mouthwatering stuffing, perfect for a delightful culinar...",
+          "price": 279,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        }
+      ]
+    },
+    {
+      "title": "Rice",
+      "items": [
+        {
+          "swiggy_id": "196735177",
+          "name": "Chicken Chilli Garlic Fried Rice (Full)",
+          "description": "Savor a delightful fusion of tender chicken and aromatic garlic, all perfectly tossed with fluffy ri...",
+          "price": 329,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "62361558",
+          "name": "Chicken Schezwan Fried Rice (Full)",
+          "description": "Serves 1 | A delectable and flavorful rice dish with tender chicken, offering a delightful blend of ...",
+          "price": 329,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/53cbbf87-64a7-486c-b14c-b44d65464b5c_7a3279ba-1c86-468f-8894-fb96d5b6d29a.JPG"
+        },
+        {
+          "swiggy_id": "62361554",
+          "name": "Chicken Fried Rice (Full)",
+          "description": "A flavorful and savory combination of tender chicken and fragrant rice, expertly cooked to perfectio...",
+          "price": 299,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/d1a8a878-ea57-4bb1-9854-0db5071e74da_b9d871dd-743d-4f12-91f1-bad0b85fa404.JPG"
+        },
+        {
+          "swiggy_id": "196735111",
+          "name": "Veg Hakka Fried Rice (Full)",
+          "description": "",
+          "price": 239,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "196735137",
+          "name": "Veg Singapuri Fried Rice (Full)",
+          "description": "Savor a vibrant medley of vegetables stir-fried with fragrant rice, creating a delightful harmony of...",
+          "price": 239,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "196735103",
+          "name": "Veg Chilli Garlic Fried Rice (Full)",
+          "description": "Savor the delightful mix of fragrant rice stir-fried with vibrant vegetables and a tantalizing hint ...",
+          "price": 239,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "62361556",
+          "name": "Veg Schezwan Fried Rice (full)",
+          "description": "Serves 1 | A flavorful and aromatic blend of vegetables tossed with perfectly cooked rice, offering ...",
+          "price": 239,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/xljrsoufv5uwmaka45ht"
+        },
+        {
+          "swiggy_id": "62361551",
+          "name": "Veg Fried Rice (full)",
+          "description": "A flavorful and aromatic blend of rice and mixed vegetables tossed to perfection.",
+          "price": 219,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/2fd8371311dbf192840fe5318228dc95"
+        },
+        {
+          "swiggy_id": "196735158",
+          "name": "Chicken Singapuri Fried Rice (Full)",
+          "description": "A vibrant medley of fragrant rice and tender chicken, infused with aromatic spices for a delightful ...",
+          "price": 329,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "196735180",
+          "name": "Chicken Hakka Fried Rice (Full)",
+          "description": "",
+          "price": 329,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        }
+      ]
+    },
+    {
+      "title": "Veg Dishes",
+      "items": [
+        {
+          "swiggy_id": "62361519",
+          "name": "Spring Roll (full)",
+          "description": "A delightful assortment of fresh vegetables wrapped in a thin crispy shell, bursting with flavors fo...",
+          "price": 189,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/ida9rqgs1r0ybfd7bjpl"
+        },
+        {
+          "swiggy_id": "62361507",
+          "name": "Chilli Potato (Full)",
+          "description": "Crispy and flavorful, this indulgent veg dish is a delightful mix of potatoes sauteed with aromatic ...",
+          "price": 189,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/bmhsx4vlhrrr7bfxdug2"
+        },
+        {
+          "swiggy_id": "62361509",
+          "name": "Honey Chilly Potato (Full)",
+          "description": "Delight in the irresistible blend of natural sweetness and enticing flavors in this delectable veget...",
+          "price": 209,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/yprd7r5j3aodvulq6dkc"
+        },
+        {
+          "swiggy_id": "62361505",
+          "name": "Chilli Paneer (Full)",
+          "description": "A scrumptious blend of tender paneer and aromatic spices, bursting with flavors that will tantalize ...",
+          "price": 289,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/ltp9miys1jxmtde3acik"
+        },
+        {
+          "swiggy_id": "62361500",
+          "name": "Chilli Mushroom (Full)",
+          "description": "A delightful and savory mushroom dish that will satisfy your taste buds with its fantastic blend of ...",
+          "price": 259,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/sjuycukfmdw9v9igaytv"
+        },
+        {
+          "swiggy_id": "62361494",
+          "name": "Manchurian (Full)",
+          "description": "A delectable vegetable dish that combines savory flavors and enticing textures for a delightful culi...",
+          "price": 259,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/wuyrq3gokpbelkcwdu9y"
+        },
+        {
+          "swiggy_id": "62361514",
+          "name": "American Chopsuey",
+          "description": "A delectable blend of crisp vegetables, noodles, and a savory sauce, this veggie American-style dish...",
+          "price": 239,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/e441418148387aa0e25bfeb9d151de7a"
+        },
+        {
+          "swiggy_id": "114190607",
+          "name": "Kfc Roll",
+          "description": "A mouthwatering veg delight that combines crispy goodness with a burst of flavors, perfect for a del...",
+          "price": 209,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/834dc355393045845299ba6d1f0ce32f"
+        }
+      ]
+    },
+    {
+      "title": "Non Veg Dishes",
+      "items": [
+        {
+          "swiggy_id": "62361567",
+          "name": "Chilli Chicken (Full) ",
+          "description": "A savory and flavorful chicken dish that delights with its aromatic blend of spices and tender meat.",
+          "price": 329,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/xkqce1sybcwyrtoeugjh"
+        },
+        {
+          "swiggy_id": "62361573",
+          "name": "Crispy Chicken Salt & Pepper (Full)",
+          "description": "Crispy, savory and full of flavor, this dish features perfectly seasoned chicken that will leave you...",
+          "price": 349,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/d448a197-d66d-4e3b-afca-e37118471ed5_711655b4-7fc1-4fee-bcc6-8d6c3c618ae0.JPG"
+        },
+        {
+          "swiggy_id": "62361570",
+          "name": "Lemon Juice Chicken (Full)",
+          "description": "Tangy and succulent, this non-veg delicacy is infused with the refreshing zest of lemon juice.",
+          "price": 349,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/20be6b75152c0265f4504f6b1016e3f1"
+        },
+        {
+          "swiggy_id": "62361575",
+          "name": "Garlic Chilli Chicken (Full)",
+          "description": "A mouthwatering chicken dish bursting with rich flavors of garlic and exciting spices.",
+          "price": 349,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/gkluxzgofh44bg1qaxry"
+        },
+        {
+          "swiggy_id": "62361566",
+          "name": "Chicken Manchurian (Full)",
+          "description": "A delectable medley of tender chicken cooked in a flavorsome tangy sauce.",
+          "price": 289,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/cpcjx8ywxw7yf2dh2xmi"
+        },
+        {
+          "swiggy_id": "114190686",
+          "name": "Chicken Drums Of Heaven (3pcs)",
+          "description": "Tender and succulent chicken drums cooked to perfection, an irresistible treat for meat lovers.",
+          "price": 259,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/umejey7fqushyyadxt61"
+        },
+        {
+          "swiggy_id": "114190683",
+          "name": "Chicken Lollipop (3pcs)",
+          "description": "Crispy and succulent chicken lollipops, a delightful non-veg treat to satisfy your taste buds.",
+          "price": 229,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/4ccc394b803a295cc80f4c276a89c96f"
+        },
+        {
+          "swiggy_id": "114190687",
+          "name": "Chicken Seekh Kebab",
+          "description": "Juicy, succulent chicken kebabs bursting with flavorful, tender bites that will satisfy your craving...",
+          "price": 198,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/itiiv7xywdk0ynltxfzl"
+        },
+        {
+          "swiggy_id": "62361576",
+          "name": "Chicken American Chopsuey  ",
+          "description": "A savory blend of tender chicken and fragrant vegetables in a mouthwatering sauce, Chicken American ...",
+          "price": 269,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        }
+      ]
+    },
+    {
+      "title": "Nachos",
+      "items": [
+        {
+          "swiggy_id": "66751547",
+          "name": "Nachos & Cheesy Dip",
+          "description": "Indulge in a heavenly array of crunchy nachos smothered in a velvety, gooey cheese dip.",
+          "price": 129,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/8e099ce10c12fa520f55c015be36b080"
+        },
+        {
+          "swiggy_id": "62361598",
+          "name": "Nachos & Salsa Dip",
+          "description": "Savory, crispy nachos served with a delightful salsa dip that perfectly complements every bite.",
+          "price": 129,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        }
+      ]
+    },
+    {
+      "title": "Fries",
+      "items": [
+        {
+          "swiggy_id": "62361479",
+          "name": "Peri Peri Fries (large)",
+          "description": "Satisfy your cravings with these zesty, flavorful fries that pack a punch of tantalizing flavors.",
+          "price": 169,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/zuhml2e54gdo9nqn1ldq"
+        },
+        {
+          "swiggy_id": "62361483",
+          "name": "Masala Fries (large)",
+          "description": "Deliciously seasoned fries bursting with exotic flavors.",
+          "price": 169,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/pvi5nbimqjqyq93ny5hg"
+        },
+        {
+          "swiggy_id": "62361624",
+          "name": "French Fries (large)",
+          "description": "Crispy golden sticks of goodness, perfect for satisfying your fry cravings.",
+          "price": 149,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/5a53660c1c4bf6bf9e3e41d99846a36c"
+        }
+      ]
+    },
+    {
+      "title": "Burgers",
+      "items": [
+        {
+          "swiggy_id": "62361497",
+          "name": "Paneer Burger",
+          "description": "A scrumptious vegetarian burger filled with the delightful flavors of Paneer.",
+          "price": 99,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/bc987ddf-a264-4b5f-947f-fe2411452333_a4795b8a-1ba4-4eca-a502-fb902e0b01ba.JPG"
+        },
+        {
+          "swiggy_id": "62361493",
+          "name": "Aloo Tikki Burger",
+          "description": "A flavorful vegetarian delight, combining a crispy potato patty with a medley of tantalizing flavors...",
+          "price": 79,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/c6876bd9e8b1d433a472957a20880fad"
+        }
+      ]
+    },
+    {
+      "title": "Sandwiches",
+      "items": [
+        {
+          "swiggy_id": "62361602",
+          "name": "Paneer Grilled Sandwich",
+          "description": "A tantalizing grilled sandwich bursting with flavors and textures, perfect for any vegetarian cravin...",
+          "price": 179,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/8/5/eabb2f56-696d-45fd-91e2-96469517092e_b33eaab4-eda3-445d-82e0-1d8e8d927f5f.JPG"
+        },
+        {
+          "swiggy_id": "62361603",
+          "name": "Chicken Gilled Sandwich",
+          "description": "A scrumptious grilled sandwich with tender, flavorful chicken that will satisfy your cravings.",
+          "price": 179,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/5ca58657-e0d2-44bc-8389-6011ac295518_e78840d5-da76-45a1-8fb1-d6031cb88b10.JPG"
+        },
+        {
+          "swiggy_id": "62361600",
+          "name": "Cheese Grilled Sandwich",
+          "description": "Melted cheese between heavenly grilled bread, the ultimate cheesy delight for sandwich lovers.",
+          "price": 179,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/50df6a31-9b6d-42b2-9967-b4c89cdb6624_f94ca928-8a46-4789-a941-c716e6acec13.JPG"
+        },
+        {
+          "swiggy_id": "62361597",
+          "name": "Veg Club Sandwich",
+          "description": "A tasty, flavorful sandwich packed with delicious, fresh veggies.",
+          "price": 169,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/2/6/0a8056b6-6599-4cfd-b52d-b28d007ac10c_cd4275dd-e9a1-4c29-81f1-a9be9e3c37fa.JPG"
+        }
+      ]
+    },
+    {
+      "title": "Maggi",
+      "items": [
+        {
+          "swiggy_id": "62361609",
+          "name": "Paneer Maggi",
+          "description": "A delectable and savory combination of tender paneer and aromatic spices, this Maggi dish will tanta...",
+          "price": 85,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        },
+        {
+          "swiggy_id": "62361607",
+          "name": "Masala Maggi",
+          "description": "A flavorful, aromatic combination of herbs and spices bring a tasty twist to this popular vegetarian...",
+          "price": 70,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": null
+        }
+      ]
+    },
+    {
+      "title": "EatRight Dishes",
+      "items": [
+        {
+          "swiggy_id": "62361555",
+          "name": "Paneer Tandoori ",
+          "description": "Experience the rich and smoky flavors of this delectable vegetarian delight, perfectly grilled to te...",
+          "price": 119,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/mjzriszpjyzocgzfxtvf"
+        },
+        {
+          "swiggy_id": "62361532",
+          "name": "Malai Paneer Tikka",
+          "description": "Delicious marinated paneer cooked in a traditional tandoor for a rich and creamy flavor.",
+          "price": 299,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/00911bfe-408a-4b7a-a327-20e283afb533_e84f0406-b2a5-4b9f-9607-0acdf0cc7e4b.JPG"
+        },
+        {
+          "swiggy_id": "62361527",
+          "name": "Achari Paneer Tikka",
+          "description": "Deliciously marinated paneer tikka bursting with tangy and aromatic flavors.",
+          "price": 299,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/6d06d091-525d-4f20-b12d-cf1e03910c35_3729922b-4392-46dd-b4d4-6371c64b25d9.JPG"
+        },
+        {
+          "swiggy_id": "62361554",
+          "name": "Chicken Fried Rice (Full)",
+          "description": "A flavorful and savory combination of tender chicken and fragrant rice, expertly cooked to perfectio...",
+          "price": 299,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/d1a8a878-ea57-4bb1-9854-0db5071e74da_b9d871dd-743d-4f12-91f1-bad0b85fa404.JPG"
+        },
+        {
+          "swiggy_id": "62361586",
+          "name": "Soyabean Afghani Momos ",
+          "description": "Delicious Afghani-inspired veggie momos filled with the goodness of soybeans.",
+          "price": 119,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/0cbd74e87082cdfa7857300d8f13874c"
+        },
+        {
+          "swiggy_id": "114190687",
+          "name": "Chicken Seekh Kebab",
+          "description": "Juicy, succulent chicken kebabs bursting with flavorful, tender bites that will satisfy your craving...",
+          "price": 198,
+          "is_veg": false,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/itiiv7xywdk0ynltxfzl"
+        },
+        {
+          "swiggy_id": "62361480",
+          "name": "Soyabean Steam Momos ",
+          "description": "Delight in these flavorful steam momos made with soyabean filling, a delectable vegetarian option fo...",
+          "price": 89,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/2a99dc8d1202d24d6f7f91ef851d0926"
+        },
+        {
+          "swiggy_id": "62361531",
+          "name": "Soyabean KFC Momos ",
+          "description": "Delightful soyabean-filled Momos with a delicious KFC-style twist.",
+          "price": 109,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/15e866f0fcdc9d6e34ca2c56c6505e4c"
+        },
+        {
+          "swiggy_id": "62361513",
+          "name": "Soyabean Achari Momos ",
+          "description": "Deliciously tangy and full of flavor, this mouthwatering vegetarian dish brings together the goodnes...",
+          "price": 119,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/3/11/584c4bae-45dd-4aed-9e91-772087e9acd6_f44476da-c921-41fd-b961-e4e8003ec637.JPG"
+        },
+        {
+          "swiggy_id": "62361562",
+          "name": "Soyabean Tandoori ",
+          "description": "Deliciously marinated, grilled soyabean momos with a delightful Tandoori twist.",
+          "price": 109,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/8/5/7c953539-a621-4ea0-9a2f-f628cc943124_cccc4060-3383-476b-aeaa-ab1cba837333.JPG"
+        }
+      ]
+    }
+  ]
+}

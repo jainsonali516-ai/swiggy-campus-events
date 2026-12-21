@@ -1,0 +1,49 @@
+[
+  {
+    "id": "73682",
+    "name": "Biryani Blues",
+    "is_ad": false,
+    "cuisines": [
+      "Biryani",
+      "Hyderabadi",
+      "Lucknowi",
+      "Kebabs",
+      "Desserts",
+      "Beverages"
+    ],
+    "area": "Rohini",
+    "cost_for_two": "₹400 for two",
+    "rating": 4,
+    "delivery_time": "20-25 MINS",
+    "is_open": true,
+    "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/8/3/4212e047-b31c-4448-bc23-c2330abeeb37_f81c1236-0b5f-4b60-b220-7722c3878f3c.jpg"
+  },
+  {
+    "id": "328944",
+    "name": "Giri Momos Wala",
+    "is_ad": false,
+    "cuisines": [
+      "Chinese"
+    ],
+    "area": "Pitampura",
+    "cost_for_two": "₹200 for two",
+    "rating": 3.9,
+    "delivery_time": "15-20 MINS",
+    "is_open": true,
+    "image": "https://media-assets.swiggy.com/swiggy/image/upload/3de0d6b3bd9e5b59c3ba4dcded05babc"
+  },
+  {
+    "id": "891421",
+    "name": "Dosa Coffee",
+    "is_ad": false,
+    "cuisines": [
+      "South Indian"
+    ],
+    "area": "Rohini",
+    "cost_for_two": "₹350 for two",
+    "rating": 4.2,
+    "delivery_time": "20-25 MINS",
+    "is_open": true,
+    "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/0b8b6733-d985-47db-b00a-623829461b7c_da50ea3e-ba8f-4b43-a641-62a1a018d01a.png"
+  }
+]

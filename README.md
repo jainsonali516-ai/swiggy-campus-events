@@ -1,0 +1,117 @@
+# Campus Events: concept prototype
+
+Hackathon prototype for the **Swiggy Food Challenge (Campus Partnerships track)**.
+Students at a college fest scan a QR code, order ahead from food stalls, and get notified when their food is ready.
+
+> **Concept prototype.** Not an official Swiggy product. No Swiggy logos are used, and no endorsement is implied.
+> Payment is simulated ("Demo payment"). "Order from Swiggy" never places a real order ("Demo checkout").
+
+The full spec is in [PRD.md](PRD.md). The team's changes to it (societies, event registration, "Order from Swiggy") are described in the build prompt.
+
+**Judges:** start with [SUBMISSION.md](SUBMISSION.md), a one-page overview. **Recording the demo video?** Follow [DEMO_SCRIPT.md](DEMO_SCRIPT.md). It has the timings, what to click, what to say, and the "What is real vs simulated" table.
+
+## Requirements
+- **Node.js 22.5 or newer** (we use Node's built-in SQLite). On a Mac: `brew install node`.
+
+## Run it
+
+```bash
+npm install            # installs everything (root, server, client)
+cp .env.example .env   # then fill in JWT_SECRET and the VAPID keys (see comments in the file)
+npm run seed           # creates server/data/campus.db with demo data (re-run any time to reset)
+npm run dev            # starts backend (http://localhost:4000) + frontend (http://localhost:5173)
+```
+
+Open **http://localhost:5173**.
+
+## Demo accounts
+
+All passwords: **`demo1234`**
+
+| Role | Email | Notes |
+|---|---|---|
+| Organiser | `organiser@demo.in` | Seeded only. Nobody can sign up as an organiser |
+| Student | `student@demo.in` | **Not** registered for the event yet, so the demo can show "Register for this event" |
+| Vendor | `vendor@demo.in` | Owns *Maggi & Chai Point* (by Dance Club) |
+| Other vendors | `chaat@`, `momo@`, `biryani@`, `dosa@`, `rolls@`, `shakes@`, `pizza@demo.in` | One stall each. `pizza@` has a **pending** stall and the pending *Music Society* |
+| Other students | `ishita@`, `vivaan@`, `ananya@`, `kunal@`, `meera@`, `sid@`, `diya@`, `yash@demo.in` | Already registered for the event |
+
+Event: **Utsav '26**. Its slug is `utsav-2026` and its page is `/e/utsav-2026`.
+
+## Project structure
+
+```
+swiggy-campus-events/
+├─ package.json          # root: `npm run dev` starts both apps
+├─ .env.example          # copy to .env (git-ignored)
+├─ PRD.md                # product spec (source of truth)
+├─ docs/mcp-samples/     # raw Swiggy MCP responses from the spike (+ fallback data)
+├─ server/               # Node + Express + SQLite
+│  ├─ src/index.js       # Express app and routes
+│  ├─ src/db.js          # database schema (all tables)
+│  ├─ src/seed.js        # demo data
+│  ├─ src/swiggy/        # Swiggy MCP: OAuth + client with tool allow-list
+│  └─ scripts/mcp-spike.js
+└─ client/               # React + Vite + Tailwind (PWA)
+```
+
+## Swiggy MCP
+
+- The app uses only the **Food** server: `https://mcp.swiggy.com/food` (Streamable HTTP, Bearer token).
+- Sign-in is OAuth 2.1 + PKCE with Dynamic Client Registration. The callback is `http://localhost/callback`, which is on Swiggy's documented allow-list. That means the sign-in step briefly listens on **port 80** of your laptop.
+- The token is stored **server-side only**, in the SQLite `swiggy_connection` table (the .db file is git-ignored). Students and vendors never sign in to Swiggy.
+- **Allow-list:** the backend can call only `search_restaurants`, `get_restaurant_menu`, `search_menu`, `get_addresses`, `update_food_cart`, `get_food_cart` and `flush_food_cart`. `place_food_order`, `confirm_order` and the payment and coupon tools are blocked in code. See `server/src/swiggy/client.js`.
+- **Prototype limitation:** all students share the team's single Swiggy connection and its one cart. This is fine for a localhost demo and not for production.
+- **Fallback:** if Swiggy can't be reached, the app uses cached or sample data and shows a visible **"Simulated Swiggy data"** label.
+
+### "Order from Swiggy" (students)
+From the event page, students can open **Order from Swiggy**:
+
+| Step | Real or simulated |
+|---|---|
+| Search restaurants, open a menu | **Real** (`search_restaurants`, `get_restaurant_menu`) |
+| Add, change or remove dishes; see items and the bill (item total, delivery, taxes, to pay) | **Real Swiggy cart** (`update_food_cart`, `get_food_cart`) |
+| "Place order" | **Demo checkout**: a fake order ID (`DEMO-XXXXXX`), nothing is sent to the restaurant, nothing is paid. Then the real cart is emptied (`flush_food_cart`) |
+| Tracking (Order confirmed → Preparing → Out for delivery → Delivered) | **Simulated**: moves forward on a timer (0 s / 15 s / 35 s / 60 s) |
+
+Limitations to state in the demo:
+- **All students share the team's single Swiggy connection and its one cart.** If two students use it at once, they see the same cart.
+- Delivery goes to the Swiggy account's saved address, not to campus. The address is only needed so Swiggy can build a cart.
+- Dishes with size or add-on choices can't be added in this prototype.
+- A Swiggy cart holds one restaurant at a time, so the app asks before replacing it.
+
+### Run the MCP spike
+
+```bash
+npm run spike                  # sign in (browser opens; phone + OTP), then read-only calls
+npm run spike -- --cart-write  # also adds 1 item to the real cart, reads it back, then clears it
+npm run spike -- --login       # force a fresh sign-in
+```
+
+Responses are saved to `docs/mcp-samples/`, with phone numbers and address lines masked. Use a **team-controlled Swiggy account** that has a saved delivery address. The spike never places an order.
+
+## Push notifications ("your order is ready")
+
+- After placing an order, the order page shows **Enable notifications**. Permission is only asked when the student taps it.
+- When the vendor taps **Mark ready**, the backend sends a Web Push. The service worker (`client/public/sw.js`) shows it **even if the tab is closed**. Tapping it opens the order page.
+- **Fallbacks:** if notifications are blocked or unsupported, the card explains it, the order page updates live with a big green banner, and a green "Order #A-006 is ready!" alert appears on any page of the app.
+- Keys: `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` in `.env`. Generate them with `npx web-push generate-vapid-keys`.
+
+**On your laptop:** Chrome or Edge on `http://localhost:5173` works without HTTPS.
+On a Mac, allow notifications for Chrome in **System Settings → Notifications → Google Chrome**.
+
+### Testing on a phone (needs HTTPS)
+Web Push only works on `https://` (or `localhost`). A phone can't open your laptop's `localhost`, so use a free HTTPS tunnel to the frontend (port 5173). The frontend forwards `/api` to the backend, so one tunnel is enough.
+
+```bash
+npm run dev      # Terminal window 1: the app
+npm run phone    # Terminal window 2: prints a https://….trycloudflare.com link
+```
+
+`npm run phone` needs `cloudflared` once (`brew install cloudflared`). It saves the link as `PUBLIC_APP_URL` in `.env`, so the **QR codes switch to it automatically** with no restart. A brand-new link needs about 1 minute before it opens. Free links stop working after some hours: press Ctrl+C and run `npm run phone` again, then reprint any QR codes. Ctrl+C puts the QR codes back to `localhost`.
+
+Open the printed link on the phone.
+
+- **Android (Chrome):** works in the browser. This is the recommended device for the demo video.
+- **iPhone (iOS 16.4+):** push only works after **Share → Add to Home Screen**, then opening the app from the home-screen icon. In Safari itself the app shows the fallback message.
+- The tunnel link is a different website from `localhost`, so turn on notifications again there.

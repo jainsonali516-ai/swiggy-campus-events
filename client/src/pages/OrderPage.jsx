@@ -1,0 +1,151 @@
+// S5 + S6: Order confirmation and live status (/orders/:id).
+// Big order number, collection instructions, stepper Placed -> Preparing -> Ready -> Collected.
+// Polls every 4 s, so a vendor tapping "Ready" shows here within ~5 s.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { api } from '../lib/api.js';
+import { usePolling } from '../lib/usePolling.js';
+import AppShell from '../components/AppShell.jsx';
+import { Card, ErrorBox, FullPageSpinner } from '../components/ui.jsx';
+import NotifyCard from '../components/NotifyCard.jsx';
+
+const STEPS = [
+  { key: 'placed', label: 'Order placed', sub: 'Waiting for the stall to accept' },
+  { key: 'preparing', label: 'Preparing', sub: 'Your food is being made' },
+  { key: 'ready', label: 'Ready to collect', sub: 'Show your order number at the stall' },
+  { key: 'collected', label: 'Collected', sub: 'Enjoy your food!' },
+];
+
+function timeOf(sqlDate) {
+  return new Date(sqlDate.replace(' ', 'T') + 'Z').toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+}
+
+export default function OrderPage() {
+  const { id } = useParams();
+  const [params] = useSearchParams();
+  const isNew = params.get('new') === '1';
+  const [order, setOrder] = useState(null);
+  const [error, setError] = useState('');
+  const [justReady, setJustReady] = useState(false); // in-app "ready" banner when it changes while watching
+  const lastStatus = useRef(null);
+
+  const load = useCallback(() => {
+    api(`/orders/${id}`)
+      .then((d) => {
+        if (lastStatus.current && lastStatus.current !== 'ready' && d.order.status === 'ready') {
+          setJustReady(true);
+          navigator.vibrate?.([200, 100, 200]);
+        }
+        lastStatus.current = d.order.status;
+        setOrder(d.order); setError('');
+      })
+      .catch((e) => setError(e.message));
+  }, [id]);
+  useEffect(() => { load(); }, [load]);
+  const finished = order && ['collected', 'rejected'].includes(order.status);
+  usePolling(load, 4000, !finished);
+
+  if (!order && error) return <AppShell><div className="p-4"><ErrorBox onRetry={load}>{error}</ErrorBox></div></AppShell>;
+  if (!order) return <AppShell><FullPageSpinner /></AppShell>;
+
+  const stepIndex = STEPS.findIndex((s) => s.key === order.status);
+  const ready = order.status === 'ready';
+  const rejected = order.status === 'rejected';
+
+  return (
+    <AppShell>
+      <div className="space-y-3 p-4 pb-10">
+        <Link to={`/e/${order.event_slug}`} className="text-sm font-semibold text-muted">← Back to stalls</Link>
+
+        {isNew && order.status === 'placed' && (
+          <div className="flex items-center gap-2 rounded-card bg-ok-soft px-4 py-3 text-sm font-semibold text-ok [animation:pop_.3s_ease-out]">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-ok text-white">✓</span>
+            Order placed · Demo payment of ₹{order.total} successful
+          </div>
+        )}
+
+        {/* READY banner (in-app; also the fallback when push notifications are off) */}
+        {ready && (
+          <div className="rounded-card bg-ok p-4 text-white [animation:pop_.3s_ease-out]">
+            <p className="text-lg font-extrabold">🎉 Your order is ready!</p>
+            <p className="text-sm opacity-95">Go to <b>{order.stall_name}</b> and show order number <b>#{order.order_no}</b>.</p>
+            {justReady && <p className="mt-1 text-xs opacity-80">Updated just now</p>}
+          </div>
+        )}
+
+        {rejected && (
+          <div className="rounded-card border border-nonveg/30 bg-nonveg/5 p-4">
+            <p className="font-extrabold text-nonveg">Sorry, the stall couldn't take this order</p>
+            {order.reject_reason && <p className="mt-1 text-sm">Reason: <b>{order.reject_reason}</b></p>}
+            <p className="mt-1 text-xs text-muted">This was a demo payment, so nothing was charged.</p>
+          </div>
+        )}
+
+        {/* Big order number */}
+        <Card className={`p-5 text-center ${ready ? 'border-ok' : ''}`}>
+          <p className="text-xs font-bold uppercase tracking-widest text-muted">Your order number</p>
+          <p className={`mt-1 text-6xl font-extrabold tracking-tight ${rejected ? 'text-faint line-through' : ready ? 'text-ok' : 'text-ink'}`}>
+            #{order.order_no}
+          </p>
+          <p className="mt-2 text-sm text-muted">
+            {rejected ? order.stall_name : <>Go to <b className="text-ink">{order.stall_name}</b> and show order number <b className="text-ink">#{order.order_no}</b> when it's ready.</>}
+          </p>
+        </Card>
+
+        {/* Ask for notification permission AFTER the order is placed (FR-17) */}
+        {!finished && !ready && <NotifyCard order={order} />}
+
+        {/* Status stepper */}
+        {!rejected && (
+          <Card className="p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-extrabold">Order status</h2>
+              {!finished && <span className="flex items-center gap-1.5 text-xs text-muted"><span className="h-2 w-2 animate-pulse rounded-full bg-ok" />Live</span>}
+            </div>
+            <ol>
+              {STEPS.map((s, i) => {
+                const done = i < stepIndex || order.status === 'collected';
+                const current = i === stepIndex && order.status !== 'collected';
+                return (
+                  <li key={s.key} className="relative flex gap-3 pb-5 last:pb-0">
+                    {i < STEPS.length - 1 && <span className={`absolute left-[11px] top-6 h-[calc(100%-20px)] w-0.5 ${i < stepIndex ? 'bg-ok' : 'bg-line'}`} />}
+                    <span className={`relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${
+                      done ? 'bg-ok text-white' : current ? `${ready ? 'bg-ok' : 'bg-brand'} text-white [animation:pulse-ring_1.4s_infinite]` : 'border-2 border-line bg-white text-faint'}`}>
+                      {done ? '✓' : i + 1}
+                    </span>
+                    <span>
+                      <span className={`block font-bold ${done || current ? 'text-ink' : 'text-faint'}`}>{s.label}</span>
+                      {current && <span className="block text-sm text-muted">{s.sub}</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </Card>
+        )}
+
+        {/* Items */}
+        <Card className="p-4 text-sm">
+          <h2 className="mb-2 font-extrabold">Items</h2>
+          {order.items.map((it) => (
+            <div key={it.item_id ?? it.name} className="flex justify-between py-0.5">
+              <span>{it.qty} × {it.name}</span><span>₹{it.price * it.qty}</span>
+            </div>
+          ))}
+          <div className="mt-2 flex justify-between border-t border-line pt-2 font-extrabold">
+            <span>Total paid <span className="font-semibold text-faint">(Demo payment)</span></span><span>₹{order.total}</span>
+          </div>
+          <p className="mt-2 text-xs text-faint">Placed at {timeOf(order.created_at)}</p>
+        </Card>
+
+        {!finished && (
+          <Link to={`/board/${order.stall_id}`} className="block rounded-card border border-line bg-white py-3 text-center text-sm font-semibold">
+            📺 See {order.stall_name}'s live board
+          </Link>
+        )}
+
+        {error && <p className="text-center text-xs text-muted">Connection problem, retrying…</p>}
+      </div>
+    </AppShell>
+  );
+}

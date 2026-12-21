@@ -1,0 +1,732 @@
+{
+  "restaurant": {
+    "id": "891421",
+    "name": "Dosa Coffee",
+    "area": "Rohini",
+    "cuisines": [
+      "South Indian"
+    ]
+  },
+  "categories": [
+    {
+      "title": "Recommended",
+      "items": [
+        {
+          "swiggy_id": "142395897",
+          "name": "Masala Dosa",
+          "description": "Dosa Coffee's Classic Plain Dosa With Potato Masala And Served With Flavorful Sambar And 3 Special C...",
+          "price": 240,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/0b8b6733-d985-47db-b00a-623829461b7c_da50ea3e-ba8f-4b43-a641-62a1a018d01a.png"
+        },
+        {
+          "swiggy_id": "166162519",
+          "name": "Benne Masala Dosa",
+          "description": "2 pcs of White Butter Roasted Dosa Made Soft On The Inside And Crispy On The Outside. Served With Fl...",
+          "price": 285,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/4/11/8153f2b9-cd51-466f-b515-8b9676a9d5e4_9a6555ef-362e-4110-8910-33307e4c8bda.png"
+        },
+        {
+          "swiggy_id": "142395867",
+          "name": "Idli Vada Plate",
+          "description": "2 Idlis & 1 Vada Served With 3 Special Chutneys & Sambar",
+          "price": 235,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/30f30576-dd3c-4a21-b485-d9cf3a0240f2_0281a9d5-98ca-45d2-8896-93431335ec9f.png"
+        },
+        {
+          "swiggy_id": "142395895",
+          "name": "Plain Dosa",
+          "description": "Dosa Coffee's Classic Papery Plain And Crisp Dosa Served With Flavorful Sambar & 3 Special Chutneys",
+          "price": 200,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/c4fb5fa1-72fe-4def-9fd5-3ee213758402_48fa81bf-ee8a-4683-8d74-447c9b8ae25b.png"
+        },
+        {
+          "swiggy_id": "142395866",
+          "name": "Idli Plate (2 pc)",
+          "description": "Dosa Coffee's Soft Idlis Served With 3 Special Chutneys & Sambar",
+          "price": 175,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/a098a88f-6891-41b1-b2bd-c06eb04c08f1_7726a287-7fb5-49d2-b911-94f3748cc2bc.png"
+        },
+        {
+          "swiggy_id": "142395900",
+          "name": "Garlic Ghee Roast Masala Dosa",
+          "description": "2 pcs of Ghee Roasted Dosa Made Soft On The Inside And Crispy On The Outside While Being Roasted Wit...",
+          "price": 305,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/78deb849-91fd-4210-a803-21548bd2ed6f_cde8b9c9-01b3-4dda-aad0-dff1e7104d18.png"
+        },
+        {
+          "swiggy_id": "166162515",
+          "name": "Benne Dosa",
+          "description": "2 pcs of White Butter Roasted Dosa Made Soft On The Inside And Crispy On The Outside. Served With Fl...",
+          "price": 245,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/4/11/e20b1444-7574-4b4f-b969-397d634374e4_1ef4ad8f-41cb-4d72-8e5e-7601b736075a.png"
+        },
+        {
+          "swiggy_id": "187726468",
+          "name": "Ghee Roast Masala Dosa",
+          "description": "2 pcs of Ghee Roasted Dosa Made Soft On The Inside And Crispy On The Outside. Served With Flavorful ...",
+          "price": 285,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/11/25/6326d78f-decb-4ec7-963a-1934dd8987de_ba2df267-b124-4b33-a57f-76fe9624f372.png"
+        },
+        {
+          "swiggy_id": "142395896",
+          "name": "Paper Plain Dosa",
+          "description": "Dosa Coffee's Thin, Papery & Crisp Dosa Served With Flavorful Sambar & 3 Special Chutneys",
+          "price": 225,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/1478bd54-bd31-4447-8eaa-e073a4245ef8_cc61e4ac-217f-43d9-bea3-fcc9271a79af.png"
+        },
+        {
+          "swiggy_id": "142395885",
+          "name": "Mixed Uttapam",
+          "description": "Dosa Coffee's Savory Pancakes Topped With Special Mix Of Vegetables And Served With Flavorful Sambar...",
+          "price": 275,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/429291e1-f7b6-4ed2-8b80-88f07d8f36a4_8a37ae6c-f532-469d-ac4a-d043f103fe96.png"
+        }
+      ]
+    },
+    {
+      "title": "Idli",
+      "items": [
+        {
+          "swiggy_id": "142395866",
+          "name": "Idli Plate (2 pc)",
+          "description": "Dosa Coffee's Soft Idlis Served With 3 Special Chutneys & Sambar",
+          "price": 175,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/a098a88f-6891-41b1-b2bd-c06eb04c08f1_7726a287-7fb5-49d2-b911-94f3748cc2bc.png"
+        },
+        {
+          "swiggy_id": "142395867",
+          "name": "Idli Vada Plate",
+          "description": "2 Idlis & 1 Vada Served With 3 Special Chutneys & Sambar",
+          "price": 235,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/30f30576-dd3c-4a21-b485-d9cf3a0240f2_0281a9d5-98ca-45d2-8896-93431335ec9f.png"
+        },
+        {
+          "swiggy_id": "166162503",
+          "name": "Ghee Podi Thatte Idli Plate",
+          "description": "Dosa Coffee's Soft, fluffy, and plate-sized Thatte Idli, steamed to perfection! Served with Dadu`s S...",
+          "price": 215,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/2/2/c6fa0647-cbc7-4a41-8c5d-3673792e33cf_19222ed9-2e4b-4873-b983-27840ea12312.png"
+        },
+        {
+          "swiggy_id": "142395871",
+          "name": "Malkapodi Idli Plate (2pc)",
+          "description": "2 Soft Idlis Served, Smeared With Desi Ghee And Podi Powder, Served With 3 Special Chutneys & Sambar",
+          "price": 215,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/e4e1c337-31fc-4723-b9de-d978e4389f7f_1e8ddbe3-43e8-4fe2-9bc7-7042b7e87540.png"
+        },
+        {
+          "swiggy_id": "142395868",
+          "name": "Idli Fries",
+          "description": "Finger Idli Fried To Perfection Served With A Special Yoghurt Dip",
+          "price": 175,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/cf0c165b-97cb-436e-bded-d265a6de0365_fda79850-2636-4db0-974c-ccd617c2d11b.png"
+        }
+      ]
+    },
+    {
+      "title": "Vada",
+      "items": [
+        {
+          "swiggy_id": "142395878",
+          "name": "Dahi Vada Plate (2 pc)",
+          "description": "2 Pc Crunchy Vada's Dipped In Special Yogurt And Sprinkled With Chaat Masala",
+          "price": 220,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/6ba0c9a9-05b8-4451-9c43-9aebdfe8aef8_432d5b81-9b9d-48c3-8437-30ea45512ecc.png"
+        },
+        {
+          "swiggy_id": "142395879",
+          "name": "Medu Vada Plate (2 pc)",
+          "description": "2 Pc Crispy Fried Vada's Served With 3 Special Chutneys & Sambar",
+          "price": 205,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/aec61def-aca3-499a-ba64-5fb38ce92114_2e7228df-a107-4ff3-b772-de0d9f257365.png"
+        }
+      ]
+    },
+    {
+      "title": "Dosa",
+      "items": [
+        {
+          "swiggy_id": "142395897",
+          "name": "Masala Dosa",
+          "description": "Dosa Coffee's Classic Plain Dosa With Potato Masala And Served With Flavorful Sambar And 3 Special C...",
+          "price": 240,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/0b8b6733-d985-47db-b00a-623829461b7c_da50ea3e-ba8f-4b43-a641-62a1a018d01a.png"
+        },
+        {
+          "swiggy_id": "142395895",
+          "name": "Plain Dosa",
+          "description": "Dosa Coffee's Classic Papery Plain And Crisp Dosa Served With Flavorful Sambar & 3 Special Chutneys",
+          "price": 200,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/c4fb5fa1-72fe-4def-9fd5-3ee213758402_48fa81bf-ee8a-4683-8d74-447c9b8ae25b.png"
+        },
+        {
+          "swiggy_id": "142395898",
+          "name": "Rava Plain Dosa",
+          "description": "Dosa Coffee's Classic Crispy Dosa Made With Semolina Served With Flavorful Sambar & 3 Special Chutne...",
+          "price": 250,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/7dbb6fb7-8cb1-4c32-84c9-617605fa6ab7_c9c20fe4-85a9-45d9-89c2-406c0c3bd748.png"
+        },
+        {
+          "swiggy_id": "142395896",
+          "name": "Paper Plain Dosa",
+          "description": "Dosa Coffee's Thin, Papery & Crisp Dosa Served With Flavorful Sambar & 3 Special Chutneys",
+          "price": 225,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/1478bd54-bd31-4447-8eaa-e073a4245ef8_cc61e4ac-217f-43d9-bea3-fcc9271a79af.png"
+        }
+      ]
+    },
+    {
+      "title": "Ghee Roast",
+      "items": [
+        {
+          "swiggy_id": "142395900",
+          "name": "Garlic Ghee Roast Masala Dosa",
+          "description": "2 pcs of Ghee Roasted Dosa Made Soft On The Inside And Crispy On The Outside While Being Roasted Wit...",
+          "price": 305,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/78deb849-91fd-4210-a803-21548bd2ed6f_cde8b9c9-01b3-4dda-aad0-dff1e7104d18.png"
+        },
+        {
+          "swiggy_id": "187726468",
+          "name": "Ghee Roast Masala Dosa",
+          "description": "2 pcs of Ghee Roasted Dosa Made Soft On The Inside And Crispy On The Outside. Served With Flavorful ...",
+          "price": 285,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/11/25/6326d78f-decb-4ec7-963a-1934dd8987de_ba2df267-b124-4b33-a57f-76fe9624f372.png"
+        },
+        {
+          "swiggy_id": "142395899",
+          "name": "Ghee Roast Dosa",
+          "description": "2 pcs of Ghee Roasted Dosa Made Soft On The Inside And Crispy On The Outside. Served With Flavorful ...",
+          "price": 245,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/0abd34dc-54d2-4cbd-9bfb-880acbf1f6f1_55dd652b-b880-4e90-b884-eadb820337fc.png"
+        }
+      ]
+    },
+    {
+      "title": "Benne Dosa",
+      "items": [
+        {
+          "swiggy_id": "166162519",
+          "name": "Benne Masala Dosa",
+          "description": "2 pcs of White Butter Roasted Dosa Made Soft On The Inside And Crispy On The Outside. Served With Fl...",
+          "price": 285,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/4/11/8153f2b9-cd51-466f-b515-8b9676a9d5e4_9a6555ef-362e-4110-8910-33307e4c8bda.png"
+        },
+        {
+          "swiggy_id": "166162515",
+          "name": "Benne Dosa",
+          "description": "2 pcs of White Butter Roasted Dosa Made Soft On The Inside And Crispy On The Outside. Served With Fl...",
+          "price": 245,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/4/11/e20b1444-7574-4b4f-b969-397d634374e4_1ef4ad8f-41cb-4d72-8e5e-7601b736075a.png"
+        },
+        {
+          "swiggy_id": "187726464",
+          "name": "Raw Mango Benne Masala Dosa",
+          "description": "2 pcs of White Butter Roasted Dosa Made Soft On The Inside And Crispy On The Outside And Flavored Wi...",
+          "price": 305,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/11/25/ed3b7cfd-b1fd-46f6-9642-8c07cc5d1eb4_bf222a31-82ad-4f34-b25e-84f051fb928a.png"
+        }
+      ]
+    },
+    {
+      "title": "No Onion No Garlic",
+      "items": [
+        {
+          "swiggy_id": "212988643",
+          "name": "Ghee Podi Thatte Idli Plate (No Onion No Garlic)",
+          "description": "Soft, fluffy Thatte idli topped with aromatic ghee and flavourful podi, served with sambar and chutn...",
+          "price": 215,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/10/12/77c99f6d-8e91-4062-9b63-6e1c9061c358_0d474b68-51e9-4b2a-8e40-51e25a280eca.png"
+        },
+        {
+          "swiggy_id": "212988648",
+          "name": "Idli Plate (No Onion No Garlic)",
+          "description": "Soft, steamed idlis served with sambar and chutneys prepared without onion or garlic.",
+          "price": 175,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/10/12/53f5aef5-765a-4aa2-a22d-5a343334ee54_ac5bb497-93e6-4194-ba6a-50ab61ec9e5d.png"
+        },
+        {
+          "swiggy_id": "212988655",
+          "name": "Medu Vada Plate (No Onion No Garlic)",
+          "description": "Crispy, golden medu vadas with a soft centre, served with flavourful sambar and chutneys—all prepare...",
+          "price": 205,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/10/12/f01df067-db80-45af-855a-3341c2e4e87a_f221f403-f98d-4bc1-9fa8-c459eb7f3d1c.png"
+        },
+        {
+          "swiggy_id": "212988669",
+          "name": "Dahi Vada Plate (No Onion No Garlic)",
+          "description": "Soft medu vadas soaked in creamy curd and finished with a flavourful seasoning—a refreshing favourit...",
+          "price": 220,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/10/12/b8145ff1-73c5-4e57-9561-f67df809cc76_606e8c3b-96fe-4811-be6b-d2159a0b9183.png"
+        },
+        {
+          "swiggy_id": "212988986",
+          "name": "Masala Dosa (No Onion No Garlic)",
+          "description": "Crispy, golden dosa filled with gently spiced potato masala, served with sambar and chutneys—all pre...",
+          "price": 240,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/10/12/8dfaaef8-183c-48d6-acfa-8cd7d5ada2d8_4488c5ef-d952-48cf-97c5-65d820d15efd.png"
+        },
+        {
+          "swiggy_id": "212989086",
+          "name": "Benne Masala Dosa (No Onion No Garlic)",
+          "description": "Golden, buttery dosa filled with flavourful potato masala, served with sambar and chutneys—all prepa...",
+          "price": 285,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/10/12/0563e436-190f-4e01-9e20-5cd0c72a5bb4_3509a441-47d7-49b7-b80d-e78583e8416f.png"
+        },
+        {
+          "swiggy_id": "212989110",
+          "name": "Ghee Roast Masala Dosa (No Onion No Garlic)",
+          "description": "Crispy, golden dosa roasted with aromatic ghee and filled with flavourful potato masala, served with...",
+          "price": 285,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/10/12/47e89cbb-dfd7-4980-b90b-5254eb5d5c61_d020cc8d-8e82-4dd8-adb0-ae8b3e99670a.png"
+        },
+        {
+          "swiggy_id": "212989132",
+          "name": "Rava Masala Dosa (No Onion No Garlic)",
+          "description": "Classic crispy semolina dosa, filled with flavourful potato masala and served with sambar and chutne...",
+          "price": 290,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2026/10/12/a33fab3d-a748-4eab-b492-b50df3ad6647_8eec45ab-9eb5-44ed-86cb-7f57e885905c.png"
+        }
+      ]
+    },
+    {
+      "title": "Special Dosa",
+      "items": [
+        {
+          "swiggy_id": "185337785",
+          "name": "Paneer Dosa",
+          "description": "A crispy golden dosa envelops a rich, flavorful stuffing of crumbled paneer, sautéed onions, and aro...",
+          "price": 355,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/10/24/a9fa7b8a-ddb0-4cb9-beb2-83b298afb50b_2339b1eb-f27f-4473-b5b9-9ed6c28b85d7.png"
+        },
+        {
+          "swiggy_id": "142395894",
+          "name": "Guntur Karampodi Dosa",
+          "description": "The Ultimate Dosa For The Dosa Lover Spiced With A Secret Masala Served With Flavorful Sambar & 3 Sp...",
+          "price": 335,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/4b869775-4dff-4d98-bd5b-07327dc9f950_1eb1a6b9-d142-47f7-b856-51114c6d99eb.png"
+        },
+        {
+          "swiggy_id": "142395891",
+          "name": "Mysore Dosa",
+          "description": "Dosa Coffee's Dosa With Essential Crispiness And Extra On Chili. Served With Flavorful Sambar & 3 Sp...",
+          "price": 275,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/08571ee3-64fe-4db5-950d-e578220cd282_634e371e-c80b-4c31-b6bc-dc22e59145de.png"
+        },
+        {
+          "swiggy_id": "142395892",
+          "name": "Malkapodi Dosa",
+          "description": "Dosa Coffee's Plain Dosa Layered With Spicy Malkapodi Powder Inside And Served With Flavorful Sambar...",
+          "price": 275,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/bcd4fb75-9271-461a-abb2-c210582e2b1a_f641eaa8-9f9e-4d6b-a937-173f59ad7ef5.png"
+        }
+      ]
+    },
+    {
+      "title": "Uttapam",
+      "items": [
+        {
+          "swiggy_id": "142395885",
+          "name": "Mixed Uttapam",
+          "description": "Dosa Coffee's Savory Pancakes Topped With Special Mix Of Vegetables And Served With Flavorful Sambar...",
+          "price": 275,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/429291e1-f7b6-4ed2-8b80-88f07d8f36a4_8a37ae6c-f532-469d-ac4a-d043f103fe96.png"
+        },
+        {
+          "swiggy_id": "142395886",
+          "name": "Onion Uttapam",
+          "description": "Dosa Coffee's Savoury Pancakes Topped With Chopped Onion And Served With Flavorful Sambar & 3 Specia...",
+          "price": 265,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/763fe155-a0dd-4678-8905-165d287ee459_ee6fae1b-21d2-490d-be32-e9d2c05865d2.png"
+        },
+        {
+          "swiggy_id": "142395884",
+          "name": "Tomato Onion Uttapam",
+          "description": "Dosa Coffee's Savory Pancakes Topped With Chopped Onion And Tomato And Served With Flavorful Sambar ...",
+          "price": 265,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/e0df97fd-23f3-4c0b-a3a1-40a0fad89929_297b5360-5536-4711-ba94-d919c62e20e5.png"
+        }
+      ]
+    },
+    {
+      "title": "Upma",
+      "items": [
+        {
+          "swiggy_id": "140957563",
+          "name": "Upma",
+          "description": "Savory Pudding Made With Semolina, Tempered With Grains And Spices And Served With Flavorful Sambar ...",
+          "price": 225,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/f5cd98f3-97cb-4e22-8838-742f8c5cdb63_8a98b30b-e492-4784-9f6f-40f2acf0a486.png"
+        }
+      ]
+    },
+    {
+      "title": "Keralite Specialities",
+      "items": [
+        {
+          "swiggy_id": "140957596",
+          "name": "Paniyaram (10 Pcs)",
+          "description": "10 pcs, Ghee Roasted Cakes Made With Semolina And Rice Flour And Served With Flavorful Sambar & 3 Sp...",
+          "price": 295,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/4/11/17884939-43f0-4832-b06d-42ffc64b0b66_27fe96ac-c28f-4e32-ba63-d1a581d238a2.png"
+        }
+      ]
+    },
+    {
+      "title": "Rice",
+      "items": [
+        {
+          "swiggy_id": "142395872",
+          "name": "Curd Rice",
+          "description": "Rice Bowl Made With Flavored Curd And South Indian Spices.",
+          "price": 235,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/0fd6122b-1395-42a8-ab4a-099425fbac82_5b53b650-1c92-43ef-96d4-6d5879a79dec.png"
+        },
+        {
+          "swiggy_id": "142395876",
+          "name": "Bisbelle Bhaat",
+          "description": "Rice Bowl Supreme With Lentils, Spices And Flavourful Tempered Seeds.",
+          "price": 235,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/4dd7d6e2-c356-40ed-b797-bbb51039564d_e9ac6650-3ce1-4c24-8270-3d03acd8fa61.png"
+        }
+      ]
+    },
+    {
+      "title": "Ice Cream Blended Coffee",
+      "items": [
+        {
+          "swiggy_id": "142395909",
+          "name": "Cold Coffee-Classic",
+          "description": "",
+          "price": 245,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/4/16/ea05b10c-f69a-410b-b896-e29c18bff6d7_12b99495-c2f1-4d03-8af6-928ab68fee2a.png"
+        }
+      ]
+    },
+    {
+      "title": "Hot Beverage",
+      "items": [
+        {
+          "swiggy_id": "142395908",
+          "name": "Filter Coffee Flask (250ml)",
+          "description": "Freshly brewed filter coffee now in a flask. Enjoy hot cups of coffee at the comfort of your workpla...",
+          "price": 225,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/5b160504-d674-492c-a346-89369429b8c0_745ec236-1be1-42ee-acf9-c78750a7274e.png"
+        }
+      ]
+    },
+    {
+      "title": "Cold Beverage",
+      "items": [
+        {
+          "swiggy_id": "140957611",
+          "name": "Fresh Buttermilk",
+          "description": "",
+          "price": 135,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/7/26/d6302104-abf1-4033-b023-e50b8a8be03c_9c993b64-13a2-4b3f-81af-062bcf03d36a.png"
+        }
+      ]
+    },
+    {
+      "title": "Dessert",
+      "items": [
+        {
+          "swiggy_id": "142395889",
+          "name": "Kesari Halwa",
+          "description": "Halwa With The Goodness Of Saffron By Dosa Coffee.",
+          "price": 175,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/d10a08e9-84d7-4205-b843-4ee211891d4b_5946f766-abe3-4ae2-916c-a68959330fba.png"
+        }
+      ]
+    },
+    {
+      "title": "Do It Yourself Kits",
+      "items": [
+        {
+          "swiggy_id": "166162509",
+          "name": "Dosa Batter Kit (1 Kg)",
+          "description": "Our batters are fresh and stone ground everyday. This Batter Kit Comes With Sambar, White Coconut Ch...",
+          "price": 499,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/6/5/8ce2df07-824d-4cbb-9a7a-d02f578ade0d_a5860715-b256-4580-ae8f-9ebb0f0f84db.png"
+        },
+        {
+          "swiggy_id": "186926466",
+          "name": "Benne Dosa Batter Kit (1 kg)",
+          "description": "Our batters are fresh and stone-ground every day. This Batter Kit comes with Sambar, White Coconut C...",
+          "price": 499,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/11/25/a010d341-86b4-471e-a26a-6dd07746c831_56ca2df8-294d-4928-acf4-a51dd17988eb.png"
+        },
+        {
+          "swiggy_id": "169376770",
+          "name": "Rava Dosa Batter Kit (1 Kg)",
+          "description": "Our batters are fresh and stone ground everyday. This Batter Kit Comes With Sambar, White Coconut Ch...",
+          "price": 499,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": false,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/6/5/8ce2df07-824d-4cbb-9a7a-d02f578ade0d_a5860715-b256-4580-ae8f-9ebb0f0f84db.png"
+        }
+      ]
+    },
+    {
+      "title": "EatRight Dishes",
+      "items": [
+        {
+          "swiggy_id": "142395866",
+          "name": "Idli Plate (2 pc)",
+          "description": "Dosa Coffee's Soft Idlis Served With 3 Special Chutneys & Sambar",
+          "price": 175,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/a098a88f-6891-41b1-b2bd-c06eb04c08f1_7726a287-7fb5-49d2-b911-94f3748cc2bc.png"
+        },
+        {
+          "swiggy_id": "142395891",
+          "name": "Mysore Dosa",
+          "description": "Dosa Coffee's Dosa With Essential Crispiness And Extra On Chili. Served With Flavorful Sambar & 3 Sp...",
+          "price": 275,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/08571ee3-64fe-4db5-950d-e578220cd282_634e371e-c80b-4c31-b6bc-dc22e59145de.png"
+        },
+        {
+          "swiggy_id": "142395900",
+          "name": "Garlic Ghee Roast Masala Dosa",
+          "description": "2 pcs of Ghee Roasted Dosa Made Soft On The Inside And Crispy On The Outside While Being Roasted Wit...",
+          "price": 305,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/78deb849-91fd-4210-a803-21548bd2ed6f_cde8b9c9-01b3-4dda-aad0-dff1e7104d18.png"
+        },
+        {
+          "swiggy_id": "142395898",
+          "name": "Rava Plain Dosa",
+          "description": "Dosa Coffee's Classic Crispy Dosa Made With Semolina Served With Flavorful Sambar & 3 Special Chutne...",
+          "price": 250,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/7dbb6fb7-8cb1-4c32-84c9-617605fa6ab7_c9c20fe4-85a9-45d9-89c2-406c0c3bd748.png"
+        },
+        {
+          "swiggy_id": "142395895",
+          "name": "Plain Dosa",
+          "description": "Dosa Coffee's Classic Papery Plain And Crisp Dosa Served With Flavorful Sambar & 3 Special Chutneys",
+          "price": 200,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/c4fb5fa1-72fe-4def-9fd5-3ee213758402_48fa81bf-ee8a-4683-8d74-447c9b8ae25b.png"
+        },
+        {
+          "swiggy_id": "142395899",
+          "name": "Ghee Roast Dosa",
+          "description": "2 pcs of Ghee Roasted Dosa Made Soft On The Inside And Crispy On The Outside. Served With Flavorful ...",
+          "price": 245,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/0abd34dc-54d2-4cbd-9bfb-880acbf1f6f1_55dd652b-b880-4e90-b884-eadb820337fc.png"
+        },
+        {
+          "swiggy_id": "166162515",
+          "name": "Benne Dosa",
+          "description": "2 pcs of White Butter Roasted Dosa Made Soft On The Inside And Crispy On The Outside. Served With Fl...",
+          "price": 245,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2025/4/11/e20b1444-7574-4b4f-b969-397d634374e4_1ef4ad8f-41cb-4d72-8e5e-7601b736075a.png"
+        },
+        {
+          "swiggy_id": "142395896",
+          "name": "Paper Plain Dosa",
+          "description": "Dosa Coffee's Thin, Papery & Crisp Dosa Served With Flavorful Sambar & 3 Special Chutneys",
+          "price": 225,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/23/1478bd54-bd31-4447-8eaa-e073a4245ef8_cc61e4ac-217f-43d9-bea3-fcc9271a79af.png"
+        },
+        {
+          "swiggy_id": "142395871",
+          "name": "Malkapodi Idli Plate (2pc)",
+          "description": "2 Soft Idlis Served, Smeared With Desi Ghee And Podi Powder, Served With 3 Special Chutneys & Sambar",
+          "price": 215,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/e4e1c337-31fc-4723-b9de-d978e4389f7f_1e8ddbe3-43e8-4fe2-9bc7-7042b7e87540.png"
+        },
+        {
+          "swiggy_id": "140957563",
+          "name": "Upma",
+          "description": "Savory Pudding Made With Semolina, Tempered With Grains And Spices And Served With Flavorful Sambar ...",
+          "price": 225,
+          "is_veg": true,
+          "in_stock": true,
+          "has_options": true,
+          "image": "https://media-assets.swiggy.com/swiggy/image/upload/FOOD_CATALOG/IMAGES/CMS/2024/4/27/f5cd98f3-97cb-4e22-8838-742f8c5cdb63_8a98b30b-e492-4784-9f6f-40f2acf0a486.png"
+        }
+      ]
+    }
+  ]
+}

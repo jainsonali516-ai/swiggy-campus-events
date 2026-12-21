@@ -1,0 +1,137 @@
+// S3: Stall menu (/e/:slug/s/:stallId; also what a stall QR opens).
+// Items grouped by category, veg markers, ADD / stepper, filters, sticky cart bar.
+// The menu refreshes every 4 s, so a vendor's "sold out" shows up within ~5 s.
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { api } from '../lib/api.js';
+import { useCart } from '../lib/cart.jsx';
+import { usePolling } from '../lib/usePolling.js';
+import AppShell from '../components/AppShell.jsx';
+import { ErrorBox, Chip, Card, EmptyState, Button } from '../components/ui.jsx';
+import { BottomSheet, CartBar, FilterChips, QtyStepper, StallTile, VegDot } from '../components/food.jsx';
+
+function filterItems(items, f) {
+  let list = items.filter((i) => {
+    if (f.veg && !i.is_veg) return false;
+    if (f.nonveg && i.is_veg) return false;
+    if (f.under100 && i.price >= 100) return false;
+    if (f.available && !i.is_available) return false;
+    return true;
+  });
+  if (f.priceAsc) list = [...list].sort((a, b) => a.price - b.price);
+  return list;
+}
+
+export default function StallPage() {
+  const { slug, stallId } = useParams();
+  const [params] = useSearchParams();
+  const cart = useCart();
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const [filters, setFilters] = useState({ veg: params.get('veg') === '1', nonveg: params.get('nonveg') === '1' });
+  const [switchFor, setSwitchFor] = useState(null); // item waiting for "Clear cart and switch stall?"
+
+  const load = useCallback(() => {
+    api(`/stalls/${stallId}/menu`).then((d) => { setData(d); setError(''); }).catch((e) => setError(e.message));
+  }, [stallId]);
+  useEffect(() => { load(); }, [load]);
+  usePolling(load, 4000);
+
+  const stall = data?.stall;
+  const items = useMemo(() => (data ? filterItems(data.items, filters) : []), [data, filters]);
+
+  // Group by category, unless sorting by price (then one flat list)
+  const groups = useMemo(() => {
+    if (filters.priceAsc) return [['Sorted by price', items]];
+    const map = new Map();
+    for (const i of items) map.set(i.category || 'Menu', [...(map.get(i.category || 'Menu') || []), i]);
+    return [...map.entries()];
+  }, [items, filters.priceAsc]);
+
+  function add(item) {
+    if (cart.add(item, stall) === 'conflict') setSwitchFor(item);
+  }
+
+  const cartIsHere = cart.cart.stall?.id === stall?.id;
+
+  return (
+    <AppShell>
+      <div className="p-4 pb-2">
+        <Link to={`/e/${slug}`} className="text-sm font-semibold text-muted">← All stalls</Link>
+        {error && !data && <div className="mt-3"><ErrorBox onRetry={load}>{error}</ErrorBox></div>}
+        {!data && !error && <div className="mt-3 space-y-3">{[0, 1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-card bg-surface" />)}</div>}
+
+        {stall && (
+          <>
+            {/* Stall header */}
+            <div className="mt-3 flex gap-3">
+              <StallTile tag={stall.tag} size="h-16 w-16 text-3xl" />
+              <div className="min-w-0">
+                <h1 className="text-2xl font-extrabold leading-tight">{stall.name}</h1>
+                <p className="text-sm text-muted">{stall.tag} · {stall.event_name}</p>
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  {stall.is_open ? <Chip tone="green">Open now</Chip> : <Chip tone="red">Closed</Chip>}
+                  {stall.society_name ? <Chip tone="orange">by {stall.society_name}</Chip> : <Chip>Outside vendor</Chip>}
+                </div>
+              </div>
+            </div>
+            {stall.description && <p className="mt-3 text-sm text-muted">{stall.description}</p>}
+            {!stall.is_open && (
+              <div className="mt-3 rounded-xl bg-nonveg/10 p-3 text-sm font-semibold text-nonveg">This stall is closed right now. You can browse, but not order.</div>
+            )}
+            {error && <div className="mt-3 rounded-xl bg-surface p-2 text-center text-xs text-muted">Connection problem, retrying…</div>}
+
+            <div className="mt-4"><FilterChips filters={filters} onChange={setFilters} /></div>
+
+            {/* Menu */}
+            {items.length === 0 && (
+              <Card className="mt-4">
+                <EmptyState icon="🔍" title={data.items.length ? 'No items match these filters' : 'Menu coming soon'}>
+                  {data.items.length > 0 && <button onClick={() => setFilters({})} className="font-semibold text-brand">Clear filters</button>}
+                </EmptyState>
+              </Card>
+            )}
+            {groups.map(([category, list]) => (
+              <section key={category} className="mt-5">
+                <h2 className="mb-1 text-[15px] font-extrabold">{category} <span className="font-semibold text-faint">({list.length})</span></h2>
+                <ul className="divide-y divide-line">
+                  {list.map((i) => (
+                    <li key={i.id} className={`flex items-center justify-between gap-3 py-4 ${i.is_available ? '' : 'opacity-55'}`}>
+                      <div className="min-w-0">
+                        <VegDot veg={i.is_veg} />
+                        <p className="mt-1 font-bold leading-snug">{i.name}</p>
+                        <p className="text-[15px] font-semibold">₹{i.price}</p>
+                        {!i.is_available && <p className="text-xs font-semibold text-nonveg">Sold out for now</p>}
+                      </div>
+                      <QtyStepper
+                        qty={cartIsHere ? cart.qtyOf(i.id) : 0}
+                        disabled={!i.is_available || !stall.is_open}
+                        onAdd={() => add(i)}
+                        onChange={(q) => cart.setQty(i.id, q)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </>
+        )}
+      </div>
+
+      <CartBar count={cart.count} total={cart.total} stallName={cart.cart.stall?.name} />
+
+      {/* One stall per cart (PRD FR-11) */}
+      <BottomSheet open={Boolean(switchFor)} onClose={() => setSwitchFor(null)}>
+        <h2 className="text-xl font-extrabold">Clear cart and switch stall?</h2>
+        <p className="mt-2 text-sm text-muted">
+          Your cart has items from <b className="text-ink">{cart.cart.stall?.name}</b>. You can order from one stall at a time.
+          Clear it and add <b className="text-ink">{switchFor?.name}</b> from {stall?.name}?
+        </p>
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <Button variant="secondary" onClick={() => setSwitchFor(null)}>Keep cart</Button>
+          <Button onClick={() => { cart.replaceWith(switchFor, stall); setSwitchFor(null); }}>Clear & switch</Button>
+        </div>
+      </BottomSheet>
+    </AppShell>
+  );
+}

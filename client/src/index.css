@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* Design tokens (Swiggy-inspired, not official branding).
+   Use them as Tailwind classes, e.g. bg-brand, text-ink, text-muted, border-line. */
+@theme {
+  --font-sans: "Figtree", system-ui, -apple-system, sans-serif;
+  --color-brand: #ff5200;
+  --color-brand-dark: #e04800;
+  --color-brand-soft: #fff1ea;
+  --color-ink: #02060c;        /* near-black text */
+  --color-muted: #676a6d;      /* secondary text */
+  --color-faint: #93959f;
+  --color-line: #e9e9eb;       /* hairline borders */
+  --color-surface: #f6f6f7;    /* page grey */
+  --color-veg: #1ba672;
+  --color-nonveg: #e43b4f;
+  --color-ok: #1ba672;
+  --color-ok-soft: #e7f6ef;
+  --radius-card: 16px;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-surface text-ink font-sans antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes sheet-up { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
+@keyframes pop { 0% { transform: scale(.85); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(27 166 114 / .5); } 100% { box-shadow: 0 0 0 14px rgb(27 166 114 / 0); } }

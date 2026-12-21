@@ -1,0 +1,42 @@
+{
+  "_meta": {
+    "widgetFlags": {
+      "chatgptPlatformOverrides": true
+    },
+    "renderId": "94d1e96a-6599-4385-8900-33cf9e495ef9"
+  },
+  "content": [
+    {
+      "type": "text",
+      "text": "[text summary removed: may contain address]"
+    }
+  ],
+  "structuredContent": {
+    "addresses": [
+      {
+        "id": "[redacted]",
+        "addressLine": "[redacted]",
+        "phoneNumber": "[redacted]",
+        "addressCategory": "Home",
+        "addressTag": "Home"
+      }
+    ],
+    "total": 1,
+    "pagination": {
+      "page": 1,
+      "pageSize": 10,
+      "total": 1,
+      "totalPages": 1,
+      "hasMore": false
+    },
+    "resolution": {
+      "resolutionSource": "ranked_saved_address",
+      "needsUserClarification": false,
+      "candidateAddressIds": [
+        "[redacted]"
+      ],
+      "defaultAddressId": "[redacted]",
+      "scoreUsed": 100
+    }
+  }
+}

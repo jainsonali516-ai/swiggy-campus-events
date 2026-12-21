@@ -1,0 +1,13 @@
+{
+  "note": "response data from update_food_cart (no personal fields)",
+  "keys": [
+    "cart_id",
+    "result",
+    "restaurant",
+    "items",
+    "item_count",
+    "pricing",
+    "offers"
+  ],
+  "inner": []
+}

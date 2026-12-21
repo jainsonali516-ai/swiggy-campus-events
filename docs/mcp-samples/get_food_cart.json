@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "widgetFlags": {
+      "chatgptPlatformOverrides": true
+    },
+    "renderId": "e77edc16-d36c-4273-90a8-d8c521937234"
+  },
+  "content": [
+    {
+      "type": "text",
+      "text": "[text summary removed: may contain address]"
+    }
+  ],
+  "structuredContent": {
+    "statusCode": 0,
+    "statusMessage": "CART",
+    "statusTitle": null,
+    "ctaText": null,
+    "ctaAction": null,
+    "errorCodes": null,
+    "successful": true,
+    "data": null,
+    "addressId": "[redacted]"
+  }
+}
