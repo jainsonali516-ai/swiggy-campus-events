@@ -3,6 +3,9 @@
 
 > Scan a QR code at your college fest, order from any food stall, and get a notification when your food is ready. No queue.
 
+**🔗 Live demo:** https://swiggy-campus-events.onrender.com  ·  **Code:** https://github.com/jainsonali516-ai/swiggy-campus-events  ·  **Guide:** [Campus_Events_User_Guide.pdf](Campus_Events_User_Guide.pdf)
+Demo logins (password `demo1234`): **student@demo.in**, **vendor@demo.in**, **organiser@demo.in**. The first visit can take about 1 minute while the free server wakes up.
+
 *Concept prototype. It is not an official Swiggy product, and Swiggy has not endorsed it.*
 
 ---
@@ -78,6 +81,9 @@ The full table is in [DEMO_SCRIPT.md](DEMO_SCRIPT.md#what-is-real-vs-simulated).
 Real payments (UPI), vendor interviews and a pilot at one college fest, and per-student Swiggy sign-in. After that, this could live **inside the Swiggy app** as a "Campus" section: fest discovery for students, and a simple way for campus vendors to join Swiggy.
 
 ## Try it
+**Online:** https://swiggy-campus-events.onrender.com. On the live site, Swiggy uses saved menus ("Simulated Swiggy data"); live Swiggy MCP runs on the team laptop and is shown in the video.
+
+**On your own computer:**
 ```bash
 npm install
 cp .env.example .env   # add a JWT secret and VAPID keys (steps in the file)
