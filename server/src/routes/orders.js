@@ -139,7 +139,8 @@ router.post('/:id/review', requireRole('student'), (req, res) => {
 // GET /api/orders/mine: the student's own orders, newest first
 router.get('/mine', requireRole('student'), (req, res) => {
   const orders = db.prepare(`
-    SELECT o.id, o.order_no, o.status, o.total, o.platform_fee, o.created_at, s.name AS stall_name
+    SELECT o.id, o.order_no, o.status, o.total, o.platform_fee, o.created_at, s.name AS stall_name,
+           EXISTS (SELECT 1 FROM reviews rv WHERE rv.order_id = o.id) AS reviewed
     FROM orders o JOIN stalls s ON s.id = o.stall_id
     WHERE o.student_id = ? ORDER BY o.id DESC LIMIT 20`).all(req.user.id);
   res.json({ orders });

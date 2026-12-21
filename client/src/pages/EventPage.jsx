@@ -9,7 +9,7 @@ import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import RegisterSheet from '../components/RegisterSheet.jsx';
 import { ErrorBox, Card, Chip, EmptyState, Button } from '../components/ui.jsx';
-import { FilterChips, Rating, StallTile, VegDot } from '../components/food.jsx';
+import { FilterChips, Rating, StarPicker, StallTile, VegDot } from '../components/food.jsx';
 
 export function formatDates(start, end) {
   const f = (d, opts) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', opts);
@@ -51,6 +51,7 @@ export default function EventPage() {
   const [filters, setFilters] = useState({});
   const [showRegister, setShowRegister] = useState(false);
   const [myOrders, setMyOrders] = useState([]);
+  const [toRate, setToRate] = useState([]); // collected orders the student hasn't reviewed yet
 
   const load = useCallback(() => {
     api(`/events/${slug}`).then((d) => { setData(d); setError(''); }).catch((e) => setError(e.message));
@@ -58,7 +59,10 @@ export default function EventPage() {
 
   const loadMyOrders = useCallback(() => {
     if (user?.role !== 'student') return;
-    api('/orders/mine').then((d) => setMyOrders(d.orders.filter((o) => ['placed', 'preparing', 'ready'].includes(o.status)))).catch(() => {});
+    api('/orders/mine').then((d) => {
+      setMyOrders(d.orders.filter((o) => ['placed', 'preparing', 'ready'].includes(o.status)));
+      setToRate(d.orders.filter((o) => o.status === 'collected' && !o.reviewed).slice(0, 3));
+    }).catch(() => {});
   }, [user]);
 
   useEffect(() => { load(); }, [load, user]);
@@ -122,6 +126,9 @@ export default function EventPage() {
                 ))}
               </div>
             )}
+
+            {/* Reviews: rate collected orders right here */}
+            {toRate.length > 0 && <RateBox orders={toRate} onDone={loadMyOrders} onRated={load} />}
 
             {/* NEW-3: entry to "Order from Swiggy" */}
             {(!user || user.role === 'student') && (
@@ -190,5 +197,39 @@ export default function EventPage() {
         />
       )}
     </AppShell>
+  );
+}
+
+// "Rate your food": one row per collected order without a review. Tapping a star saves the
+// rating straight away; "Add a comment" opens the order page.
+function RateBox({ orders, onDone, onRated }) {
+  const [saved, setSaved] = useState({}); // orderId -> rating
+  const [error, setError] = useState('');
+  async function rate(o, rating) {
+    setError('');
+    try {
+      await api(`/orders/${o.id}/review`, { method: 'POST', body: { rating } });
+      setSaved((s) => ({ ...s, [o.id]: rating }));
+      onRated();
+      setTimeout(onDone, 2500); // let them see "Thanks" before the row goes away
+    } catch (e) { setError(e.message); }
+  }
+  return (
+    <div className="mt-3 rounded-card border border-[#f5b400]/50 bg-[#fffbea] p-4 md:col-span-2 md:mt-0">
+      <p className="font-extrabold">⭐ Rate your food</p>
+      <p className="text-xs text-muted">Your ratings help other students pick the best stalls.</p>
+      <ul className="mt-2 divide-y divide-[#f5b400]/20">
+        {orders.map((o) => (
+          <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <span className="text-sm"><b>{o.stall_name}</b> <span className="text-muted">· #{o.order_no}</span></span>
+            {saved[o.id]
+              ? <span className="text-sm font-semibold text-ok">Thanks! {'★'.repeat(saved[o.id])}</span>
+              : <span className="flex items-center gap-3"><StarPicker value={0} onChange={(n) => rate(o, n)} />
+                  <Link to={`/orders/${o.id}`} className="text-xs font-semibold text-muted underline">Add a comment</Link></span>}
+          </li>
+        ))}
+      </ul>
+      {error && <p className="mt-1 text-sm text-nonveg">{error}</p>}
+    </div>
   );
 }
