@@ -12,6 +12,12 @@ The link opens a **How it works** page with one-tap logins for all four roles an
 
 The full spec is in [PRD.md](PRD.md). The team's changes to it (societies, event registration, "Order from Swiggy") are described in the build prompt.
 
+**Documents:**
+- [SUBMISSION.md](SUBMISSION.md): one-page overview for judges
+- [Campus_Events_User_Guide.pdf](Campus_Events_User_Guide.pdf): step-by-step guide to every screen, for all four roles (31 pages)
+- [docs/Roles_and_Swiggy_Profit.pdf](docs/Roles_and_Swiggy_Profit.pdf): what each role does and how Swiggy profits (2 pages)
+- [docs/How_Everyone_Profits.png](docs/How_Everyone_Profits.png): one-slide picture of how all four gain
+
 **Judges:** start with [SUBMISSION.md](SUBMISSION.md), a one-page overview. **Recording the demo video?** Follow [DEMO_SCRIPT.md](DEMO_SCRIPT.md). It has the timings, what to click, what to say, and the "What is real vs simulated" table.
 
 ## Requirements

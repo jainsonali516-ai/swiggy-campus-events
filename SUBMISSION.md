@@ -3,7 +3,7 @@
 
 > Scan a QR code at your college fest, order from any food stall, and get a notification when your food is ready. No queue.
 
-**🔗 Live demo:** https://swiggy-campus-events.onrender.com  ·  **Code:** https://github.com/jainsonali516-ai/swiggy-campus-events  ·  **Guide:** [Campus_Events_User_Guide.pdf](Campus_Events_User_Guide.pdf)
+**🔗 Live demo:** https://swiggy-campus-events.onrender.com  ·  **Code:** https://github.com/jainsonali516-ai/swiggy-campus-events  ·  **Guide:** [Campus_Events_User_Guide.pdf](Campus_Events_User_Guide.pdf)  ·  **Roles and business model:** [Roles_and_Swiggy_Profit.pdf](docs/Roles_and_Swiggy_Profit.pdf)
 The link opens a **How it works** page: what the app does, the four roles with one-tap logins, a 5-minute walkthrough, the money split and what is real vs simulated. Demo logins (password `demo1234`): **student@demo.in**, **vendor@demo.in**, **organiser@demo.in**, **swiggy@demo.in**. The first visit can take about 1 minute while the free server wakes up.
 
 *Concept prototype. It is not an official Swiggy product, and Swiggy has not endorsed it.*
