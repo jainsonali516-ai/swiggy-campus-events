@@ -4,7 +4,7 @@ Hackathon prototype for the **Swiggy Food Challenge (Campus Partnerships track)*
 Students at a college fest scan a QR code, order ahead from food stalls, and get notified when their food is ready.
 
 ## 🔗 Try it live: **https://swiggy-campus-events.onrender.com**
-The link opens a **How it works** page with a 5-minute narrated video, one-tap logins for all four roles and a 5-minute "try this" path. Or log in with **student@demo.in**, **vendor@demo.in**, **organiser@demo.in** or **swiggy@demo.in** (password **demo1234**). It works on phones too.
+The link opens a **How it works** page with a 5-minute video with subtitles, one-tap logins for all four roles and a 5-minute "try this" path. Or log in with **student@demo.in**, **vendor@demo.in**, **organiser@demo.in** or **swiggy@demo.in** (password **demo1234**). It works on phones too.
 *The free server sleeps when unused, so the first visit can take about 1 minute. On the live site, Swiggy uses saved menus (labelled "Simulated Swiggy data"); live Swiggy runs on the team laptop and is shown in the demo video.*
 
 > **Concept prototype.** Not an official Swiggy product. No Swiggy logos are used, and no endorsement is implied.

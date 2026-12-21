@@ -35,7 +35,7 @@ const STEPS = [
 ];
 
 // Where each part of the video starts (seconds)
-const CHAPTERS = [['Intro', 0], ['Student', 41], ['Stall owner', 115], ['Organiser', 159], ['Swiggy team', 188], ['Order from Swiggy', 245]];
+const CHAPTERS = [['Intro', 0], ['Student', 44], ['Stall owner', 123], ['Organiser', 171], ['Swiggy team', 199], ['Order from Swiggy', 260]];
 
 export default function HowItWorks() {
   const { user, login } = useAuth();
@@ -75,7 +75,7 @@ export default function HowItWorks() {
         {/* Video */}
         <section id="video" className="scroll-mt-20">
           <h2 className="text-2xl font-extrabold">See how it works in 5 minutes</h2>
-          <p className="mt-1 text-sm text-muted">A narrated walkthrough of every part, in simple English. Turn on sound, or tap CC in the player for captions.</p>
+          <p className="mt-1 text-sm text-muted">A step-by-step walkthrough of every part, in simple English. Subtitles are built in, so no sound is needed.</p>
           <div className="mt-3 overflow-hidden rounded-card border border-line bg-black shadow-sm md:mx-auto md:max-w-4xl">
             <video
               id="hiw-video"
@@ -86,7 +86,6 @@ export default function HowItWorks() {
               poster="/how-it-works-poster.jpg"
             >
               <source src="/how-it-works.mp4" type="video/mp4" />
-              <track kind="captions" src="/how-it-works.vtt" srcLang="en" label="English" />
               Your browser can’t play this video. <a href="/how-it-works.mp4">Download it</a>.
             </video>
           </div>
