@@ -8,7 +8,7 @@ import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import { Card, ErrorBox, FullPageSpinner } from '../components/ui.jsx';
 import NotifyCard from '../components/NotifyCard.jsx';
-import { StarPicker } from '../components/food.jsx';
+import { StarPicker, pickupTime } from '../components/food.jsx';
 
 const STEPS = [
   { key: 'placed', label: 'Order placed', sub: 'Waiting for the stall to accept' },
@@ -93,6 +93,12 @@ export default function OrderPage() {
           <p className="mt-2 text-sm text-muted">
             {rejected ? order.stall_name : <>Go to <b className="text-ink">{order.stall_name}</b> and show order number <b className="text-ink">#{order.order_no}</b> when it's ready.</>}
           </p>
+          {order.pickup_at && !rejected && order.status !== 'collected' && (
+            <div className="mx-auto mt-3 max-w-sm rounded-xl border border-brand/30 bg-brand-soft p-3 text-sm" data-testid="pickup-slot">
+              <p className="font-semibold">🕒 Pickup at {pickupTime(order.pickup_at)}</p>
+              <p className="text-muted">{order.is_due || order.status !== 'placed' ? 'The stall is making your order for this time.' : 'The stall starts making it about 15 minutes before. Come to the stall then.'}</p>
+            </div>
+          )}
           {order.wait_minutes != null && (
             <div className="mx-auto mt-3 max-w-sm rounded-xl bg-surface p-3 text-sm">
               <p className="font-semibold">

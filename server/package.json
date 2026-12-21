@@ -9,6 +9,7 @@
     "spike": "node scripts/mcp-spike.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@modelcontextprotocol/sdk": "^1.17.0",
     "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",

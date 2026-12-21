@@ -1,6 +1,8 @@
 // /api/stalls/*: public stall menu (opened from the event page or a stall QR).
 import { Router } from 'express';
 import { db, RATING_COLS, QUEUE_COLS, waitMinutes, photoIds } from '../db.js';
+import { stallReviewSummary } from '../ai/reviewSummary.js';
+import { slotsFor } from '../slots.js';
 
 const router = Router();
 
@@ -33,6 +35,22 @@ router.get('/:id/menu', (req, res) => {
   stall.wait_minutes = waitMinutes(stall.queue_count, stall.prep_minutes);
   stall.photo_ids = photoIds(stall.id);
   res.json({ stall, items, reviews });
+});
+
+// GET /api/stalls/:id/slots: pickup time slots for the next few hours, with how many orders each can still take
+router.get('/:id/slots', (req, res) => {
+  const stall = db.prepare('SELECT id, status, is_open, prep_minutes FROM stalls WHERE id = ?').get(Number(req.params.id));
+  if (!stall || stall.status !== 'approved') return res.status(404).json({ error: 'Stall not found' });
+  res.json({ open: Boolean(stall.is_open), ...slotsFor(stall) });
+});
+
+// GET /api/stalls/:id/summary: short summary of the student reviews (AI when configured, else basic)
+router.get('/:id/summary', async (req, res, next) => {
+  try {
+    const stall = db.prepare('SELECT id, status FROM stalls WHERE id = ?').get(Number(req.params.id));
+    if (!stall || stall.status !== 'approved') return res.status(404).json({ error: 'Stall not found' });
+    res.json({ summary: await stallReviewSummary(stall.id) });
+  } catch (err) { next(err); }
 });
 
 // GET /api/stalls/:id/photos/:photoId: a stall photo (public, so <img> tags can load it).

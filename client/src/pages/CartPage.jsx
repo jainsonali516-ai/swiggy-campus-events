@@ -9,7 +9,7 @@ import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import RegisterSheet from '../components/RegisterSheet.jsx';
 import { Button, Card, EmptyState, ErrorBox, Spinner } from '../components/ui.jsx';
-import { BottomSheet, QtyStepper, VegDot, WaitInfo } from '../components/food.jsx';
+import { BottomSheet, PickupPicker, QtyStepper, VegDot, WaitInfo, pickupTime } from '../components/food.jsx';
 
 export default function CartPage() {
   const { user } = useAuth();
@@ -23,6 +23,8 @@ export default function CartPage() {
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState('');
   const [soldOutIds, setSoldOutIds] = useState([]);
+  const [slots, setSlots] = useState(null); // pickup slots for this stall
+  const [pickupAt, setPickupAt] = useState(null); // null = as soon as possible
 
   const loadEvent = useCallback(() => {
     if (!slug) return;
@@ -30,6 +32,13 @@ export default function CartPage() {
   }, [slug]);
   useEffect(() => { loadEvent(); }, [loadEvent, user]);
   usePolling(loadEvent, 8000); // keeps the queue and wait time fresh
+  const stallId = cart.cart?.stall?.id;
+  const loadSlots = useCallback(() => {
+    if (!stallId) return;
+    api(`/stalls/${stallId}/slots`).then((d) => setSlots(d.slots)).catch(() => {});
+  }, [stallId]);
+  useEffect(() => { loadSlots(); }, [loadSlots]);
+  usePolling(loadSlots, 30000);
 
   async function placeOrder() {
     setPaying(true); setError('');
@@ -37,7 +46,7 @@ export default function CartPage() {
     try {
       const d = await api('/orders', {
         method: 'POST',
-        body: { stall_id: cart.cart.stall.id, items: cart.lines.map((l) => ({ item_id: l.id, qty: l.qty })) },
+        body: { stall_id: cart.cart.stall.id, items: cart.lines.map((l) => ({ item_id: l.id, qty: l.qty })), pickup_at: pickupAt },
       });
       cart.clear();
       navigate(`/orders/${d.order.id}?new=1`, { replace: true });
@@ -46,6 +55,7 @@ export default function CartPage() {
       setError(e.message);
       if (e.data?.code === 'SOLD_OUT') setSoldOutIds(e.data.sold_out_ids || []);
       if (e.data?.code === 'NOT_REGISTERED') loadEvent();
+      if (e.data?.code === 'SLOT_FULL' || e.data?.code === 'BAD_SLOT') { setPickupAt(null); loadSlots(); }
     } finally {
       setPaying(false);
     }
@@ -74,7 +84,8 @@ export default function CartPage() {
         <Link to={`/e/${slug}/s/${cart.cart.stall.id}`} className="text-sm font-semibold text-muted">← Back to menu</Link>
         <h1 className="mt-2 text-2xl font-extrabold">Your cart</h1>
         <p className="text-sm text-muted">from <b className="text-ink">{cart.cart.stall.name}</b> · pick up at the stall</p>
-        {live?.is_open ? <div className="mt-3"><WaitInfo minutes={live.wait_minutes} queue={live.queue_count} prep={live.prep_minutes} stallName={live.name} /></div> : null}
+        {live?.is_open && !pickupAt ? <div className="mt-3"><WaitInfo minutes={live.wait_minutes} queue={live.queue_count} prep={live.prep_minutes} stallName={live.name} /></div> : null}
+        {live?.is_open ? <PickupPicker slots={slots} value={pickupAt} onChange={setPickupAt} waitMinutes={live.wait_minutes} /> : null}
 
         <Card className="mt-4 divide-y divide-line px-4">
           {cart.lines.map((l) => {
@@ -137,6 +148,7 @@ export default function CartPage() {
         </div>
         <h2 className="text-xl font-extrabold">Pay {cart.cart.stall.name}</h2>
         <p className="text-3xl font-extrabold">₹{toPay}</p>
+        <p className="mt-1 text-sm text-muted">Pickup: <b className="text-ink">{pickupAt ? pickupTime(pickupAt) : 'as soon as possible'}</b></p>
         <div className="mt-4 space-y-2">
           {['UPI (demo)', 'Card (demo)'].map((m, i) => (
             <div key={m} className={`flex items-center justify-between rounded-xl border p-3 text-sm font-semibold ${i === 0 ? 'border-brand bg-brand-soft' : 'border-line text-muted'}`}>

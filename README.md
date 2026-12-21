@@ -65,6 +65,10 @@ A stall is shown to students only after **both** the organiser and the Swiggy te
 
 **Stall photos:** stall owners add up to 4 photos of their stall (resized on the phone before upload). Students see them on the stall list and stall page; the Swiggy team sees them on the food-check cards for the hygiene check.
 
+**Pickup time slots:** in the cart a student chooses **As soon as possible** or **Pick a time** (15-minute slots for the next 6 hours, starting at least 20 minutes ahead). Each slot only takes as many orders as the stall can make in 15 minutes (15 ÷ minutes per order), so full slots are greyed out. The server checks the slot again when the order is placed. Scheduled orders don't make the live queue longer: the stall owner sees them under **Scheduled for later**, and each one moves to **New** 15 minutes before its pickup time.
+
+**AI review summary:** each stall's reviews are summarised as **Likes / Complaints / Suggestion**. Students see it on the stall page, the stall owner on their dashboard, and the Swiggy team inside the food quality alert. The summary is written by Claude (model `claude-opus-5-5`, through the official `@anthropic-ai/sdk`, on the server only) when `ANTHROPIC_API_KEY` is set; only star ratings and review text are sent, no names. It is saved and only made again when a new review arrives. Without a key, a simple keyword summary is shown instead, clearly labelled as "Basic keyword summary". The AI version is labelled "AI summary … It can make mistakes".
+
 **Money split for every campus order** (simulated; payments are demo only). Example for ₹100 of food:
 
 | | Amount |

@@ -9,7 +9,7 @@ import { api } from '../lib/api.js';
 import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import { Button, Card, Chip, EmptyState, ErrorBox, FullPageSpinner, Input } from '../components/ui.jsx';
-import { Rating, StallPhotos } from '../components/food.jsx';
+import { Rating, ReviewSummary, StallPhotos } from '../components/food.jsx';
 
 const TABS = [['checks', 'Food checks'], ['top', 'Top stalls'], ['payments', 'Payments']];
 const TONE = { approved: 'green', pending: 'orange', rejected: 'red' };
@@ -156,7 +156,10 @@ function TopStalls() {
         <div className="rounded-card border border-nonveg/30 bg-nonveg/5 p-4 text-sm">
           <p className="font-extrabold text-nonveg">⚠ {flagged.length} stall{flagged.length > 1 ? 's need' : ' needs'} a food quality check</p>
           {flagged.map((s) => (
-            <p key={s.id} className="mt-1"><b>{s.name}</b>: rated {s.avg_rating} by {s.review_count} students{s.latest_complaint ? <> · latest complaint: "{s.latest_complaint}"</> : null}</p>
+            <div key={s.id} className="mt-2">
+              <p><b>{s.name}</b>: rated {s.avg_rating} by {s.review_count} students{s.latest_complaint ? <> · latest complaint: "{s.latest_complaint}"</> : null}</p>
+              <div className="md:max-w-2xl"><ReviewSummary stallId={s.id} compact /></div>
+            </div>
           ))}
           <p className="mt-1 text-xs text-muted">Visit the stall, or withdraw its approval on the Food checks tab.</p>
         </div>

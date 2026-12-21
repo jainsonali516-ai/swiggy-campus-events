@@ -8,7 +8,7 @@ import { useCart } from '../lib/cart.jsx';
 import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import { ErrorBox, Chip, Card, EmptyState, Button } from '../components/ui.jsx';
-import { BottomSheet, CartBar, FilterChips, QtyStepper, Rating, StallPhotos, StallTile, VegDot, WaitInfo } from '../components/food.jsx';
+import { BottomSheet, CartBar, FilterChips, QtyStepper, Rating, ReviewSummary, StallPhotos, StallTile, VegDot, WaitInfo } from '../components/food.jsx';
 import { photoUrl } from '../lib/photos.js';
 
 function filterItems(items, f) {
@@ -80,6 +80,7 @@ export default function StallPage() {
             {stall.description && <p className="mt-3 text-sm text-muted">{stall.description}</p>}
             {stall.photo_ids?.length > 0 && <div className="mt-3"><StallPhotos stallId={stall.id} ids={stall.photo_ids} /></div>}
             {stall.is_open ? <div className="mt-3 md:max-w-2xl"><WaitInfo minutes={stall.wait_minutes} queue={stall.queue_count} prep={stall.prep_minutes} stallName={stall.name} /></div> : null}
+            {data.reviews?.length > 0 && <div className="md:max-w-2xl"><ReviewSummary stallId={stall.id} /></div>}
             {data.reviews?.length > 0 && <Reviews reviews={data.reviews} />}
             {!stall.is_open && (
               <div className="mt-3 rounded-xl bg-nonveg/10 p-3 text-sm font-semibold text-nonveg">This stall is closed right now. You can browse, but not order.</div>

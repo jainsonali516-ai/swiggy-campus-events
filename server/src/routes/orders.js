@@ -1,6 +1,7 @@
 // /api/orders/*: placing and viewing campus orders. (Vendor status changes arrive in Phase 4.)
 import { Router } from 'express';
-import { db, transaction, waitMinutes } from '../db.js';
+import { db, transaction, waitMinutes, DUE } from '../db.js';
+import { slotsFor } from '../slots.js';
 import { requireAuth, requireRole } from '../auth.js';
 import { notifyOrderReady } from '../push.js';
 import { splitFor } from '../fees.js';
@@ -10,7 +11,8 @@ const router = Router();
 // Loads one order with its items and stall, in the shape the frontend uses.
 export function loadOrder(id) {
   const order = db.prepare(`
-    SELECT o.id, o.order_no, o.status, o.total, o.platform_fee, o.reject_reason, o.created_at, o.updated_at,
+    SELECT o.id, o.order_no, o.status, o.total, o.platform_fee, o.reject_reason, o.pickup_at, o.created_at, o.updated_at,
+           ${DUE('o')} AS is_due,
            o.student_id, o.stall_id, s.name AS stall_name, s.owner_id AS stall_owner_id,
            e.slug AS event_slug, e.name AS event_name
     FROM orders o JOIN stalls s ON s.id = o.stall_id JOIN events e ON e.id = s.event_id
@@ -19,9 +21,11 @@ export function loadOrder(id) {
   order.items = db.prepare('SELECT item_id, name_snapshot AS name, price_snapshot AS price, qty FROM order_items WHERE order_id = ?').all(id);
   order.review = db.prepare('SELECT rating, comment, created_at FROM reviews WHERE order_id = ?').get(id) || null;
   // While the order is waiting: how many orders at this stall are ahead of it, and about how long until it's ready
-  if (order.status === 'placed' || order.status === 'preparing') {
-    order.orders_ahead = db.prepare(`SELECT COUNT(*) AS n FROM orders
-      WHERE stall_id = ? AND status IN ('placed','preparing') AND id < ?`).get(order.stall_id, order.id).n;
+  // (An order booked for a later pickup slot joins the queue 15 minutes before its slot.)
+  order.is_due = Boolean(order.is_due);
+  if ((order.status === 'placed' || order.status === 'preparing') && (order.is_due || order.status === 'preparing')) {
+    order.orders_ahead = db.prepare(`SELECT COUNT(*) AS n FROM orders q
+      WHERE q.stall_id = ? AND q.status IN ('placed','preparing') AND ${DUE('q')} AND q.id < ?`).get(order.stall_id, order.id).n;
     const prep = db.prepare('SELECT prep_minutes FROM stalls WHERE id = ?').get(order.stall_id).prep_minutes;
     order.prep_minutes = prep;
     order.wait_minutes = waitMinutes(order.orders_ahead, prep);
@@ -29,7 +33,8 @@ export function loadOrder(id) {
   return order;
 }
 
-// POST /api/orders  { stall_id, items: [{ item_id, qty }] }
+// POST /api/orders  { stall_id, items: [{ item_id, qty }], pickup_at? }
+// pickup_at: one of the slots from GET /api/stalls/:id/slots, or empty for "as soon as possible".
 // Payment is SIMULATED ("Demo payment"): nothing is charged.
 router.post('/', requireRole('student'), (req, res) => {
   const stallId = Number(req.body?.stall_id);
@@ -73,6 +78,14 @@ router.post('/', requireRole('student'), (req, res) => {
     });
   }
 
+  // Pickup slot (optional): must be one of the offered slots and still have room
+  const pickupAt = req.body?.pickup_at ? String(req.body.pickup_at) : null;
+  if (pickupAt) {
+    const slot = slotsFor(stall).slots.find((x) => x.at === pickupAt);
+    if (!slot) return res.status(400).json({ error: 'That pickup time is no longer available. Please pick another.', code: 'BAD_SLOT' });
+    if (slot.full) return res.status(409).json({ error: 'That pickup time just filled up. Please pick another.', code: 'SLOT_FULL' });
+  }
+
   // Prices always come from the database, never from the browser
   const total = menu.reduce((sum, m) => sum + m.price * qtyById.get(m.id), 0);
 
@@ -82,9 +95,9 @@ router.post('/', requireRole('student'), (req, res) => {
     // Money split (simulated): platform fee + Swiggy commission, organiser share, vendor payout
     const split = splitFor(total);
     const id = Number(db.prepare(`INSERT INTO orders (stall_id, student_id, seq, order_no, status, total,
-        platform_fee, swiggy_commission, organiser_share, vendor_payout) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        platform_fee, swiggy_commission, organiser_share, vendor_payout, pickup_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(stallId, req.user.id, seq, orderNo, 'placed', total,
-        split.platform_fee, split.swiggy_commission, split.organiser_share, split.vendor_payout).lastInsertRowid);
+        split.platform_fee, split.swiggy_commission, split.organiser_share, split.vendor_payout, pickupAt).lastInsertRowid);
     const insItem = db.prepare('INSERT INTO order_items (order_id, item_id, name_snapshot, price_snapshot, qty) VALUES (?, ?, ?, ?, ?)');
     for (const m of menu) insItem.run(id, m.id, m.name, m.price, qtyById.get(m.id)); // snapshot name + price
     return id;

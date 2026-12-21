@@ -10,7 +10,7 @@ import { usePolling } from '../lib/usePolling.js';
 import { photoUrl, shrinkPhoto } from '../lib/photos.js';
 import AppShell from '../components/AppShell.jsx';
 import { Button, Card, Chip, EmptyState, ErrorBox, FullPageSpinner } from '../components/ui.jsx';
-import { BottomSheet, Rating, VegDot } from '../components/food.jsx';
+import { BottomSheet, Rating, ReviewSummary, VegDot, pickupTime } from '../components/food.jsx';
 
 const STATUS_TONE = { approved: 'green', pending: 'orange', rejected: 'red' };
 const STEP_ICON = { approved: '✅', pending: '⏳', rejected: '❌' };
@@ -49,6 +49,7 @@ function OrderCard({ order, onAction, busy, isNew }) {
         <div>
           <p className="text-3xl font-extrabold leading-none tracking-tight">#{order.order_no}</p>
           <p className="mt-1 text-xs text-muted">{order.student_name} · {minutesAgo(order.created_at)}</p>
+          {order.pickup_at && <p className="mt-1 inline-block rounded-md bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand">🕒 Pickup at {pickupTime(order.pickup_at)}</p>}
         </div>
         <p className="text-lg font-extrabold">₹{order.total}</p>
       </div>
@@ -117,8 +118,10 @@ function OrdersTab({ stall }) {
   if (!data && error) return <ErrorBox onRetry={load}>{error}</ErrorBox>;
   if (!data) return <FullPageSpinner />;
 
+  // Orders booked for a later pickup time wait in "Scheduled" until 15 minutes before their slot
+  const scheduled = data.active.filter((o) => o.status === 'placed' && !o.is_due);
   const groups = [
-    ['New', data.active.filter((o) => o.status === 'placed')],
+    ['New', data.active.filter((o) => o.status === 'placed' && o.is_due)],
     ['Preparing', data.active.filter((o) => o.status === 'preparing')],
     ['Ready for pickup', data.active.filter((o) => o.status === 'ready')],
   ];
@@ -143,6 +146,16 @@ function OrdersTab({ stall }) {
           </section>
         ))}
       </div>
+
+      {scheduled.length > 0 && (
+        <section className="mb-5" data-testid="scheduled-orders">
+          <h2 className="mb-2 text-sm font-extrabold uppercase tracking-wide text-muted">Scheduled for later <span className="text-faint">({scheduled.length})</span></h2>
+          <p className="mb-2 text-xs text-muted">Students picked a pickup time. Each order moves to New 15 minutes before its time. You can also start one early.</p>
+          <div className="grid gap-3 md:grid-cols-3">
+            {scheduled.map((o) => <OrderCard key={o.id} order={o} busy={busyId === o.id} isNew={false} onAction={changeStatus} />)}
+          </div>
+        </section>
+      )}
 
       {data.done.length > 0 && (
         <details className="mt-2">
@@ -302,6 +315,7 @@ export default function VendorHome() {
                   <p className="mt-2 text-sm text-muted">
                     Sales ₹{stall.food_total} · <b className="text-ink">you get ₹{stall.vendor_payout}</b> <span className="text-xs">(after 7% Swiggy + 3% organiser · simulated)</span>
                   </p>
+                  {stall.review_count >= 2 && <ReviewSummary stallId={stall.id} compact />}
                 </>
               ) : (
                 <div className="mt-3 rounded-xl bg-brand-soft p-3 text-sm">

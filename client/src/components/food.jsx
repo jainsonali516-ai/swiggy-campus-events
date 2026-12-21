@@ -1,9 +1,10 @@
 // Food-specific UI pieces: veg/non-veg marker, quantity stepper, filter chips,
 // bottom sheet (pop-up from the bottom), sticky cart bar, stall emoji,
 // wait-time badges and stall photos.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { photoUrl } from '../lib/photos.js';
+import { api } from '../lib/api.js';
 
 // The square veg (green dot) / non-veg (red triangle) marker used on Indian menus
 export function VegDot({ veg, size = 14 }) {
@@ -202,5 +203,79 @@ export function StallPhotos({ stallId, ids, size = 'h-28 w-40 md:h-36 md:w-52' }
         </div>
       )}
     </>
+  );
+}
+
+// Short summary of student reviews: Likes / Complaints / Action for the stall.
+// Written by Claude (AI) when the server has Claude API access, otherwise a simple keyword summary.
+// The label always says which one it is.
+export function ReviewSummary({ stallId, compact = false }) {
+  const [s, setS] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    api(`/stalls/${stallId}/summary`).then((d) => alive && setS(d.summary)).catch(() => {});
+    return () => { alive = false; };
+  }, [stallId]);
+  if (!s) return null;
+  const ai = s.source === 'ai';
+  const rows = [['👍 Likes', s.likes], ['👎 Complaints', s.complaints], ['💡 Suggestion', s.action]];
+  return (
+    <div className={`rounded-xl border ${ai ? 'border-[#7c5cff]/30 bg-[#7c5cff]/5' : 'border-line bg-surface'} ${compact ? 'mt-2 p-2.5' : 'mt-3 p-3'}`} data-testid="review-summary">
+      <p className="text-xs font-bold uppercase tracking-wide text-muted">
+        {ai ? `✨ AI summary of ${s.review_count} reviews` : `Summary of ${s.review_count} reviews`}
+      </p>
+      <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+        {rows.map(([k, v]) => [<dt key={k} className="font-semibold">{k}</dt>, <dd key={k + 'v'}>{v}</dd>])}
+      </dl>
+      <p className="mt-1.5 text-[11px] text-faint">
+        {ai ? 'Written by AI (Claude) from student reviews. It can make mistakes.' : 'Basic keyword summary. The AI summary turns on when the server has a Claude API key.'}
+      </p>
+    </div>
+  );
+}
+
+// "7:30 pm" from a stored pickup time (UTC "YYYY-MM-DD HH:MM:SS"). Shown in India time, where the fest is.
+export function pickupTime(at) {
+  if (!at) return '';
+  const d = new Date(at.replace(' ', 'T') + 'Z');
+  const opts = { timeZone: 'Asia/Kolkata' };
+  const t = d.toLocaleTimeString('en-IN', { ...opts, hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
+  const day = (x) => x.toLocaleDateString('en-CA', opts);
+  return day(d) === day(new Date()) ? t : `${t} tomorrow`;
+}
+
+// Cart: "As soon as possible" or a pickup slot later. value = null (ASAP) or a slot's "at".
+export function PickupPicker({ slots, value, onChange, waitMinutes }) {
+  const [later, setLater] = useState(Boolean(value));
+  if (!slots) return null;
+  const choose = (v) => { setLater(v); if (!v) onChange(null); };
+  const tab = (on) => `flex-1 rounded-xl border px-3 py-2.5 text-left text-sm ${on ? 'border-brand bg-brand-soft font-semibold' : 'border-line bg-white'}`;
+  return (
+    <div className="mt-3" data-testid="pickup-picker">
+      <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted">Pickup time</p>
+      <div className="flex gap-2">
+        <button type="button" className={tab(!later)} onClick={() => choose(false)}>
+          ⚡ As soon as possible{waitMinutes ? <span className="block text-xs font-normal text-muted">ready in about {waitMinutes} min</span> : null}
+        </button>
+        <button type="button" className={tab(later)} onClick={() => choose(true)}>
+          🕒 Pick a time{value ? <span className="block text-xs font-normal text-muted">{pickupTime(value)}</span> : <span className="block text-xs font-normal text-muted">skip the queue later</span>}
+        </button>
+      </div>
+      {later && (
+        <>
+          <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1">
+            {slots.map((s) => (
+              <button key={s.at} type="button" disabled={s.full} onClick={() => onChange(s.at)}
+                className={`shrink-0 rounded-lg border px-3 py-2 text-sm ${value === s.at ? 'border-brand bg-brand font-bold text-white' : s.full ? 'border-line bg-surface text-faint line-through' : 'border-line bg-white font-semibold'}`}>
+                {pickupTime(s.at)}{s.full ? ' · full' : ''}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1 text-xs text-muted">
+            {value ? `Your food will be made just before ${pickupTime(value)}. Come to the stall then.` : 'Choose a time. Each slot takes only as many orders as the stall can make in 15 minutes.'}
+          </p>
+        </>
+      )}
+    </div>
   );
 }

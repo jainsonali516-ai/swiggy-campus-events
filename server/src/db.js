@@ -99,6 +99,7 @@ CREATE TABLE IF NOT EXISTS orders (
   organiser_share  INTEGER NOT NULL DEFAULT 0,         -- % of food total, goes to the fest committee
   vendor_payout    INTEGER NOT NULL DEFAULT 0,         -- the rest, goes to the stall
   reject_reason TEXT,
+  pickup_at     TEXT,                                  -- chosen pickup slot (UTC); NULL = as soon as possible
   created_at    TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (stall_id, seq)                               -- unique per stall (a stall belongs to one event)
@@ -180,6 +181,15 @@ CREATE TABLE IF NOT EXISTS stall_photos (
   data       BLOB NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Saved review summaries (one per stall), made again only when new reviews arrive. See ai/reviewSummary.js
+CREATE TABLE IF NOT EXISTS review_summaries (
+  stall_id     INTEGER PRIMARY KEY REFERENCES stalls(id),
+  review_count INTEGER NOT NULL,
+  source       TEXT NOT NULL CHECK (source IN ('ai','basic')),
+  body         TEXT NOT NULL,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;
 
 db.exec(SCHEMA);
@@ -189,6 +199,10 @@ const stallCols = db.prepare('PRAGMA table_info(stalls)').all().map((c) => c.nam
 // Columns added later are added in place, so an existing demo database keeps working.
 if (stallCols.length && !stallCols.includes('prep_minutes')) {
   db.exec('ALTER TABLE stalls ADD COLUMN prep_minutes INTEGER NOT NULL DEFAULT 4');
+}
+const orderCols = db.prepare('PRAGMA table_info(orders)').all().map((c) => c.name);
+if (orderCols.length && !orderCols.includes('pickup_at')) {
+  db.exec('ALTER TABLE orders ADD COLUMN pickup_at TEXT');
 }
 if (!stallCols.includes('swiggy_status') && !process.argv[1]?.endsWith('seed.js')) {
   console.error('\n*** The database is from an older version of the app. Run:  npm run seed  ***\n');
@@ -202,11 +216,16 @@ export const RATING_COLS = (alias = 's') => `
   (SELECT COUNT(*) FROM reviews rv WHERE rv.stall_id = ${alias}.id) AS review_count`;
 
 // Queue size and photos for a stall (SQL snippet, used as columns in stall lists).
-//   queue_count:    orders waiting to be made (placed or preparing)
+//   queue_count:    orders waiting to be made now (placed or preparing, and due: see DUE)
+//   scheduled_count: orders booked for a later pickup slot, not in the queue yet
 //   cover_photo_id: the first photo, or NULL;  photo_count: how many photos
+// SQL: an order is "due" (in the live queue) when it has no pickup slot, or its slot is within 15 minutes
+export const DUE = (alias = 'o') => `(${alias}.pickup_at IS NULL OR ${alias}.pickup_at <= datetime('now', '+15 minutes'))`;
+
 export const QUEUE_COLS = (alias = 's') => `
   ${alias}.prep_minutes AS prep_minutes,
-  (SELECT COUNT(*) FROM orders q WHERE q.stall_id = ${alias}.id AND q.status IN ('placed','preparing')) AS queue_count,
+  (SELECT COUNT(*) FROM orders q WHERE q.stall_id = ${alias}.id AND q.status IN ('placed','preparing') AND ${DUE('q')}) AS queue_count,
+  (SELECT COUNT(*) FROM orders q WHERE q.stall_id = ${alias}.id AND q.status = 'placed' AND NOT ${DUE('q')}) AS scheduled_count,
   (SELECT MIN(p.id) FROM stall_photos p WHERE p.stall_id = ${alias}.id) AS cover_photo_id,
   (SELECT COUNT(*) FROM stall_photos p WHERE p.stall_id = ${alias}.id) AS photo_count`;
 

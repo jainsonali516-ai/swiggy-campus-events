@@ -1,6 +1,6 @@
 // /api/vendor/*: only vendor accounts. A vendor only ever sees and changes their OWN stall.
 import { Router } from 'express';
-import { db, RATING_COLS, QUEUE_COLS, waitMinutes, photoIds } from '../db.js';
+import { db, RATING_COLS, QUEUE_COLS, DUE, waitMinutes, photoIds } from '../db.js';
 import { requireRole } from '../auth.js';
 
 const router = Router();
@@ -39,12 +39,12 @@ router.get('/stalls/:id/orders', (req, res) => {
     const items = db.prepare('SELECT name_snapshot AS name, qty FROM order_items WHERE order_id = ?');
     return orders.map((o) => ({ ...o, items: items.all(o.id) }));
   };
-  const cols = `o.id, o.order_no, o.status, o.total, o.reject_reason, o.created_at, o.updated_at, u.name AS student_name`;
+  const cols = `o.id, o.order_no, o.status, o.total, o.reject_reason, o.pickup_at, ${DUE('o')} AS is_due, o.created_at, o.updated_at, u.name AS student_name`;
   const active = db.prepare(`SELECT ${cols} FROM orders o JOIN users u ON u.id = o.student_id
     WHERE o.stall_id = ? AND o.status IN ('placed','preparing','ready') ORDER BY o.id ASC`).all(stall.id);
   const done = db.prepare(`SELECT ${cols} FROM orders o JOIN users u ON u.id = o.student_id
     WHERE o.stall_id = ? AND o.status IN ('collected','rejected') ORDER BY o.updated_at DESC, o.id DESC LIMIT 20`).all(stall.id);
-  res.json({ active: withItems(active), done: withItems(done) });
+  res.json({ active: withItems(active).map((o) => ({ ...o, is_due: Boolean(o.is_due) })), done: withItems(done) });
 });
 
 // GET /api/vendor/stalls/:id/items: the stall's published menu (for the availability toggles)
