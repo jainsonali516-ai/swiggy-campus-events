@@ -62,9 +62,29 @@ export default function HowItWorks() {
             Swiggy checks the food and handles payments, and everyone earns from every order.
           </p>
           <div className="relative mt-5 flex flex-wrap gap-2">
-            <a href="#try" className="rounded-xl bg-white px-4 py-2.5 font-bold text-brand">Try it in 5 minutes ↓</a>
+            <a href="#video" className="rounded-xl bg-white px-4 py-2.5 font-bold text-brand">▶ Watch the 2-minute video</a>
+            <a href="#try" className="rounded-xl border border-white/60 px-4 py-2.5 font-semibold">Try it yourself ↓</a>
             <a href={GUIDE} target="_blank" rel="noreferrer" className="rounded-xl border border-white/60 px-4 py-2.5 font-semibold">User guide (PDF) ↗</a>
             <a href={GITHUB} target="_blank" rel="noreferrer" className="rounded-xl border border-white/60 px-4 py-2.5 font-semibold">Code on GitHub ↗</a>
+          </div>
+        </section>
+
+        {/* Video */}
+        <section id="video" className="scroll-mt-20">
+          <h2 className="text-2xl font-extrabold">See how it works in 2 minutes</h2>
+          <p className="mt-1 text-sm text-muted">A narrated walkthrough of all four roles. Turn on sound, or tap CC in the player for captions.</p>
+          <div className="mt-3 overflow-hidden rounded-card border border-line bg-black shadow-sm md:mx-auto md:max-w-4xl">
+            <video
+              className="aspect-video w-full"
+              controls
+              playsInline
+              preload="metadata"
+              poster="/how-it-works-poster.jpg"
+            >
+              <source src="/how-it-works.mp4" type="video/mp4" />
+              <track kind="captions" src="/how-it-works.vtt" srcLang="en" label="English" />
+              Your browser can’t play this video. <a href="/how-it-works.mp4">Download it</a>.
+            </video>
           </div>
         </section>
 
