@@ -28,7 +28,7 @@ const ROLES = [
 const STEPS = [
   ['🎓 Student', 'Open a stall, add food, tap Pay. Register for the fest when asked (one tap), then pay with the demo payment. You get an order number.'],
   ['🧑‍🍳 Stall owner', 'Log in as the stall owner: the order is there. Tap Accept, then Mark ready (the student is notified), then Collected.'],
-  ['🎓 Student', 'Back as the student: rate the food in the yellow “Rate your food” box. The stall list re-sorts by rating.'],
+  ['🎓 Student', 'Back as the student: give stars and write a review in the yellow “Rate and review” box. The stall list re-sorts by rating, and the review shows on the stall page.'],
   ['📋 Organiser', 'Approvals tab: approve Music Society and the Slice of Heaven stall. It says “Swiggy food check: waiting”.'],
   ['✅ Swiggy team', 'Food checks: approve Slice of Heaven’s licence. Now it’s live for students. Then open Top stalls and Payments.'],
   ['🛵 Order from Swiggy', 'As a student, open “Order from Swiggy”: real Swiggy restaurants, menus and cart (via Swiggy MCP), with a demo checkout.'],

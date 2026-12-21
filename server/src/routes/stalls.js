@@ -23,10 +23,10 @@ router.get('/:id/menu', (req, res) => {
     FROM menu_items WHERE stall_id = ? AND is_draft = 0
     ORDER BY category, id`).all(stall.id);
 
-  // Latest written reviews (first name only, for privacy)
+  // Latest written reviews, up to 20 (first name only, for privacy)
   const reviews = db.prepare(`SELECT rv.rating, rv.comment, rv.created_at, u.name AS student_name
     FROM reviews rv JOIN users u ON u.id = rv.student_id
-    WHERE rv.stall_id = ? AND rv.comment IS NOT NULL ORDER BY rv.id DESC LIMIT 3`).all(stall.id)
+    WHERE rv.stall_id = ? AND rv.comment IS NOT NULL ORDER BY rv.id DESC LIMIT 20`).all(stall.id)
     .map((r) => ({ ...r, student_name: r.student_name.split(' ')[0] }));
 
   delete stall.status;

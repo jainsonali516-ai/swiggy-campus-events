@@ -77,16 +77,7 @@ export default function StallPage() {
               </div>
             </div>
             {stall.description && <p className="mt-3 text-sm text-muted">{stall.description}</p>}
-            {data.reviews?.length > 0 && (
-              <div className="mt-3 rounded-xl bg-surface p-3">
-                <p className="text-xs font-bold uppercase tracking-wide text-muted">What students say</p>
-                <ul className="mt-1.5 space-y-1.5 text-sm md:grid md:grid-cols-3 md:gap-3 md:space-y-0">
-                  {data.reviews.map((r, i) => (
-                    <li key={i}><span className="font-bold text-[#c98f00]">{'★'.repeat(r.rating)}</span> "{r.comment}" <span className="text-xs text-muted">· {r.student_name}</span></li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            {data.reviews?.length > 0 && <Reviews reviews={data.reviews} />}
             {!stall.is_open && (
               <div className="mt-3 rounded-xl bg-nonveg/10 p-3 text-sm font-semibold text-nonveg">This stall is closed right now. You can browse, but not order.</div>
             )}
@@ -144,5 +135,31 @@ export default function StallPage() {
         </div>
       </BottomSheet>
     </AppShell>
+  );
+}
+
+// Written student reviews: the latest 3, then "See all reviews"
+function Reviews({ reviews }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? reviews : reviews.slice(0, 3);
+  const when = (sql) => new Date(sql.replace(' ', 'T') + 'Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  return (
+    <div className="mt-3 rounded-xl bg-surface p-3">
+      <p className="text-xs font-bold uppercase tracking-wide text-muted">What students say ({reviews.length} written review{reviews.length === 1 ? '' : 's'})</p>
+      <ul className="mt-2 space-y-2 text-sm md:grid md:grid-cols-3 md:gap-3 md:space-y-0">
+        {shown.map((r, i) => (
+          <li key={i} className="rounded-lg bg-white p-2.5">
+            <p><span className="font-bold text-[#c98f00]">{'★'.repeat(r.rating)}</span><span className="text-line">{'★'.repeat(5 - r.rating)}</span></p>
+            <p className="mt-0.5">"{r.comment}"</p>
+            <p className="mt-0.5 text-xs text-muted">{r.student_name} · {when(r.created_at)}</p>
+          </li>
+        ))}
+      </ul>
+      {reviews.length > 3 && (
+        <button onClick={() => setAll(!all)} className="mt-2 text-sm font-semibold text-brand">
+          {all ? 'Show fewer' : `See all ${reviews.length} reviews`}
+        </button>
+      )}
+    </div>
   );
 }

@@ -141,13 +141,13 @@ transaction(() => {
   // team's "Top stalls" tab shows a food quality warning in the demo.
   const insReview = db.prepare('INSERT INTO reviews (order_id, stall_id, student_id, rating, comment, created_at) VALUES (?, ?, ?, ?, ?, datetime(\'now\', ?))');
   const pastReviews = [
-    ['A', [5, 'Best cutting chai on campus!'], [4, null], [5, 'Cheese Maggi was perfect after the dance show'], [4, null]],
-    ['B', [4, 'Pani puri was super fresh'], [5, null], [4, null]],
-    ['C', [4, 'Chicken momos were hot and juicy'], [3, null], [4, null]],
-    ['D', [5, 'Huge portion, tasted like Hyderabad'], [5, null], [4, null], [5, null], [4, 'Worth the price']],
-    ['E', [4, 'Crispy dosa, good chutney'], [4, null]],
-    ['F', [3, null], [4, 'Paneer tikka roll was good']],
-    ['G', [3, null], [2, 'Shake was watery and not cold'], [3, null], [2, 'Waited 20 minutes for a lassi']],
+    ['A', [5, 'Best cutting chai on campus!'], [4, 'Masala Maggi just like the hostel, quick too'], [5, 'Cheese Maggi was perfect after the dance show'], [4, null]],
+    ['B', [4, 'Pani puri was super fresh'], [5, 'Sev puri had the perfect crunch'], [4, 'Good chaat, a bit spicy for me']],
+    ['C', [4, 'Chicken momos were hot and juicy'], [3, 'Tasty but the portion was small'], [4, null]],
+    ['D', [5, 'Huge portion, tasted like Hyderabad'], [5, 'Best biryani at the fest, got it in 10 minutes'], [4, 'Raita was a nice touch'], [5, 'Ordered from the queue line, collected without waiting!'], [4, 'Worth the price']],
+    ['E', [4, 'Crispy dosa, good chutney'], [4, 'Filter coffee was strong, loved it']],
+    ['F', [3, 'Roll was okay, a little dry'], [4, 'Paneer tikka roll was good']],
+    ['G', [3, 'Oreo shake was fine'], [2, 'Shake was watery and not cold'], [3, null], [2, 'Waited 20 minutes for a lassi']],
   ];
   const seqByStall = {};
   let k = 0;

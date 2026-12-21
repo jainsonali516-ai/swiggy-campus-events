@@ -193,7 +193,7 @@ function ReviewCard({ order, onSaved }) {
       {rating > 0 && (
         <>
           <textarea rows={2} maxLength={200} value={comment} onChange={(e) => setComment(e.target.value)}
-            placeholder="Anything to add? (optional)" className="mt-2 w-full rounded-xl border border-line px-3 py-2 text-sm outline-none focus:border-brand" />
+            placeholder="Write a review (optional): taste, portion, waiting time…" className="mt-2 w-full rounded-xl border border-line px-3 py-2 text-sm outline-none focus:border-brand" />
           {error && <p className="mt-1 text-sm text-nonveg">{error}</p>}
           <button onClick={save} disabled={busy} className="mt-2 w-full rounded-xl bg-brand py-2.5 font-semibold text-white disabled:opacity-60">
             {busy ? 'Saving…' : 'Submit review'}

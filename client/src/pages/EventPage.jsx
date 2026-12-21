@@ -200,34 +200,57 @@ export default function EventPage() {
   );
 }
 
-// "Rate your food": one row per collected order without a review. Tapping a star saves the
-// rating straight away; "Add a comment" opens the order page.
+// "Rate your food": one row per collected order without a review. Tap stars, write a short
+// review (optional), then Submit. Ratings and written reviews show on the stall page.
 function RateBox({ orders, onDone, onRated }) {
+  const [draft, setDraft] = useState({}); // orderId -> { rating, comment }
   const [saved, setSaved] = useState({}); // orderId -> rating
+  const [busy, setBusy] = useState(null);
   const [error, setError] = useState('');
-  async function rate(o, rating) {
-    setError('');
+  const set = (id, patch) => setDraft((d) => ({ ...d, [id]: { ...d[id], ...patch } }));
+
+  async function submit(o) {
+    const d = draft[o.id];
+    setBusy(o.id); setError('');
     try {
-      await api(`/orders/${o.id}/review`, { method: 'POST', body: { rating } });
-      setSaved((s) => ({ ...s, [o.id]: rating }));
+      await api(`/orders/${o.id}/review`, { method: 'POST', body: { rating: d.rating, comment: d.comment || '' } });
+      setSaved((s) => ({ ...s, [o.id]: d.rating }));
       onRated();
       setTimeout(onDone, 2500); // let them see "Thanks" before the row goes away
     } catch (e) { setError(e.message); }
+    finally { setBusy(null); }
   }
+
   return (
     <div className="mt-3 rounded-card border border-[#f5b400]/50 bg-[#fffbea] p-4 md:col-span-2 md:mt-0">
-      <p className="font-extrabold">⭐ Rate your food</p>
-      <p className="text-xs text-muted">Your ratings help other students pick the best stalls.</p>
+      <p className="font-extrabold">⭐ Rate and review your food</p>
+      <p className="text-xs text-muted">Tap the stars, then write a short review. It helps other students pick the best stalls.</p>
       <ul className="mt-2 divide-y divide-[#f5b400]/20">
-        {orders.map((o) => (
-          <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-            <span className="text-sm"><b>{o.stall_name}</b> <span className="text-muted">· #{o.order_no}</span></span>
-            {saved[o.id]
-              ? <span className="text-sm font-semibold text-ok">Thanks! {'★'.repeat(saved[o.id])}</span>
-              : <span className="flex items-center gap-3"><StarPicker value={0} onChange={(n) => rate(o, n)} />
-                  <Link to={`/orders/${o.id}`} className="text-xs font-semibold text-muted underline">Add a comment</Link></span>}
-          </li>
-        ))}
+        {orders.map((o) => {
+          const d = draft[o.id] || {};
+          return (
+            <li key={o.id} className="py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm"><b>{o.stall_name}</b> <span className="text-muted">· #{o.order_no}</span></span>
+                {saved[o.id]
+                  ? <span className="text-sm font-semibold text-ok">Thanks for your review! {'★'.repeat(saved[o.id])}</span>
+                  : <StarPicker value={d.rating || 0} onChange={(n) => set(o.id, { rating: n })} />}
+              </div>
+              {!saved[o.id] && d.rating > 0 && (
+                <div className="mt-2 md:flex md:items-start md:gap-3">
+                  <textarea rows={2} maxLength={200} value={d.comment || ''} onChange={(e) => set(o.id, { comment: e.target.value })}
+                    placeholder={`Write a review of ${o.stall_name} (optional): taste, portion, waiting time…`}
+                    className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand" />
+                  <button onClick={() => submit(o)} disabled={busy === o.id}
+                    className="mt-2 w-full shrink-0 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 md:mt-0 md:w-auto">
+                    {busy === o.id ? 'Saving…' : 'Submit review'}
+                  </button>
+                </div>
+              )}
+              {!saved[o.id] && d.rating > 0 && <p className="mt-1 text-right text-[11px] text-faint">{(d.comment || '').length}/200</p>}
+            </li>
+          );
+        })}
       </ul>
       {error && <p className="mt-1 text-sm text-nonveg">{error}</p>}
     </div>
