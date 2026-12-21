@@ -35,7 +35,7 @@ const STEPS = [
 ];
 
 // Where each part of the video starts (seconds)
-const CHAPTERS = [['Intro', 0], ['Student', 44], ['Stall owner', 125], ['Organiser', 173], ['Swiggy team', 204], ['Order from Swiggy', 265]];
+const CHAPTERS = [['Intro', 0], ['Student', 41], ['Stall owner', 115], ['Organiser', 159], ['Swiggy team', 188], ['Order from Swiggy', 245]];
 
 export default function HowItWorks() {
   const { user, login } = useAuth();
