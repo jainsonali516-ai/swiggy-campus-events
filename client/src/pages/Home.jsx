@@ -1,5 +1,5 @@
 // "/" decides where to go:
-//   not logged in -> /login, vendor -> /vendor, organiser -> /organiser,
+//   not logged in -> /how-it-works (explains the prototype, with one-tap demo logins), vendor -> /vendor, organiser -> /organiser,
 //   student -> the current event page (/e/<slug>)
 import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
@@ -19,7 +19,7 @@ export default function Home() {
   }, [user]);
 
   if (loading) return <FullPageSpinner />;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/how-it-works" replace />;
   if (user.role !== 'student') return <Navigate to={homePathFor(user.role)} replace />;
   if (slug) return <Navigate to={`/e/${slug}`} replace />;
   if (error) return <AppShell><div className="p-4"><ErrorBox>{error}</ErrorBox></div></AppShell>;

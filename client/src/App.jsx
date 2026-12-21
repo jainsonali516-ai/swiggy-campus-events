@@ -12,6 +12,7 @@ import VendorSetup from './pages/VendorSetup.jsx';
 import MenuEditor from './pages/MenuEditor.jsx';
 import OrganiserHome from './pages/OrganiserHome.jsx';
 import PartnerHome from './pages/PartnerHome.jsx';
+import HowItWorks from './pages/HowItWorks.jsx';
 import StallPage from './pages/StallPage.jsx';
 import CartPage from './pages/CartPage.jsx';
 import OrderPage from './pages/OrderPage.jsx';
@@ -43,6 +44,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
+        {/* Public explainer for first-time visitors (judges, the Swiggy team) */}
+        <Route path="/how-it-works" element={<HowItWorks />} />
         {/* Public: opened by the event QR code */}
         <Route path="/e/:slug" element={<EventPage />} />
         {/* Public: opened by a stall QR code */}

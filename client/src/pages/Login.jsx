@@ -1,7 +1,7 @@
 // S1: Log in / Sign up. Sign-up lets you choose Student or Stall owner (vendor).
 // Organiser and Swiggy team accounts are seeded only, so they are not offered here.
 import { useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import AppShell from '../components/AppShell.jsx';
 import { Button, Input, ErrorBox } from '../components/ui.jsx';
 import { useAuth, homePathFor } from '../lib/auth.jsx';
@@ -92,6 +92,9 @@ export default function Login() {
           {mode === 'login' ? 'Welcome back 👋' : 'Create your account'}
         </h1>
         <p className="mt-1 text-muted">Order ahead at campus fests and skip the queue.</p>
+        <Link to="/how-it-works" className="mt-4 flex items-center justify-between rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand">
+          <span>👋 New here? See how it works and try each role</span><span>→</span>
+        </Link>
 
         {/* Log in / Sign up switch */}
         <div className="mt-6 grid grid-cols-2 rounded-xl bg-surface p-1 text-sm font-semibold">

@@ -29,18 +29,22 @@ export default function AppShell({ children, title, width = 'narrow' }) {
               <span className="block text-[11px] font-medium text-faint">Concept prototype · not an official Swiggy app</span>
             </span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 md:gap-3">
+            <Link to="/how-it-works" title="How it works" className="whitespace-nowrap text-xs font-semibold text-brand hover:underline md:text-sm">
+              <span className="grid h-7 w-7 place-items-center rounded-full border border-brand/40 md:hidden">?</span>
+              <span className="hidden md:inline">How it works</span>
+            </Link>
             {user && <span className="hidden text-sm text-muted md:inline">{user.name} · <span className="capitalize">{ROLE_LABEL[user.role] || user.role}</span></span>}
             {user ? (
               <button
                 onClick={() => { logout(); navigate('/login'); }}
-                className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-muted hover:bg-surface"
+                className="whitespace-nowrap rounded-full border border-line px-3 py-1 text-xs font-semibold text-muted hover:bg-surface"
                 title={`${user.name} (${user.role})`}
               >
                 Log out
               </button>
             ) : (
-              <Link to="/login" className="rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">Log in</Link>
+              <Link to="/login" className="whitespace-nowrap rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">Log in</Link>
             )}
           </div>
         </div>
