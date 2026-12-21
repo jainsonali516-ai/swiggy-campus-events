@@ -34,6 +34,9 @@ const STEPS = [
   ['🛵 Order from Swiggy', 'As a student, open “Order from Swiggy”: real Swiggy restaurants, menus and cart (via Swiggy MCP), with a demo checkout.'],
 ];
 
+// Where each part of the video starts (seconds)
+const CHAPTERS = [['Intro', 0], ['Student', 46], ['Stall owner', 131], ['Organiser', 178], ['Swiggy team', 210], ['Order from Swiggy', 276]];
+
 export default function HowItWorks() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
@@ -62,7 +65,7 @@ export default function HowItWorks() {
             Swiggy checks the food and handles payments, and everyone earns from every order.
           </p>
           <div className="relative mt-5 flex flex-wrap gap-2">
-            <a href="#video" className="rounded-xl bg-white px-4 py-2.5 font-bold text-brand">▶ Watch the 2-minute video</a>
+            <a href="#video" className="rounded-xl bg-white px-4 py-2.5 font-bold text-brand">▶ Watch the 5-minute video</a>
             <a href="#try" className="rounded-xl border border-white/60 px-4 py-2.5 font-semibold">Try it yourself ↓</a>
             <a href={GUIDE} target="_blank" rel="noreferrer" className="rounded-xl border border-white/60 px-4 py-2.5 font-semibold">User guide (PDF) ↗</a>
             <a href={GITHUB} target="_blank" rel="noreferrer" className="rounded-xl border border-white/60 px-4 py-2.5 font-semibold">Code on GitHub ↗</a>
@@ -71,10 +74,11 @@ export default function HowItWorks() {
 
         {/* Video */}
         <section id="video" className="scroll-mt-20">
-          <h2 className="text-2xl font-extrabold">See how it works in 2 minutes</h2>
-          <p className="mt-1 text-sm text-muted">A narrated walkthrough of all four roles. Turn on sound, or tap CC in the player for captions.</p>
+          <h2 className="text-2xl font-extrabold">See how it works in 5 minutes</h2>
+          <p className="mt-1 text-sm text-muted">A narrated walkthrough of every part, in simple English. Turn on sound, or tap CC in the player for captions.</p>
           <div className="mt-3 overflow-hidden rounded-card border border-line bg-black shadow-sm md:mx-auto md:max-w-4xl">
             <video
+              id="hiw-video"
               className="aspect-video w-full"
               controls
               playsInline
@@ -85,6 +89,18 @@ export default function HowItWorks() {
               <track kind="captions" src="/how-it-works.vtt" srcLang="en" label="English" />
               Your browser can’t play this video. <a href="/how-it-works.mp4">Download it</a>.
             </video>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2 md:justify-center">
+            <span className="self-center text-xs font-semibold text-muted">Jump to:</span>
+            {CHAPTERS.map(([label, t]) => (
+              <button
+                key={label}
+                onClick={() => { const v = document.getElementById('hiw-video'); v.currentTime = t; v.play().catch(() => {}); }}
+                className="rounded-full border border-line bg-white px-3 py-1.5 text-sm font-semibold hover:border-brand hover:text-brand"
+              >
+                {label} <span className="font-normal text-faint">{Math.floor(t / 60)}:{String(Math.floor(t % 60)).padStart(2, '0')}</span>
+              </button>
+            ))}
           </div>
         </section>
 
