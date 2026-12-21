@@ -29,6 +29,7 @@ A mobile-first web app with four roles:
 - **Queue and wait time:** every stall shows how many orders are ahead and about how long a new order would take, based on the stall's own "minutes per order". Long waits (20+ min) show a warning, so students can choose another stall. The order page shows orders before yours and time left.
 - **Stall photos:** stall owners upload up to 4 photos. Students see them on the stall page; the Swiggy team uses them in the food check.
 - **Pickup time slots:** students can order now or choose a 15-minute pickup slot. Each slot is capped at what the stall can make in 15 minutes, so stalls are not overloaded and students skip the queue.
+- **Plan & vendors:** the organiser picks the event type and the food stalls it needs, sees which are missing, and finds vendors: college clubs, local vendors (shareable sign-up link) and restaurants on Swiggy (read-only search). They can ask the Swiggy partnerships team, who suggest restaurant partners from a new Vendor requests tab.
 - **AI review summary:** Claude turns each stall's reviews into Likes / Complaints / Suggestion for students, stall owners and the Swiggy food check. Falls back to a labelled keyword summary when no API key is set.
 
 ## Business model: how everyone earns

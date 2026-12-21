@@ -34,8 +34,8 @@ export function Input({ label, error, className = '', ...props }) {
   );
 }
 
-export function Card({ className = '', children }) {
-  return <div className={`rounded-card border border-line bg-white ${className}`}>{children}</div>;
+export function Card({ className = '', children, ...props }) {
+  return <div className={`rounded-card border border-line bg-white ${className}`} {...props}>{children}</div>;
 }
 
 export function Spinner({ small = false }) {

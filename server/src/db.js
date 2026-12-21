@@ -190,6 +190,34 @@ CREATE TABLE IF NOT EXISTS review_summaries (
   body         TEXT NOT NULL,
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Event planning: the organiser's event type and the stalls it needs (one per event). See eventPlan.js
+CREATE TABLE IF NOT EXISTS event_plans (
+  event_id   INTEGER PRIMARY KEY REFERENCES events(id),
+  event_type TEXT,
+  footfall   INTEGER,                                  -- expected number of people
+  notes      TEXT NOT NULL DEFAULT '',
+  needs      TEXT NOT NULL DEFAULT '{}',               -- JSON { category: number of stalls wanted }
+  status     TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','sent')), -- sent = asked Swiggy for help
+  sent_at    TEXT,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Possible vendors for an event: suggested by the Swiggy team or shortlisted by the organiser.
+-- Only leads: the app never contacts a restaurant.
+CREATE TABLE IF NOT EXISTS vendor_leads (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id      INTEGER NOT NULL REFERENCES events(id),
+  category      TEXT NOT NULL,
+  source        TEXT NOT NULL CHECK (source IN ('swiggy','organiser')),
+  name          TEXT NOT NULL,
+  detail        TEXT NOT NULL DEFAULT '',              -- cuisines, area, rating
+  restaurant_id TEXT,                                  -- Swiggy restaurant id, when found through Swiggy search
+  note          TEXT NOT NULL DEFAULT '',
+  status        TEXT NOT NULL CHECK (status IN ('suggested','shortlisted','contacted','dismissed')),
+  created_by    INTEGER NOT NULL REFERENCES users(id),
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;
 
 db.exec(SCHEMA);

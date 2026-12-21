@@ -10,8 +10,9 @@ import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import { Button, Card, Chip, EmptyState, ErrorBox, FullPageSpinner, Input } from '../components/ui.jsx';
 import { Rating, ReviewSummary, StallPhotos } from '../components/food.jsx';
+import { PartnerVendorRequests } from '../components/EventPlanner.jsx';
 
-const TABS = [['checks', 'Food checks'], ['top', 'Top stalls'], ['payments', 'Payments']];
+const TABS = [['checks', 'Food checks'], ['top', 'Top stalls'], ['requests', 'Vendor requests'], ['payments', 'Payments']];
 const TONE = { approved: 'green', pending: 'orange', rejected: 'red' };
 const WORD = { approved: 'approved', pending: 'waiting', rejected: 'rejected' };
 const rupees = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
@@ -307,6 +308,7 @@ export default function PartnerHome() {
               className={`relative shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${tab === k ? 'bg-ink text-white' : 'text-muted hover:bg-surface'}`}>
               {label}
               {k === 'checks' && badge > 0 && <span className="ml-1 rounded-full bg-brand px-1.5 text-[11px] text-white">{badge}</span>}
+              {k === 'requests' && overview?.vendorRequests > 0 && <span className="ml-1 rounded-full bg-brand px-1.5 text-[11px] text-white">{overview.vendorRequests}</span>}
             </button>
           ))}
         </div>
@@ -317,6 +319,7 @@ export default function PartnerHome() {
         </p>
         {tab === 'checks' && <FoodChecks />}
         {tab === 'top' && <TopStalls />}
+        {tab === 'requests' && <PartnerVendorRequests />}
         {tab === 'payments' && <Payments />}
       </div>
     </AppShell>

@@ -2,12 +2,14 @@
 // In this concept, the college organiser runs the fest, and the Swiggy team:
 //   1. checks every food stall (food licence / FSSAI number, hygiene) before it can sell
 //   2. sees how the money from each order is split (SIMULATED: payments are demo only)
+//   3. helps organisers find vendors: suggests Swiggy restaurant partners for missing stalls
 // It does NOT manage the event, societies, students or QR codes: that stays with the organiser.
 import { Router } from 'express';
 import { db, RATING_COLS } from '../db.js';
 import { requireRole } from '../auth.js';
 import { decideStall } from '../stallApproval.js';
 import { FEES } from '../fees.js';
+import { CATEGORIES, EVENT_TYPES, loadPlan, findOnSwiggy, addLead } from '../eventPlan.js';
 
 const router = Router();
 router.use(requireRole('swiggy')); // every route below is for the Swiggy team only
@@ -22,6 +24,9 @@ router.get('/overview', (req, res) => {
     verifiedStalls: count(`SELECT COUNT(*) AS n FROM stalls WHERE swiggy_status = 'approved'`),
     liveStalls: count(`SELECT COUNT(*) AS n FROM stalls WHERE status = 'approved'`),
     orders: count(`SELECT COUNT(*) AS n FROM orders WHERE ${PAID}`),
+    // vendor requests that the Swiggy team hasn't answered yet
+    vendorRequests: count(`SELECT COUNT(*) AS n FROM event_plans p WHERE p.status = 'sent'
+      AND NOT EXISTS (SELECT 1 FROM vendor_leads l WHERE l.event_id = p.event_id AND l.source = 'swiggy')`),
   });
 });
 
@@ -104,6 +109,39 @@ router.get('/payments', (req, res) => {
     perStall,
     recent,
   });
+});
+
+// ---------------- Vendor requests: organisers asking for help finding vendors ----------------
+
+// GET /api/partner/vendor-requests: every event whose organiser asked for help, with what's missing
+router.get('/vendor-requests', (req, res) => {
+  const events = db.prepare(`SELECT e.* FROM events e JOIN event_plans p ON p.event_id = e.id
+    WHERE p.status = 'sent' ORDER BY p.sent_at DESC`).all();
+  const types = Object.fromEntries(EVENT_TYPES.map((t) => [t.key, t.label]));
+  res.json({
+    categories: CATEGORIES.map(({ key, label, icon }) => ({ key, label, icon })),
+    requests: events.map((e) => {
+      const p = loadPlan(e.id);
+      return { event: e, type_label: types[p.plan.event_type] || '', ...p };
+    }),
+  });
+});
+
+// GET /api/partner/vendor-requests/find?category=drinks: Swiggy restaurant search (read-only)
+router.get('/vendor-requests/find', async (req, res) => {
+  try { res.json(await findOnSwiggy(String(req.query.category || ''))); }
+  catch (err) { res.status(err.status || 502).json({ error: err.message }); }
+});
+
+// POST /api/partner/vendor-requests/:eventId/leads  { category, name, detail?, restaurant_id?, note? }
+// Suggests a vendor to the organiser. It is only a suggestion: nobody is contacted automatically.
+router.post('/vendor-requests/:eventId/leads', (req, res) => {
+  const eventId = Number(req.params.eventId);
+  const sent = db.prepare(`SELECT 1 FROM event_plans WHERE event_id = ? AND status = 'sent'`).get(eventId);
+  if (!sent) return res.status(404).json({ error: 'No vendor request for this event' });
+  const r = addLead(eventId, req.user.id, 'swiggy', req.body);
+  if (r.error) return res.status(400).json({ error: r.error });
+  res.status(201).json(loadPlan(eventId));
 });
 
 export default router;

@@ -132,6 +132,11 @@ transaction(() => {
   // ---------- Event registrations (NEW-2). The main demo student is left unregistered. ----------
   const insReg = db.prepare('INSERT INTO event_registrations (event_id, student_id, roll_no, phone) VALUES (?, ?, ?, ?)');
   otherStudents.forEach((s, i) => insReg.run(eventId, s.id, s.roll, i % 3 === 0 ? `98765432${10 + i}` : null));
+  // The organiser's plan for the fest (draft: not yet sent to the Swiggy team), so the
+  // "Plan & vendors" tab shows what's missing: 2 snack stalls wanted but 1 there, and no dessert stall.
+  db.prepare('INSERT INTO event_plans (event_id, event_type, notes, needs) VALUES (?, ?, ?, ?)').run(eventId, 'cultural',
+    'Main stage evening shows, food area near the parking lot',
+    JSON.stringify({ snacks: 2, chaat: 1, meals: 1, chinese: 1, south: 1, rolls: 1, drinks: 1, desserts: 1 }));
 
   // ---------- Some orders, so the live board and stats are not empty ----------
   const insOrder = db.prepare(`INSERT INTO orders (stall_id, student_id, seq, order_no, status, total,

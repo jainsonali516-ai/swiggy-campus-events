@@ -12,6 +12,7 @@ import * as oauth from '../swiggy/oauth.js';
 import { callTool } from '../swiggy/client.js';
 import { swiggyMode } from '../swiggy/service.js';
 import { decideStall } from '../stallApproval.js';
+import { CATEGORIES, EVENT_TYPES, loadPlan, savePlan, findOnSwiggy, addLead } from '../eventPlan.js';
 
 const router = Router();
 router.use(requireRole('organiser')); // every route below is organiser-only
@@ -64,6 +65,59 @@ router.put('/event', (req, res) => {
       .run(f.name, slug, f.start_date, f.end_date, f.location, f.description);
   }
   res.json({ event: currentEvent() });
+});
+
+// ---------------- Plan & vendors: event type, stalls needed, finding vendors ----------------
+
+const needEvent = (res) => { const e = currentEvent(); if (!e) res.status(404).json({ error: 'Create the event first (Event tab)' }); return e; };
+
+// GET /api/organiser/plan: the plan, stalls already there per type, what's missing, vendor leads
+router.get('/plan', (req, res) => {
+  const e = needEvent(res); if (!e) return;
+  res.json({ event: e, categories: CATEGORIES.map(({ key, label, icon }) => ({ key, label, icon })), event_types: EVENT_TYPES, ...loadPlan(e.id) });
+});
+
+// PUT /api/organiser/plan  { event_type, footfall, notes, needs: { snacks: 2, ... } }
+router.put('/plan', (req, res) => {
+  const e = needEvent(res); if (!e) return;
+  const r = savePlan(e.id, req.body);
+  if (r.errors) return res.status(400).json({ error: 'Please fix the highlighted fields', fields: r.errors });
+  res.json(loadPlan(e.id));
+});
+
+// POST /api/organiser/plan/send: ask the Swiggy team to help find vendors for the missing stalls
+router.post('/plan/send', (req, res) => {
+  const e = needEvent(res); if (!e) return;
+  const { plan, gaps } = loadPlan(e.id);
+  if (!plan.event_type) return res.status(400).json({ error: 'Pick the type of event first' });
+  if (!gaps.length) return res.status(400).json({ error: 'Every stall you need is already covered. Add more stalls to the plan first.' });
+  db.prepare(`UPDATE event_plans SET status = 'sent', sent_at = datetime('now') WHERE event_id = ?`).run(e.id);
+  res.json(loadPlan(e.id));
+});
+
+// GET /api/organiser/plan/find?category=drinks: Swiggy restaurants for one stall type (read-only search)
+router.get('/plan/find', async (req, res) => {
+  try { res.json(await findOnSwiggy(String(req.query.category || ''))); }
+  catch (err) { res.status(err.status || 502).json({ error: err.message }); }
+});
+
+// POST /api/organiser/leads  { category, name, detail?, restaurant_id?, note? }: add to the shortlist
+router.post('/leads', (req, res) => {
+  const e = needEvent(res); if (!e) return;
+  const r = addLead(e.id, req.user.id, 'organiser', req.body);
+  if (r.error) return res.status(400).json({ error: r.error });
+  res.status(201).json(loadPlan(e.id));
+});
+
+// PATCH /api/organiser/leads/:id  { status: 'shortlisted' | 'contacted' | 'dismissed' }
+router.patch('/leads/:id', (req, res) => {
+  const e = needEvent(res); if (!e) return;
+  const status = String(req.body?.status || '');
+  if (!['shortlisted', 'contacted', 'dismissed'].includes(status)) return res.status(400).json({ error: 'Invalid status' });
+  const lead = db.prepare('SELECT id FROM vendor_leads WHERE id = ? AND event_id = ?').get(Number(req.params.id), e.id);
+  if (!lead) return res.status(404).json({ error: 'Vendor not found' });
+  db.prepare('UPDATE vendor_leads SET status = ? WHERE id = ?').run(status, lead.id);
+  res.json(loadPlan(e.id));
 });
 
 // ---------------- Approvals: societies (NEW-1) and stalls (FR-27) ----------------

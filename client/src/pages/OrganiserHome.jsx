@@ -1,16 +1,18 @@
 // S10 + S11: Organiser dashboard (organiser accounts only), in tabs:
 //   Overview (stats) · Approvals (societies + stalls) · Students (registrations)
-//   QR codes · Event (create/edit) · Swiggy (one-time "Connect Swiggy")
+//   QR codes · Event (create/edit) · Plan & vendors (event type, stalls needed, finding vendors)
+//   Swiggy (one-time "Connect Swiggy")
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { usePolling } from '../lib/usePolling.js';
 import AppShell from '../components/AppShell.jsx';
 import { Button, Card, Chip, EmptyState, ErrorBox, FullPageSpinner, Input } from '../components/ui.jsx';
+import { OrganiserPlan } from '../components/EventPlanner.jsx';
 
 const TABS = [
   ['overview', 'Overview'], ['approvals', 'Approvals'], ['students', 'Students'],
-  ['qr', 'QR codes'], ['event', 'Event'], ['swiggy', 'Swiggy'],
+  ['qr', 'QR codes'], ['event', 'Event'], ['plan', 'Plan & vendors'], ['swiggy', 'Swiggy'],
 ];
 const TONE = { approved: 'green', pending: 'orange', rejected: 'red' };
 const WORD = { approved: 'approved', pending: 'waiting', rejected: 'rejected' };
@@ -369,6 +371,7 @@ export default function OrganiserHome() {
         {tab === 'students' && <Students />}
         {tab === 'qr' && <QrCodes />}
         {tab === 'event' && <EventForm />}
+        {tab === 'plan' && <OrganiserPlan />}
         {tab === 'swiggy' && <SwiggyConnect />}
       </div>
     </AppShell>

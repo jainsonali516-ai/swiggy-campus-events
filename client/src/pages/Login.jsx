@@ -21,7 +21,7 @@ export default function Login() {
   const next = params.get('next');
 
   const [mode, setMode] = useState(params.get('mode') === 'signup' ? 'signup' : 'login');
-  const [form, setForm] = useState({ name: '', email: '', password: '', role: 'student' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', role: params.get('role') === 'vendor' ? 'vendor' : 'student' }); // ?role=vendor: link the organiser shares with vendors
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
