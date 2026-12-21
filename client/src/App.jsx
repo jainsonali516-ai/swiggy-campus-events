@@ -11,6 +11,7 @@ import VendorHome from './pages/VendorHome.jsx';
 import VendorSetup from './pages/VendorSetup.jsx';
 import MenuEditor from './pages/MenuEditor.jsx';
 import OrganiserHome from './pages/OrganiserHome.jsx';
+import PartnerHome from './pages/PartnerHome.jsx';
 import StallPage from './pages/StallPage.jsx';
 import CartPage from './pages/CartPage.jsx';
 import OrderPage from './pages/OrderPage.jsx';
@@ -61,6 +62,8 @@ export default function App() {
         <Route path="/vendor/menu/:stallId" element={<RequireRole role="vendor"><MenuEditor /></RequireRole>} />
         <Route path="/vendor/*" element={<RequireRole role="vendor"><VendorHome /></RequireRole>} />
         <Route path="/organiser/*" element={<RequireRole role="organiser"><OrganiserHome /></RequireRole>} />
+        {/* Swiggy team: food licence checks for stalls + how the money is split */}
+        <Route path="/partner/*" element={<RequireRole role="swiggy"><PartnerHome /></RequireRole>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       </CartProvider>

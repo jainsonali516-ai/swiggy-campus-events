@@ -4,7 +4,7 @@
 // depends on the page: width="wide" (lists, dashboards), "medium" (cart, order status)
 // or "narrow" (login, simple forms).
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth, homePathFor } from '../lib/auth.jsx';
+import { useAuth, homePathFor, ROLE_LABEL } from '../lib/auth.jsx';
 
 const WIDTHS = {
   narrow: 'md:max-w-[520px]',
@@ -30,7 +30,7 @@ export default function AppShell({ children, title, width = 'narrow' }) {
             </span>
           </Link>
           <div className="flex items-center gap-3">
-            {user && <span className="hidden text-sm text-muted md:inline">{user.name} · <span className="capitalize">{user.role === 'vendor' ? 'stall owner' : user.role}</span></span>}
+            {user && <span className="hidden text-sm text-muted md:inline">{user.name} · <span className="capitalize">{ROLE_LABEL[user.role] || user.role}</span></span>}
             {user ? (
               <button
                 onClick={() => { logout(); navigate('/login'); }}

@@ -51,5 +51,9 @@ export const useAuth = () => useContext(AuthContext);
 export function homePathFor(role) {
   if (role === 'vendor') return '/vendor';
   if (role === 'organiser') return '/organiser';
+  if (role === 'swiggy') return '/partner'; // Swiggy team
   return '/'; // students: "/" sends them to the current event page
 }
+
+// How each role is named on screen
+export const ROLE_LABEL = { student: 'student', vendor: 'stall owner', organiser: 'organiser', swiggy: 'Swiggy team' };

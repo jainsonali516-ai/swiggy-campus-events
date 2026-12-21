@@ -60,7 +60,7 @@ export default function OrderPage() {
         {isNew && order.status === 'placed' && (
           <div className="flex items-center gap-2 rounded-card bg-ok-soft px-4 py-3 text-sm font-semibold text-ok [animation:pop_.3s_ease-out]">
             <span className="grid h-6 w-6 place-items-center rounded-full bg-ok text-white">✓</span>
-            Order placed · Demo payment of ₹{order.total} successful
+            Order placed · Demo payment of ₹{order.total + (order.platform_fee || 0)} successful
           </div>
         )}
 
@@ -136,8 +136,11 @@ export default function OrderPage() {
               <span>{it.qty} × {it.name}</span><span>₹{it.price * it.qty}</span>
             </div>
           ))}
+          {order.platform_fee > 0 && (
+            <div className="mt-1 flex justify-between text-muted"><span>Platform fee</span><span>₹{order.platform_fee}</span></div>
+          )}
           <div className="mt-2 flex justify-between border-t border-line pt-2 font-extrabold">
-            <span>Total paid <span className="font-semibold text-faint">(Demo payment)</span></span><span>₹{order.total}</span>
+            <span>Total paid <span className="font-semibold text-faint">(Demo payment)</span></span><span>₹{order.total + (order.platform_fee || 0)}</span>
           </div>
           <p className="mt-2 text-xs text-faint">Placed at {timeOf(order.created_at)}</p>
         </Card>

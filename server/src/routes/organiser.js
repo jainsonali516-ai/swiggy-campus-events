@@ -11,6 +11,7 @@ import { requireRole } from '../auth.js';
 import * as oauth from '../swiggy/oauth.js';
 import { callTool } from '../swiggy/client.js';
 import { swiggyMode } from '../swiggy/service.js';
+import { decideStall } from '../stallApproval.js';
 
 const router = Router();
 router.use(requireRole('organiser')); // every route below is organiser-only
@@ -21,7 +22,8 @@ const count = (sql, ...args) => db.prepare(sql).get(...args).n;
 // GET /api/organiser/overview: headline numbers
 router.get('/overview', (req, res) => {
   res.json({
-    pendingStalls: count(`SELECT COUNT(*) AS n FROM stalls WHERE status = 'pending'`),
+    // Stalls still waiting for the ORGANISER's decision (the Swiggy team checks food separately)
+    pendingStalls: count(`SELECT COUNT(*) AS n FROM stalls WHERE organiser_status = 'pending' AND status != 'rejected'`),
     approvedStalls: count(`SELECT COUNT(*) AS n FROM stalls WHERE status = 'approved'`),
     pendingSocieties: count(`SELECT COUNT(*) AS n FROM societies WHERE status = 'pending'`),
     registrations: count('SELECT COUNT(*) AS n FROM event_registrations'),
@@ -77,26 +79,34 @@ router.get('/societies', (req, res) => {
 
 router.get('/stalls', (req, res) => {
   const stalls = db.prepare(`
-    SELECT s.id, s.name, s.tag, s.description, s.status, s.is_open, s.order_prefix, s.created_at,
+    SELECT s.id, s.name, s.tag, s.description, s.status, s.organiser_status, s.swiggy_status, s.swiggy_note, s.fssai_no,
+           s.is_open, s.order_prefix, s.created_at,
            so.name AS society_name, so.status AS society_status, u.name AS owner_name, u.email AS owner_email,
            (SELECT COUNT(*) FROM menu_items m WHERE m.stall_id = s.id AND m.is_draft = 0) AS published_items,
            (SELECT COUNT(*) FROM menu_items m WHERE m.stall_id = s.id AND m.is_draft = 1) AS draft_items,
            (SELECT COUNT(*) FROM menu_items m WHERE m.stall_id = s.id AND m.source = 'swiggy_import') AS imported_items
     FROM stalls s JOIN users u ON u.id = s.owner_id LEFT JOIN societies so ON so.id = s.society_id
-    ORDER BY CASE s.status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, s.name`).all();
+    ORDER BY CASE WHEN s.organiser_status = 'pending' AND s.status != 'rejected' THEN 0 WHEN s.status = 'pending' THEN 1
+                  WHEN s.status = 'approved' THEN 2 ELSE 3 END, s.name`).all();
   res.json({ stalls });
 });
 
-// POST /api/organiser/societies/:id/approve | reject   and   /api/organiser/stalls/:id/approve | reject
-for (const table of ['societies', 'stalls']) {
-  for (const action of ['approve', 'reject']) {
-    router.post(`/${table}/:id/${action}`, (req, res) => {
-      const status = action === 'approve' ? 'approved' : 'rejected';
-      const result = db.prepare(`UPDATE ${table} SET status = ? WHERE id = ?`).run(status, Number(req.params.id));
-      if (!result.changes) return res.status(404).json({ error: 'Not found' });
-      res.json({ id: Number(req.params.id), status });
-    });
-  }
+// POST /api/organiser/societies/:id/approve | reject
+for (const action of ['approve', 'reject']) {
+  router.post(`/societies/:id/${action}`, (req, res) => {
+    const status = action === 'approve' ? 'approved' : 'rejected';
+    const result = db.prepare('UPDATE societies SET status = ? WHERE id = ?').run(status, Number(req.params.id));
+    if (!result.changes) return res.status(404).json({ error: 'Not found' });
+    res.json({ id: Number(req.params.id), status });
+  });
+
+  // POST /api/organiser/stalls/:id/approve | reject: the ORGANISER's half of the approval.
+  // The stall goes live only when the Swiggy team has also approved it (see stallApproval.js).
+  router.post(`/stalls/:id/${action}`, (req, res) => {
+    const result = decideStall(Number(req.params.id), 'organiser', action === 'approve' ? 'approved' : 'rejected');
+    if (!result) return res.status(404).json({ error: 'Not found' });
+    res.json(result);
+  });
 }
 
 // ---------------- Registrations (NEW-2) ----------------
@@ -119,12 +129,15 @@ router.get('/stats', (req, res) => {
   const perStall = db.prepare(`
     SELECT s.id, s.name, COUNT(o.id) AS orders,
            COALESCE(SUM(CASE WHEN o.status != 'rejected' THEN o.total END), 0) AS revenue,
+           COALESCE(SUM(CASE WHEN o.status != 'rejected' THEN o.organiser_share END), 0) AS organiser_share,
            SUM(o.status IN ('placed','preparing','ready')) AS active
     FROM stalls s LEFT JOIN orders o ON o.stall_id = s.id
     WHERE s.status = 'approved' GROUP BY s.id ORDER BY orders DESC, s.name`).all();
   res.json({
     totalOrders: count('SELECT COUNT(*) AS n FROM orders'),
     revenue: count(`SELECT COALESCE(SUM(total), 0) AS n FROM orders WHERE status != 'rejected'`),
+    // The fest committee's share of every order (simulated, see fees.js)
+    organiserEarnings: count(`SELECT COALESCE(SUM(organiser_share), 0) AS n FROM orders WHERE status != 'rejected'`),
     registrations: count('SELECT COUNT(*) AS n FROM event_registrations'),
     byStatus,
     perStall,

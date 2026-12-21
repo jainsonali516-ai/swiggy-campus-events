@@ -12,6 +12,7 @@ import { Button, Card, Chip, EmptyState, ErrorBox, FullPageSpinner } from '../co
 import { BottomSheet, VegDot } from '../components/food.jsx';
 
 const STATUS_TONE = { approved: 'green', pending: 'orange', rejected: 'red' };
+const STEP_ICON = { approved: '✅', pending: '⏳', rejected: '❌' };
 const REJECT_REASONS = ['Item ran out', 'Stall is closing', 'Too many orders right now'];
 
 // On/off switch
@@ -289,14 +290,26 @@ export default function VendorHome() {
                 <Chip tone={STATUS_TONE[stall.status]}>{stall.status === 'approved' ? 'Live' : stall.status}</Chip>
               </div>
               {stall.status === 'approved' ? (
-                <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
-                  <span className="text-sm font-semibold">{stall.is_open ? 'Open: taking orders' : 'Closed: not taking orders'}</span>
-                  <Toggle on={Boolean(stall.is_open)} onChange={setOpen} label="Stall open" />
-                </div>
+                <>
+                  <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
+                    <span className="text-sm font-semibold">{stall.is_open ? 'Open: taking orders' : 'Closed: not taking orders'}</span>
+                    <Toggle on={Boolean(stall.is_open)} onChange={setOpen} label="Stall open" />
+                  </div>
+                  <p className="mt-2 text-sm text-muted">
+                    Sales ₹{stall.food_total} · <b className="text-ink">you get ₹{stall.vendor_payout}</b> <span className="text-xs">(after 7% Swiggy + 3% organiser · simulated)</span>
+                  </p>
+                </>
               ) : (
-                <p className="mt-3 rounded-xl bg-brand-soft p-3 text-sm text-brand">
-                  {stall.status === 'pending' ? 'Waiting for the organiser to approve your stall. Students can\'t see it yet.' : 'This stall was rejected by the organiser.'}
-                </p>
+                <div className="mt-3 rounded-xl bg-brand-soft p-3 text-sm">
+                  <p className="font-semibold text-brand">
+                    {stall.status === 'pending' ? 'Students can\'t see your stall yet. It needs two approvals:' : 'This stall was not approved:'}
+                  </p>
+                  <ul className="mt-1.5 space-y-1">
+                    <li>{STEP_ICON[stall.organiser_status]} Organiser: a space at the fest</li>
+                    <li>{STEP_ICON[stall.swiggy_status]} Swiggy team: food licence check{stall.fssai_no ? ` (FSSAI ${stall.fssai_no})` : ''}</li>
+                  </ul>
+                  {stall.swiggy_status === 'rejected' && stall.swiggy_note && <p className="mt-1.5 text-nonveg">Swiggy team: {stall.swiggy_note}</p>}
+                </div>
               )}
               <div className="mt-3 grid grid-cols-2 gap-2 md:max-w-lg">
                 <Link to={`/vendor/menu/${stall.id}`} className="rounded-xl border border-line py-2 text-center text-sm font-semibold">✏️ Edit menu</Link>

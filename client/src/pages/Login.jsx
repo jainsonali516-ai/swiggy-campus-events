@@ -1,5 +1,5 @@
 // S1: Log in / Sign up. Sign-up lets you choose Student or Stall owner (vendor).
-// Organiser accounts are seeded only, so they are not offered here.
+// Organiser and Swiggy team accounts are seeded only, so they are not offered here.
 import { useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import AppShell from '../components/AppShell.jsx';
@@ -11,6 +11,7 @@ const DEMO_ACCOUNTS = [
   { label: 'Student', email: 'student@demo.in' },
   { label: 'Stall owner', email: 'vendor@demo.in' },
   { label: 'Organiser', email: 'organiser@demo.in' },
+  { label: 'Swiggy team', email: 'swiggy@demo.in' },
 ];
 
 export default function Login() {
@@ -32,7 +33,8 @@ export default function Login() {
   // After login, go back to the page that asked for it (e.g. a stall QR),
   // but only if that page belongs to this role.
   function targetFor(u) {
-    const allowed = next && !(next.startsWith('/vendor') && u.role !== 'vendor') && !(next.startsWith('/organiser') && u.role !== 'organiser');
+    const allowed = next && !(next.startsWith('/vendor') && u.role !== 'vendor') && !(next.startsWith('/organiser') && u.role !== 'organiser')
+      && !(next.startsWith('/partner') && u.role !== 'swiggy');
     return allowed ? next : homePathFor(u.role);
   }
   const goHome = (u) => navigate(targetFor(u), { replace: true });
@@ -81,7 +83,8 @@ export default function Login() {
         <ul className="relative mt-10 space-y-3 text-[15px]">
           <li className="flex gap-3"><span className="text-xl">🎓</span><span><b>Students</b>: browse stalls, order ahead, collect with an order number</span></li>
           <li className="flex gap-3"><span className="text-xl">🧑‍🍳</span><span><b>Stall owners</b>: live order queue, sold-out switches, menu import from Swiggy</span></li>
-          <li className="flex gap-3"><span className="text-xl">📋</span><span><b>Organisers</b>: approvals, QR codes and live stats</span></li>
+          <li className="flex gap-3"><span className="text-xl">📋</span><span><b>Organisers</b>: run the fest: stall spaces, societies, QR codes, live stats</span></li>
+          <li className="flex gap-3"><span className="text-xl">✅</span><span><b>Swiggy team</b>: checks every stall's food licence, handles the payment split</span></li>
         </ul>
       </div>
       <div className="px-5 pb-10 pt-8 md:px-12 md:py-12">

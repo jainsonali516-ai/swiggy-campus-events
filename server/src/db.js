@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS users (
   name          TEXT NOT NULL,
   email         TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
-  role          TEXT NOT NULL CHECK (role IN ('student','vendor','organiser')),
+  role          TEXT NOT NULL CHECK (role IN ('student','vendor','organiser','swiggy')),
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -58,7 +58,13 @@ CREATE TABLE IF NOT EXISTS stalls (
   tag           TEXT NOT NULL DEFAULT '',              -- cuisine, e.g. "Chaat"
   description   TEXT NOT NULL DEFAULT '',
   order_prefix  TEXT NOT NULL,                         -- letter used in order numbers, e.g. "A" in A-014
+  -- status is the FINAL result: 'approved' (live for students) only when BOTH the organiser
+  -- and the Swiggy team approve; 'rejected' if either rejects. See stallApproval.js.
   status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  organiser_status TEXT NOT NULL DEFAULT 'pending' CHECK (organiser_status IN ('pending','approved','rejected')),  -- space at the fest
+  swiggy_status    TEXT NOT NULL DEFAULT 'pending' CHECK (swiggy_status IN ('pending','approved','rejected')),     -- food licence + hygiene check
+  fssai_no      TEXT,                                  -- food licence number given by the vendor (demo data)
+  swiggy_note   TEXT,                                  -- reason shown to the vendor if the Swiggy team rejects
   is_open       INTEGER NOT NULL DEFAULT 1,
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -85,7 +91,12 @@ CREATE TABLE IF NOT EXISTS orders (
   order_no      TEXT NOT NULL,                         -- "A-014"
   status        TEXT NOT NULL DEFAULT 'placed'
                 CHECK (status IN ('placed','preparing','ready','collected','rejected')),
-  total         INTEGER NOT NULL,
+  total         INTEGER NOT NULL,                      -- food total (what the stall's menu prices add up to)
+  -- Money split (SIMULATED, see fees.js). Student pays total + platform_fee.
+  platform_fee     INTEGER NOT NULL DEFAULT 0,         -- paid by the student, kept by Swiggy
+  swiggy_commission INTEGER NOT NULL DEFAULT 0,        -- % of food total, kept by Swiggy
+  organiser_share  INTEGER NOT NULL DEFAULT 0,         -- % of food total, goes to the fest committee
+  vendor_payout    INTEGER NOT NULL DEFAULT 0,         -- the rest, goes to the stall
   reject_reason TEXT,
   created_at    TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
@@ -149,6 +160,12 @@ CREATE TABLE IF NOT EXISTS swiggy_demo_orders (
 `;
 
 db.exec(SCHEMA);
+
+// A database made by an older version of the app is missing the new columns.
+const stallCols = db.prepare('PRAGMA table_info(stalls)').all().map((c) => c.name);
+if (!stallCols.includes('swiggy_status') && !process.argv[1]?.endsWith('seed.js')) {
+  console.error('\n*** The database is from an older version of the app. Run:  npm run seed  ***\n');
+}
 
 // Small helper: run a function inside a transaction (all-or-nothing).
 export function transaction(fn) {

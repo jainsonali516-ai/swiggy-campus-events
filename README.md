@@ -4,7 +4,7 @@ Hackathon prototype for the **Swiggy Food Challenge (Campus Partnerships track)*
 Students at a college fest scan a QR code, order ahead from food stalls, and get notified when their food is ready.
 
 ## 🔗 Try it live: **https://swiggy-campus-events.onrender.com**
-Log in with **student@demo.in**, **vendor@demo.in** or **organiser@demo.in** (password **demo1234**). It works on phones too.
+Log in with **student@demo.in**, **vendor@demo.in**, **organiser@demo.in** or **swiggy@demo.in** (password **demo1234**). It works on phones too.
 *The free server sleeps when unused, so the first visit can take about 1 minute. On the live site, Swiggy uses saved menus (labelled "Simulated Swiggy data"); live Swiggy runs on the team laptop and is shown in the demo video.*
 
 > **Concept prototype.** Not an official Swiggy product. No Swiggy logos are used, and no endorsement is implied.
@@ -34,13 +34,35 @@ All passwords: **`demo1234`**
 
 | Role | Email | Notes |
 |---|---|---|
-| Organiser | `organiser@demo.in` | Seeded only. Nobody can sign up as an organiser |
+| Organiser | `organiser@demo.in` | Seeded only. Nobody can sign up as an organiser. Runs the fest: stall spaces, societies, students, QR codes |
+| Swiggy team | `swiggy@demo.in` | Seeded only. Checks each stall's food licence (FSSAI) and sees how the money is split |
 | Student | `student@demo.in` | **Not** registered for the event yet, so the demo can show "Register for this event" |
 | Vendor | `vendor@demo.in` | Owns *Maggi & Chai Point* (by Dance Club) |
 | Other vendors | `chaat@`, `momo@`, `biryani@`, `dosa@`, `rolls@`, `shakes@`, `pizza@demo.in` | One stall each. `pizza@` has a **pending** stall and the pending *Music Society* |
 | Other students | `ishita@`, `vivaan@`, `ananya@`, `kunal@`, `meera@`, `sid@`, `diya@`, `yash@demo.in` | Already registered for the event |
 
 Event: **Utsav '26**. Its slug is `utsav-2026` and its page is `/e/utsav-2026`.
+
+## Who does what (and how everyone earns)
+
+| | College organiser | Swiggy team |
+|---|---|---|
+| Event details, stall spaces, societies, students, QR codes | ✅ | |
+| Food licence (FSSAI) and hygiene check for every stall | | ✅ |
+| Payments and the money split | | ✅ |
+
+A stall is shown to students only after **both** the organiser and the Swiggy team approve it.
+
+**Money split for every campus order** (simulated; payments are demo only). Example for ₹100 of food:
+
+| | Amount |
+|---|---|
+| Student pays | ₹103 (₹100 food + ₹3 platform fee) |
+| Swiggy keeps | ₹10 (₹3 platform fee + 7% commission) |
+| Organiser gets | ₹3 (3%) |
+| Stall gets | ₹90 |
+
+The rates are in [server/src/fees.js](server/src/fees.js).
 
 ## Project structure
 

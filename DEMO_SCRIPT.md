@@ -1,6 +1,6 @@
-# Demo video script: Swiggy Campus Events (about 3 min 20 s)
+# Demo video script: Swiggy Campus Events (about 3 min 35 s)
 
-This follows the video plan in PRD §16, with about 15 s added for "Order from Swiggy" and about 10 s for the organiser approving a society and a stall.
+This follows the video plan in PRD §16, with about 15 s added for "Order from Swiggy" and about 25 s for approvals (organiser + Swiggy team) and the money split.
 **Rule for the whole video:** say plainly what is simulated. That means payment, seed data, the Swiggy checkout and its delivery tracking. It protects our credibility with the judges.
 
 ---
@@ -11,7 +11,7 @@ This follows the video plan in PRD §16, with about 15 s added for "Order from S
    ```bash
    npm run seed
    ```
-   This puts everything back to the start: 16 sample orders, **student@demo.in not registered yet**, and the **Music Society** and **Slice of Heaven** stall waiting for approval.
+   This puts everything back to the start: 16 sample orders, **student@demo.in not registered yet**, and the **Music Society** and **Slice of Heaven** stall waiting for approval (Slice of Heaven needs both the organiser and the Swiggy team).
 2. **Start the app** with `npm run dev`, then open http://localhost:5173.
 3. **Check that Swiggy is connected.** Log in as **organiser@demo.in**, open the **Swiggy** tab, and check that it says **Connected**. If it doesn't, click **Connect Swiggy** and sign in with the team account's phone and OTP.
    The connection lasts 5 days and renews itself.
@@ -23,6 +23,7 @@ This follows the video plan in PRD §16, with about 15 s added for "Order from S
    | Vendor | **vendor@demo.in** (Maggi & Chai Point) | Laptop Chrome |
    | Live board | not logged in | http://localhost:5173/board/1 in a wide window or a second screen |
    | Organiser | **organiser@demo.in** | Laptop Chrome, a separate profile or incognito window |
+   | Swiggy team | **swiggy@demo.in** | Another incognito window (or log out of the organiser and log in again) |
 
 5. **If you use a real phone and scan a real QR code:**
    - Open a second Terminal window and run `npm run phone`. Leave it running.
@@ -59,30 +60,34 @@ This follows the video plan in PRD §16, with about 15 s added for "Order from S
    The notification **"Order #A-006 is ready! 🎉"** pops up. Tap it, and it opens the order page showing **Ready to collect**.
    > "Show the number at the stall, collect, done."
 
-### 1:35–2:20 · Vendor and organiser *(vendor window, then organiser window)*
+### 1:35–2:35 · Vendor, organiser and Swiggy team *(vendor window, then organiser, then Swiggy team)*
 1. The vendor's **Orders** tab shows the new order. Tap **Accept**.
    > "The stall owner sees orders come in live."
 2. Tap **Mark ready**. Show the **live board** window: the number moves to **Ready**. Then show the student's notification (step 8 above).
    > "The board by the stall shows numbers only, never names."
 3. Open **Menu & stock** and switch **Cheese Maggi** to sold out. In the student window, within about 5 seconds, the item shows **SOLD OUT** and can't be ordered.
    > "No more walking up to a stall to find the food's gone."
-4. **Organiser** window → **Approvals** tab. Approve **Music Society**, then approve **Slice of Heaven**. Show it appear on the student's event page.
-   > "Clubs register their society and stalls. The organiser approves them before anything goes live."
+4. **Organiser** window → **Approvals** tab. Approve **Music Society**, then approve **Slice of Heaven**. It says **Swiggy food check: waiting**, so it is not live yet.
+   > "The college runs the fest. The organiser approves clubs and gives each stall a space."
+5. **Swiggy team** window → **Food checks** tab. Show the **FSSAI licence number** on Slice of Heaven and tap **Approve food check**. Show it appear on the student's event page.
+   > "Swiggy checks every stall's food licence. A stall goes live only when both approve."
+6. Open the **Payments** tab.
+   > "Every order is split automatically: on ₹100 of food, the student pays ₹103, Swiggy keeps ₹10, the organiser gets ₹3 and the stall gets ₹90. The money is simulated in this prototype."
 
-### 2:20–2:50 · Swiggy MCP: menu import *(vendor window)*
+### 2:35–3:05 · Swiggy MCP: menu import *(vendor window)*
 1. **Menu & stock** → **Edit menu** → **⚡ Import menu template from Swiggy**.
 2. Search **momos**, open a restaurant, tick 3–4 dishes, and tap **Import**. They arrive as **drafts** with no price.
 3. Type your own prices. Try **Publish** before filling in every price to show that it's refused. Then fill in the prices and publish.
    > "Through Swiggy's official MCP server, we search real restaurants and read real menus. Vendors import dishes as a starting template, then set their own prices. If Swiggy can't be reached, they can still add items by hand."
 
-### 2:50–3:05 · Order from Swiggy *(student window)*
+### 3:05–3:20 · Order from Swiggy *(student window)*
 1. Event page → **Order from Swiggy** card. Search **biryani**, open a restaurant, add a dish, and open the cart.
    > "Students can also order from real Swiggy restaurants. The search, menu and cart come straight from Swiggy."
 2. The cart shows **Swiggy's own bill**. Tap **Place order (Demo checkout)** and confirm.
 3. The page shows the **DEMO** banner, a fake order ID and the simulated tracking timeline.
    > "The checkout is a demo. Our backend can't place a real Swiggy order: placing orders and payments are blocked in our code."
 
-### 3:05–3:20 · Architecture and honesty *(one slide)*
+### 3:20–3:35 · Architecture and honesty *(one slide)*
 Show the "What is real vs simulated" table below.
 > "Ordering, the live updates, push notifications, approvals and the Swiggy search, menu and cart are all real. Payment, the Swiggy checkout and tracking, and the event data are simulated.
 > Next steps: real payments, vendor interviews, and bringing this inside the Swiggy app for campus partners."
@@ -95,7 +100,7 @@ Show the "What is real vs simulated" table below.
 
 | Part | Status |
 |---|---|
-| Login for 3 roles, role checks on every server route, password hashing, login rate limit | **Real** (our server and database) |
+| Login for 4 roles (student, stall owner, organiser, Swiggy team), role checks on every server route, password hashing, login rate limit | **Real** (our server and database) |
 | Event page, approved stalls only, menus, filters | **Real** |
 | Cart (one stall at a time), orders, unique order numbers (A-001…), name and price saved with each order | **Real** |
 | Vendor queue: accept, preparing, ready, collected, reject with a reason | **Real** |
@@ -105,6 +110,8 @@ Show the "What is real vs simulated" table below.
 | **NEW-1:** societies registered by vendors and approved by the organiser; stalls linked to an approved society | **Real** |
 | **NEW-2:** students must register for the event before ordering, checked on the server | **Real** |
 | Organiser approvals, registered students list, stats, QR codes | **Real** |
+| Two approvals per stall: organiser (stall space) + Swiggy team (FSSAI food licence check) | **Real** (licence numbers are sample data) |
+| Money split per order: ₹3 platform fee + 7% to Swiggy, 3% to the organiser, the rest to the stall | **Real calculation**, but the money is **simulated** |
 | Swiggy menu import for vendors | **Real**: Swiggy MCP search and menu calls through the team's Swiggy account. If Swiggy can't be reached, it uses cached real Swiggy menus, clearly labelled **"Simulated Swiggy data"** |
 | **NEW-3:** "Order from Swiggy" search, menu, cart and bill | **Real**: live Swiggy MCP, using the team's Swiggy cart |
 | "Order from Swiggy" checkout and delivery tracking | **Simulated**: labelled **"Demo checkout"**, fake order ID and timeline. **No real Swiggy order is ever placed.** The order and payment tools are blocked by an allow-list in the backend |
@@ -121,7 +128,7 @@ Show the "What is real vs simulated" table below.
 
 ---
 
-## Acceptance check (PRD §13 plus the NEW features): all passing on 20 Dec 2026
+## Acceptance check (PRD §13 plus the NEW features): all passing on 21 Dec 2026
 
 | Feature | Result |
 |---|---|
@@ -134,6 +141,7 @@ Show the "What is real vs simulated" table below.
 | MCP onboarding: live search, menu, import as drafts, prices required before publishing; manual add still works when Swiggy is down | ✅ |
 | Organiser: approve or reject stalls and societies; QR codes open the right pages | ✅ |
 | NEW-1: a stall can't link to a pending society; it can once the organiser approves | ✅ |
+| Swiggy team: a stall is hidden until both the organiser and the Swiggy team approve; either one rejecting hides it; each role is blocked from the other's pages; new stalls need a 14-digit FSSAI number; the money split adds up | ✅ |
 | NEW-2: an unregistered student can't order (server returns NOT_REGISTERED) | ✅ |
 | NEW-3: no real Swiggy order can be placed (allow-list; Swiggy cart empty after testing) | ✅ |
 | Error cases (PRD §12): sold out at checkout, rejected order with a reason, Swiggy unreachable, push denied, no connection (banner, retries automatically) | ✅ |

@@ -14,7 +14,10 @@ export function ownStall(stallId, userId) {
 // GET /api/vendor/dashboard: the vendor's stall(s) and society
 router.get('/dashboard', (req, res) => {
   const stalls = db.prepare(`
-    SELECT s.id, s.name, s.tag, s.status, s.is_open, s.order_prefix, so.name AS society_name, e.slug AS event_slug,
+    SELECT s.id, s.name, s.tag, s.status, s.organiser_status, s.swiggy_status, s.swiggy_note, s.fssai_no,
+           s.is_open, s.order_prefix, so.name AS society_name, e.slug AS event_slug,
+           (SELECT COALESCE(SUM(o.total), 0) FROM orders o WHERE o.stall_id = s.id AND o.status != 'rejected') AS food_total,
+           (SELECT COALESCE(SUM(o.vendor_payout), 0) FROM orders o WHERE o.stall_id = s.id AND o.status != 'rejected') AS vendor_payout,
            (SELECT COUNT(*) FROM orders o WHERE o.stall_id = s.id AND o.status IN ('placed','preparing','ready')) AS active_orders,
            (SELECT COUNT(*) FROM menu_items m WHERE m.stall_id = s.id AND m.is_draft = 0) AS menu_items
     FROM stalls s
@@ -113,14 +116,17 @@ function nextPrefix(eventId) {
   return `S${Date.now() % 1000}`;
 }
 
-// POST /api/vendor/stalls  { name, tag, description, society_id|null }: starts as "pending"
+// POST /api/vendor/stalls  { name, tag, description, fssai_no, society_id|null }: starts as "pending".
+// It needs two approvals: the organiser (a place at the fest) and the Swiggy team (food licence check).
 router.post('/stalls', (req, res) => {
   const event = db.prepare('SELECT id FROM events ORDER BY start_date DESC LIMIT 1').get();
   if (!event) return res.status(400).json({ error: 'No event is open for stalls yet' });
   const name = text(req.body?.name, 60);
   const tag = text(req.body?.tag, 40);
   const description = text(req.body?.description, 200);
+  const fssai = text(req.body?.fssai_no, 20).replace(/\s+/g, '');
   const errors = {};
+  if (!/^\d{14}$/.test(fssai)) errors.fssai_no = 'Enter your 14-digit FSSAI food licence number';
   if (name.length < 2) errors.name = 'Enter your stall name';
   if (tag.length < 2) errors.tag = 'Enter the type of food, e.g. "Momos"';
 
@@ -133,8 +139,8 @@ router.post('/stalls', (req, res) => {
   }
   if (Object.keys(errors).length) return res.status(400).json({ error: 'Please fix the highlighted fields', fields: errors });
 
-  const id = Number(db.prepare(`INSERT INTO stalls (event_id, owner_id, society_id, name, tag, description, order_prefix, status, is_open)
-    VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 1)`).run(event.id, req.user.id, societyId, name, tag, description, nextPrefix(event.id)).lastInsertRowid);
+  const id = Number(db.prepare(`INSERT INTO stalls (event_id, owner_id, society_id, name, tag, description, fssai_no, order_prefix, status, is_open)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', 1)`).run(event.id, req.user.id, societyId, name, tag, description, fssai, nextPrefix(event.id)).lastInsertRowid);
   res.status(201).json({ stall: db.prepare('SELECT * FROM stalls WHERE id = ?').get(id) });
 });
 

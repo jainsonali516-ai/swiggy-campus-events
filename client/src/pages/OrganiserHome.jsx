@@ -13,6 +13,7 @@ const TABS = [
   ['qr', 'QR codes'], ['event', 'Event'], ['swiggy', 'Swiggy'],
 ];
 const TONE = { approved: 'green', pending: 'orange', rejected: 'red' };
+const WORD = { approved: 'approved', pending: 'waiting', rejected: 'rejected' };
 const fmtTime = (sql) => new Date(sql.replace(' ', 'T') + 'Z').toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 // Loads a URL and reloads it every `poll` ms (if given)
@@ -51,9 +52,10 @@ function Overview({ goTo }) {
           <span className="font-bold">Review →</span>
         </button>
       )}
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-4">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-5 md:gap-4 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
         <Stat value={s.totalOrders} label="Orders so far" />
         <Stat value={`₹${s.revenue}`} label="Order value (demo payments)" />
+        <Stat value={`₹${s.organiserEarnings}`} label="Your share: 3% of every order (simulated)" />
         <Stat value={s.registrations} label="Students registered" />
         <Stat value={o.approvedStalls} label="Live stalls" />
       </div>
@@ -128,27 +130,37 @@ function Approvals() {
         </div>
       </section>
       <section>
-        <h2 className="mb-2 text-sm font-extrabold uppercase tracking-wide text-muted">Stalls ({st.data.stalls.length})</h2>
+        <h2 className="mb-1 text-sm font-extrabold uppercase tracking-wide text-muted">Stalls ({st.data.stalls.length})</h2>
+        <p className="mb-2 text-xs text-muted">You give each stall a space at the fest. The Swiggy team checks its food licence. Students see a stall only after both approve.</p>
         <div className="space-y-2 md:grid md:grid-cols-2 md:items-start md:gap-3 md:space-y-0">
           {st.data.stalls.map((s) => (
-            <Card key={s.id} className={`p-4 ${s.status === 'pending' ? 'border-brand/50' : ''}`}>
+            <Card key={s.id} className={`p-4 ${s.organiser_status === 'pending' && s.status !== 'rejected' ? 'border-brand/50' : ''}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h3 className="font-extrabold">{s.name} <span className="text-xs font-semibold text-faint">({s.order_prefix}-…)</span></h3>
                   <p className="text-xs text-muted">{s.tag} · {s.society_name ? `by ${s.society_name}` : 'Outside vendor'} · {s.owner_name} ({s.owner_email})</p>
                 </div>
-                <Chip tone={TONE[s.status]}>{s.status}</Chip>
+                <Chip tone={TONE[s.status]}>{s.status === 'approved' ? 'Live' : s.status}</Chip>
               </div>
+              {/* Two approvals: you (stall space) + Swiggy team (food licence check) */}
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Chip tone={TONE[s.organiser_status]}>You (stall space): {WORD[s.organiser_status]}</Chip>
+                <Chip tone={TONE[s.swiggy_status]}>Swiggy food check: {WORD[s.swiggy_status]}</Chip>
+              </div>
+              {s.swiggy_status === 'rejected' && s.swiggy_note && <p className="mt-1 text-xs text-nonveg">Swiggy: {s.swiggy_note}</p>}
               <p className="mt-2 text-xs text-muted">
                 Menu: {s.published_items} published{s.draft_items ? `, ${s.draft_items} draft` : ''}
                 {s.imported_items ? ` · ${s.imported_items} started from a Swiggy template` : ''}
               </p>
               {s.status === 'pending' && s.published_items === 0 && <p className="mt-1 text-xs font-semibold text-brand">No published items yet</p>}
-              {s.status === 'pending' ? <Actions kind="stalls" item={s} /> : (
+              {s.organiser_status === 'approved' && s.swiggy_status === 'pending' && (
+                <p className="mt-1 text-xs text-muted">You approved it. It goes live after the Swiggy team checks the food licence.</p>
+              )}
+              {s.organiser_status === 'pending' ? <Actions kind="stalls" item={{ ...s, status: s.organiser_status }} /> : (
                 <div className="mt-2 flex gap-3 text-xs font-semibold">
                   {s.status === 'approved' && <Link to={`/board/${s.id}`} target="_blank" className="text-brand">Live board ↗</Link>}
-                  <button onClick={() => decide('stalls', s.id, s.status === 'approved' ? 'reject' : 'approve')} className="text-muted underline">
-                    {s.status === 'approved' ? 'Remove from event' : 'Approve instead'}
+                  <button onClick={() => decide('stalls', s.id, s.organiser_status === 'approved' ? 'reject' : 'approve')} className="text-muted underline">
+                    {s.organiser_status === 'approved' ? 'Remove from event' : 'Approve instead'}
                   </button>
                 </div>
               )}

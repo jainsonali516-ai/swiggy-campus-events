@@ -1,7 +1,8 @@
 // S9 (part 1): Vendor onboarding at /vendor/setup
 //   Step 1: register a society (NEW-1), or continue as an outside vendor
 //   Step 2: stall details, optionally linked to an APPROVED society
-// The new stall is "pending" until an organiser approves it. Then you add your menu.
+// The new stall is "pending" until BOTH the organiser (stall space) and the Swiggy team
+// (food licence check) approve it. Then students can see it.
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
@@ -57,7 +58,7 @@ export default function VendorSetup() {
   const navigate = useNavigate();
   const [societies, setSocieties] = useState(null);
   const [showSocietyForm, setShowSocietyForm] = useState(false);
-  const [stall, setStall] = useState({ name: '', tag: '', description: '', society_id: '' });
+  const [stall, setStall] = useState({ name: '', tag: '', description: '', fssai_no: '', society_id: '' });
   const [fields, setFields] = useState({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -119,6 +120,8 @@ export default function VendorSetup() {
             <Input label="Stall name" placeholder="e.g. Momo Hut" value={stall.name} onChange={(e) => setStall({ ...stall, name: e.target.value })} error={fields.name} />
             <Input label="Type of food" placeholder="e.g. Momos, Chaat, Biryani" value={stall.tag} onChange={(e) => setStall({ ...stall, tag: e.target.value })} error={fields.tag} />
             <Input label="One-line description (optional)" value={stall.description} onChange={(e) => setStall({ ...stall, description: e.target.value })} />
+            <Input label="FSSAI food licence number" inputMode="numeric" placeholder="14 digits" maxLength={14} value={stall.fssai_no}
+              onChange={(e) => setStall({ ...stall, fssai_no: e.target.value.replace(/\D/g, '') })} error={fields.fssai_no} />
             <label className="block">
               <span className="mb-1 block text-sm font-semibold">Run by</span>
               <select value={stall.society_id} onChange={(e) => setStall({ ...stall, society_id: e.target.value })}
@@ -131,7 +134,7 @@ export default function VendorSetup() {
             </label>
             {error && <ErrorBox>{error}</ErrorBox>}
             <Button type="submit" loading={busy} className="w-full">Create stall & add menu</Button>
-            <p className="text-xs text-muted">Your stall stays hidden from students until the organiser approves it.</p>
+            <p className="text-xs text-muted">Your stall stays hidden from students until two approvals: the organiser gives you a space, and the Swiggy team checks your food licence.</p>
           </form>
         </Card>
       </div>

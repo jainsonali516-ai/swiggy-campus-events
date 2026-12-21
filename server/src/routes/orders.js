@@ -3,13 +3,14 @@ import { Router } from 'express';
 import { db, transaction } from '../db.js';
 import { requireAuth, requireRole } from '../auth.js';
 import { notifyOrderReady } from '../push.js';
+import { splitFor } from '../fees.js';
 
 const router = Router();
 
 // Loads one order with its items and stall, in the shape the frontend uses.
 export function loadOrder(id) {
   const order = db.prepare(`
-    SELECT o.id, o.order_no, o.status, o.total, o.reject_reason, o.created_at, o.updated_at,
+    SELECT o.id, o.order_no, o.status, o.total, o.platform_fee, o.reject_reason, o.created_at, o.updated_at,
            o.student_id, o.stall_id, s.name AS stall_name, s.owner_id AS stall_owner_id,
            e.slug AS event_slug, e.name AS event_name
     FROM orders o JOIN stalls s ON s.id = o.stall_id JOIN events e ON e.id = s.event_id
@@ -69,8 +70,12 @@ router.post('/', requireRole('student'), (req, res) => {
   const orderId = transaction(() => {
     const seq = db.prepare('SELECT COALESCE(MAX(seq), 0) + 1 AS n FROM orders WHERE stall_id = ?').get(stallId).n;
     const orderNo = `${stall.order_prefix}-${String(seq).padStart(3, '0')}`; // e.g. A-014
-    const id = Number(db.prepare('INSERT INTO orders (stall_id, student_id, seq, order_no, status, total) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(stallId, req.user.id, seq, orderNo, 'placed', total).lastInsertRowid);
+    // Money split (simulated): platform fee + Swiggy commission, organiser share, vendor payout
+    const split = splitFor(total);
+    const id = Number(db.prepare(`INSERT INTO orders (stall_id, student_id, seq, order_no, status, total,
+        platform_fee, swiggy_commission, organiser_share, vendor_payout) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(stallId, req.user.id, seq, orderNo, 'placed', total,
+        split.platform_fee, split.swiggy_commission, split.organiser_share, split.vendor_payout).lastInsertRowid);
     const insItem = db.prepare('INSERT INTO order_items (order_id, item_id, name_snapshot, price_snapshot, qty) VALUES (?, ?, ?, ?, ?)');
     for (const m of menu) insItem.run(id, m.id, m.name, m.price, qtyById.get(m.id)); // snapshot name + price
     return id;
@@ -116,7 +121,7 @@ router.patch('/:id/status', requireRole('vendor'), async (req, res) => {
 // GET /api/orders/mine: the student's own orders, newest first
 router.get('/mine', requireRole('student'), (req, res) => {
   const orders = db.prepare(`
-    SELECT o.id, o.order_no, o.status, o.total, o.created_at, s.name AS stall_name
+    SELECT o.id, o.order_no, o.status, o.total, o.platform_fee, o.created_at, s.name AS stall_name
     FROM orders o JOIN stalls s ON s.id = o.stall_id
     WHERE o.student_id = ? ORDER BY o.id DESC LIMIT 20`).all(req.user.id);
   res.json({ orders });

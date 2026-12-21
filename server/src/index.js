@@ -8,6 +8,7 @@ import stallRoutes from './routes/stalls.js';
 import orderRoutes from './routes/orders.js';
 import pushRoutes from './routes/push.js';
 import swiggyRoutes from './routes/swiggy.js';
+import partnerRoutes from './routes/partner.js';
 import cors from 'cors';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,6 +44,7 @@ app.use('/api/stalls', stallRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/push', pushRoutes);
 app.use('/api/swiggy', swiggyRoutes);
+app.use('/api/partner', partnerRoutes); // Swiggy team: stall food checks + payment split
 
 // Unknown API route -> JSON 404 (instead of an HTML page)
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));

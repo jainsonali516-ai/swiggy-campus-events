@@ -2,6 +2,7 @@
 import { Router } from 'express';
 import { db } from '../db.js';
 import { optionalAuth, requireRole } from '../auth.js';
+import { publicFees } from '../fees.js';
 
 const router = Router();
 
@@ -44,7 +45,7 @@ router.get('/:slug', optionalAuth, (req, res) => {
       .get(event.id, req.user.id) || null;
   }
 
-  res.json({ event, stalls, registered: Boolean(registration), registration });
+  res.json({ event, stalls, registered: Boolean(registration), registration, fees: publicFees() });
 });
 
 // POST /api/events/:slug/register  { roll_no?, phone? }: one-tap registration (students only).

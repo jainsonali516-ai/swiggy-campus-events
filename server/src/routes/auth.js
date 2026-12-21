@@ -8,7 +8,7 @@ const router = Router();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // POST /api/auth/signup  { name, email, password, role: 'student' | 'vendor' }
-// Organiser accounts can't be created here; they are seeded only (PRD FR-2).
+// Organiser and Swiggy team accounts can't be created here; they are seeded only (PRD FR-2).
 router.post('/signup', (req, res) => {
   const name = String(req.body?.name || '').trim();
   const email = String(req.body?.email || '').trim().toLowerCase();

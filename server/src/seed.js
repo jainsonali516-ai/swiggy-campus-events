@@ -8,6 +8,7 @@
 import bcrypt from 'bcryptjs';
 import { config } from './config.js';
 import { db, transaction, SCHEMA } from './db.js';
+import { splitFor } from './fees.js';
 
 // Keep an existing Swiggy connection, so you don't have to sign in to Swiggy
 // again after every re-seed.
@@ -30,6 +31,7 @@ const user = (name, email, role) => Number(insertUser.run(name, email, hash, rol
 transaction(() => {
   // ---------- Accounts ----------
   const organiser = user('Priya Menon (Organiser)', 'organiser@demo.in', 'organiser');
+  user('Riya Kapoor (Swiggy team)', 'swiggy@demo.in', 'swiggy'); // checks stalls' food licences, sees the money split
   const student = user('Aarav Sharma', 'student@demo.in', 'student'); // NOT registered: shows the register step
   const vendor = user('Rohan Kulkarni', 'vendor@demo.in', 'vendor');  // owns "Maggi & Chai Point" (Dance Club)
   const vendors = {
@@ -70,7 +72,8 @@ transaction(() => {
 
   // ---------- Stalls + menus ----------
   const insStall = db.prepare(`INSERT INTO stalls
-    (event_id, owner_id, society_id, name, tag, description, order_prefix, status, is_open) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    (event_id, owner_id, society_id, name, tag, description, fssai_no, order_prefix, status, organiser_status, swiggy_status, is_open)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   const insItem = db.prepare(`INSERT INTO menu_items
     (stall_id, name, category, price, is_veg, is_available) VALUES (?, ?, ?, ?, ?, ?)`);
 
@@ -106,26 +109,30 @@ transaction(() => {
       desc: 'Thick shakes, lassi and brownies.', items: [
         ['Mango Lassi', 'Lassi', 60, 1, 1], ['Oreo Shake', 'Shakes', 90, 1, 1], ['KitKat Shake', 'Shakes', 100, 1, 1],
         ['Cold Coffee', 'Shakes', 70, 1, 1], ['Chocolate Brownie', 'Desserts', 60, 1, 1]] },
-    // Pending stall: appears on the organiser dashboard for the approve/reject demo, hidden from students
+    // Pending stall: needs BOTH the organiser and the Swiggy team to approve it (the demo). Hidden from students.
     { owner: vendors.pizza, society: null, name: 'Slice of Heaven', tag: 'Pizza', prefix: 'H', status: 'pending',
       desc: 'Wood-fired style pizza slices.', items: [
         ['Margherita Slice', 'Pizza', 99, 1, 1], ['Paneer Tikka Slice', 'Pizza', 129, 1, 1], ['Chicken Tikka Slice', 'Pizza', 149, 0, 1]] },
   ];
 
   const stallIds = {};
-  for (const s of stalls) {
-    const id = Number(insStall.run(eventId, s.owner, s.society, s.name, s.tag, s.desc, s.prefix, s.status || 'approved', 1).lastInsertRowid);
+  stalls.forEach((s, n) => {
+    const status = s.status || 'approved'; // seeded stalls: both halves match the final status
+    // Made-up 14-digit FSSAI licence numbers (demo data, not real licences)
+    const fssai = `1002${6000004213 + n * 7319}`;
+    const id = Number(insStall.run(eventId, s.owner, s.society, s.name, s.tag, s.desc, fssai, s.prefix, status, status, status, 1).lastInsertRowid);
     stallIds[s.prefix] = id;
     for (const [name, cat, price, veg, avail] of s.items) insItem.run(id, name, cat, price, veg, avail);
-  }
+  });
 
   // ---------- Event registrations (NEW-2). The main demo student is left unregistered. ----------
   const insReg = db.prepare('INSERT INTO event_registrations (event_id, student_id, roll_no, phone) VALUES (?, ?, ?, ?)');
   otherStudents.forEach((s, i) => insReg.run(eventId, s.id, s.roll, i % 3 === 0 ? `98765432${10 + i}` : null));
 
   // ---------- Some orders, so the live board and stats are not empty ----------
-  const insOrder = db.prepare(`INSERT INTO orders (stall_id, student_id, seq, order_no, status, total, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, datetime('now', ?), datetime('now', ?))`);
+  const insOrder = db.prepare(`INSERT INTO orders (stall_id, student_id, seq, order_no, status, total,
+      platform_fee, swiggy_commission, organiser_share, vendor_payout, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', ?), datetime('now', ?))`);
   const insOI = db.prepare('INSERT INTO order_items (order_id, item_id, name_snapshot, price_snapshot, qty) VALUES (?, ?, ?, ?, ?)');
   const itemsOf = (stallId) => db.prepare('SELECT * FROM menu_items WHERE stall_id = ? AND is_available = 1').all(stallId);
 
@@ -148,7 +155,9 @@ transaction(() => {
     const studentId = otherStudents[i % otherStudents.length].id;
     const orderNo = `${prefix}-${String(seq).padStart(3, '0')}`;
     const ago = `-${minsAgo} minutes`;
-    const orderId = Number(insOrder.run(stallId, studentId, seq, orderNo, status, total, ago, ago).lastInsertRowid);
+    const sp = splitFor(total);
+    const orderId = Number(insOrder.run(stallId, studentId, seq, orderNo, status, total,
+      sp.platform_fee, sp.swiggy_commission, sp.organiser_share, sp.vendor_payout, ago, ago).lastInsertRowid);
     for (const l of lines) insOI.run(orderId, l.m.id, l.m.name, l.m.price, l.qty);
   });
 
@@ -166,6 +175,7 @@ console.log(`  users ${count('users')}, events ${count('events')}, societies ${c
   + ` menu items ${count('menu_items')}, registrations ${count('event_registrations')}, orders ${count('orders')}`);
 console.log(`\nDemo logins (password for all: ${DEMO_PASSWORD})`);
 console.log('  organiser@demo.in   organiser');
+console.log('  swiggy@demo.in      Swiggy team (food licence checks + money split)');
 console.log('  student@demo.in     student (not yet registered for the event)');
 console.log('  vendor@demo.in      vendor (Maggi & Chai Point, Dance Club)');
 console.log(`\nEvent page: ${config.publicAppUrl}/e/utsav-2026`);

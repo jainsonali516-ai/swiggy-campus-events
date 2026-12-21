@@ -2,7 +2,7 @@
 // Not logged in -> login page (then back here). Wrong role -> friendly "can't open" screen.
 // The backend checks roles too; this only decides what the browser shows.
 import { Link, Navigate, useLocation } from 'react-router-dom';
-import { useAuth, homePathFor } from '../lib/auth.jsx';
+import { useAuth, homePathFor, ROLE_LABEL } from '../lib/auth.jsx';
 import AppShell from './AppShell.jsx';
 import { FullPageSpinner } from './ui.jsx';
 
@@ -18,7 +18,7 @@ export default function RequireRole({ role, children }) {
         <div className="mb-3 text-5xl">🚫</div>
         <h1 className="text-xl font-bold">You can't open this page</h1>
         <p className="mt-2 text-muted">
-          This area is only for {role} accounts. You're logged in as a {user.role}.
+          This area is only for {ROLE_LABEL[role] || role} accounts. You're logged in as a {ROLE_LABEL[user.role] || user.role}.
         </p>
         <Link to={homePathFor(user.role)} className="mt-6 inline-block rounded-xl bg-brand px-5 py-3 font-semibold text-white">
           Go to my home

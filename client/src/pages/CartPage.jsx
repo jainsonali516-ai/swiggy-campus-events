@@ -60,6 +60,8 @@ export default function CartPage() {
   }
 
   const isStudent = user?.role === 'student';
+  const fee = eventInfo?.fees?.platform_fee ?? 3; // flat platform fee per order (kept by Swiggy, simulated)
+  const toPay = cart.total + fee;
   const registered = eventInfo?.registered;
   const hasSoldOut = cart.lines.some((l) => soldOutIds.includes(l.id));
 
@@ -91,8 +93,9 @@ export default function CartPage() {
 
         <Card className="mt-3 p-4 text-sm">
           <div className="flex justify-between"><span className="text-muted">Item total</span><span>₹{cart.total}</span></div>
+          <div className="mt-1 flex justify-between"><span className="text-muted">Platform fee</span><span>₹{fee}</span></div>
           <div className="mt-1 flex justify-between"><span className="text-muted">Pickup fee</span><span className="text-ok">FREE</span></div>
-          <div className="mt-3 flex justify-between border-t border-line pt-3 text-base font-extrabold"><span>To pay</span><span>₹{cart.total}</span></div>
+          <div className="mt-3 flex justify-between border-t border-line pt-3 text-base font-extrabold"><span>To pay</span><span>₹{toPay}</span></div>
         </Card>
 
         {error && <div className="mt-3"><ErrorBox>{error}</ErrorBox></div>}
@@ -113,7 +116,7 @@ export default function CartPage() {
         )}
         {isStudent && registered && (
           <Button className="w-full" disabled={hasSoldOut} onClick={() => setShowPay(true)}>
-            Pay ₹{cart.total} · Demo payment
+            Pay ₹{toPay} · Demo payment
           </Button>
         )}
       </div>
@@ -129,7 +132,7 @@ export default function CartPage() {
           ⚠ DEMO PAYMENT · no real money is charged
         </div>
         <h2 className="text-xl font-extrabold">Pay {cart.cart.stall.name}</h2>
-        <p className="text-3xl font-extrabold">₹{cart.total}</p>
+        <p className="text-3xl font-extrabold">₹{toPay}</p>
         <div className="mt-4 space-y-2">
           {['UPI (demo)', 'Card (demo)'].map((m, i) => (
             <div key={m} className={`flex items-center justify-between rounded-xl border p-3 text-sm font-semibold ${i === 0 ? 'border-brand bg-brand-soft' : 'border-line text-muted'}`}>
@@ -138,7 +141,7 @@ export default function CartPage() {
           ))}
         </div>
         <Button className="mt-5 w-full" loading={paying} onClick={placeOrder}>
-          {paying ? 'Processing demo payment…' : `Pay ₹${cart.total}`}
+          {paying ? 'Processing demo payment…' : `Pay ₹${toPay}`}
         </Button>
         <p className="mt-2 text-center text-xs text-faint">Prototype: payment is simulated.</p>
       </BottomSheet>
