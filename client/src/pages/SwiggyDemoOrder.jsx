@@ -21,14 +21,14 @@ export default function SwiggyDemoOrder() {
   useEffect(() => { load(); }, [load]);
   usePolling(load, 3000, o?.status !== 'delivered');
 
-  if (!o && error) return <AppShell title="Demo order"><div className="p-4"><ErrorBox onRetry={load}>{error}</ErrorBox></div></AppShell>;
-  if (!o) return <AppShell title="Demo order"><FullPageSpinner /></AppShell>;
+  if (!o && error) return <AppShell title="Demo order" width="medium"><div className="p-4 md:p-8"><ErrorBox onRetry={load}>{error}</ErrorBox></div></AppShell>;
+  if (!o) return <AppShell title="Demo order" width="medium"><FullPageSpinner /></AppShell>;
 
   const current = o.timeline.filter((s) => s.done).pop();
 
   return (
-    <AppShell title="Demo order">
-      <div className="space-y-3 p-4 pb-10">
+    <AppShell title="Demo order" width="medium">
+      <div className="space-y-3 p-4 pb-10 md:p-8">
         <div className="rounded-card border-2 border-dashed border-[#f5b400] bg-[#fff8e1] p-3 text-center text-sm font-bold text-[#7a5a00]">
           ⚠ DEMO CHECKOUT: no real Swiggy order was placed.<br />
           <span className="font-semibold">The order ID and tracking below are simulated.</span>

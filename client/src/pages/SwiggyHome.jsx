@@ -15,7 +15,7 @@ export function SwiggyCartBar({ cart, count }) {
   if (!count) return null;
   return (
     <div className="sticky bottom-0 z-30 bg-gradient-to-t from-white via-white to-white/0 px-4 pb-4 pt-2">
-      <Link to="/swiggy/cart" className="flex items-center justify-between rounded-2xl bg-ok px-4 py-3 text-white shadow-lg">
+      <Link to="/swiggy/cart" className="flex items-center justify-between rounded-2xl bg-ok px-4 py-3 text-white shadow-lg md:mx-auto md:max-w-md">
         <span>
           <span className="block text-sm font-extrabold">{count} item{count > 1 ? 's' : ''} | ₹{cart.pricing?.item_total ?? ''}</span>
           <span className="block text-xs opacity-90">Swiggy cart · {cart.restaurant?.name}</span>
@@ -63,15 +63,15 @@ export default function SwiggyHome() {
   }
 
   return (
-    <AppShell title="Order from Swiggy">
-      <div className="space-y-4 p-4 pb-6">
+    <AppShell title="Order from Swiggy" width="wide">
+      <div className="space-y-4 p-4 pb-6 md:p-8">
         <Link to="/" className="text-sm font-semibold text-muted">← Back to the fest</Link>
         <div>
-          <h1 className="text-2xl font-extrabold">🛵 Order from Swiggy</h1>
+          <h1 className="text-2xl font-extrabold md:text-3xl">🛵 Order from Swiggy</h1>
           <p className="text-sm text-muted">Craving something the stalls don't have? Browse restaurants that deliver near campus.</p>
         </div>
 
-        <form onSubmit={(e) => { e.preventDefault(); search(); }} className="flex gap-2">
+        <form onSubmit={(e) => { e.preventDefault(); search(); }} className="flex gap-2 md:max-w-2xl">
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search restaurants or dishes"
             className="min-w-0 flex-1 rounded-xl border border-line px-3 py-3 outline-none focus:border-brand" />
           <Button type="submit" loading={loading}>Search</Button>
@@ -90,7 +90,7 @@ export default function SwiggyHome() {
           <>
             <SwiggySourceLabel simulated={results.simulated} notice={results.notice} />
             {results.restaurants.length === 0 && <p className="text-sm text-muted">No restaurants found. Try another word.</p>}
-            <ul className="space-y-3">
+            <ul className="space-y-3 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 lg:grid-cols-3">
               {results.restaurants.map((r) => (
                 <li key={r.id}>
                   <Link to={`/swiggy/r/${r.id}`} state={{ restaurant: r }}
@@ -114,7 +114,7 @@ export default function SwiggyHome() {
             </ul>
           </>
         )}
-        {!results && !loading && <SharedCartNote simulated={mode === 'fallback'} />}
+        {!results && !loading && <div className="md:max-w-2xl"><SharedCartNote simulated={mode === 'fallback'} /></div>}
       </div>
       <SwiggyCartBar cart={cart.cart} count={cart.count} />
     </AppShell>

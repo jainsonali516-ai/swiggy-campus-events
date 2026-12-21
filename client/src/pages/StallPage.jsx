@@ -55,8 +55,8 @@ export default function StallPage() {
   const cartIsHere = cart.cart.stall?.id === stall?.id;
 
   return (
-    <AppShell>
-      <div className="p-4 pb-2">
+    <AppShell width="wide">
+      <div className="p-4 pb-2 md:p-8 md:pb-4">
         <Link to={`/e/${slug}`} className="text-sm font-semibold text-muted">← All stalls</Link>
         {error && !data && <div className="mt-3"><ErrorBox onRetry={load}>{error}</ErrorBox></div>}
         {!data && !error && <div className="mt-3 space-y-3">{[0, 1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-card bg-surface" />)}</div>}
@@ -65,9 +65,9 @@ export default function StallPage() {
           <>
             {/* Stall header */}
             <div className="mt-3 flex gap-3">
-              <StallTile tag={stall.tag} size="h-16 w-16 text-3xl" />
+              <StallTile tag={stall.tag} size="h-16 w-16 text-3xl md:h-24 md:w-24 md:text-5xl" />
               <div className="min-w-0">
-                <h1 className="text-2xl font-extrabold leading-tight">{stall.name}</h1>
+                <h1 className="text-2xl font-extrabold leading-tight md:text-3xl">{stall.name}</h1>
                 <p className="text-sm text-muted">{stall.tag} · {stall.event_name}</p>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {stall.is_open ? <Chip tone="green">Open now</Chip> : <Chip tone="red">Closed</Chip>}
@@ -92,11 +92,11 @@ export default function StallPage() {
               </Card>
             )}
             {groups.map(([category, list]) => (
-              <section key={category} className="mt-5">
-                <h2 className="mb-1 text-[15px] font-extrabold">{category} <span className="font-semibold text-faint">({list.length})</span></h2>
-                <ul className="divide-y divide-line">
+              <section key={category} className="mt-5 md:mt-8">
+                <h2 className="mb-1 text-[15px] font-extrabold md:text-lg">{category} <span className="font-semibold text-faint">({list.length})</span></h2>
+                <ul className="divide-y divide-line md:grid md:grid-cols-2 md:gap-x-10 md:divide-y-0">
                   {list.map((i) => (
-                    <li key={i.id} className={`flex items-center justify-between gap-3 py-4 ${i.is_available ? '' : 'opacity-55'}`}>
+                    <li key={i.id} className={`flex items-center justify-between gap-3 py-4 md:border-b md:border-line ${i.is_available ? '' : 'opacity-55'}`}>
                       <div className="min-w-0">
                         <VegDot veg={i.is_veg} />
                         <p className="mt-1 font-bold leading-snug">{i.name}</p>

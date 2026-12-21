@@ -51,24 +51,25 @@ function Overview({ goTo }) {
           <span className="font-bold">Review →</span>
         </button>
       )}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-4">
         <Stat value={s.totalOrders} label="Orders so far" />
         <Stat value={`₹${s.revenue}`} label="Order value (demo payments)" />
         <Stat value={s.registrations} label="Students registered" />
         <Stat value={o.approvedStalls} label="Live stalls" />
       </div>
-      <Card className="p-4">
+      <div className="space-y-4 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0">
+      <Card className="p-4 md:p-5">
         <h2 className="mb-3 font-extrabold">Orders by status</h2>
         <div className="grid grid-cols-5 gap-1 text-center">
           {statusRows.map(([k, label]) => (
             <div key={k} className="rounded-xl bg-surface px-1 py-2">
               <div className="text-lg font-extrabold">{s.byStatus[k] || 0}</div>
-              <div className="text-[10px] font-semibold text-muted">{label}</div>
+              <div className="text-[10px] font-semibold text-muted md:text-xs">{label}</div>
             </div>
           ))}
         </div>
       </Card>
-      <Card className="p-4">
+      <Card className="p-4 md:p-5">
         <h2 className="mb-3 font-extrabold">Orders per stall</h2>
         <ul className="space-y-2.5">
           {s.perStall.map((p) => (
@@ -80,6 +81,7 @@ function Overview({ goTo }) {
         </ul>
         <p className="mt-3 text-xs text-faint">Updates every 5 seconds.</p>
       </Card>
+      </div>
     </div>
   );
 }
@@ -111,7 +113,7 @@ function Approvals() {
       {error && <ErrorBox>{error}</ErrorBox>}
       <section>
         <h2 className="mb-2 text-sm font-extrabold uppercase tracking-wide text-muted">Societies ({soc.data.societies.length})</h2>
-        <div className="space-y-2">
+        <div className="space-y-2 md:grid md:grid-cols-2 md:items-start md:gap-3 md:space-y-0">
           {soc.data.societies.map((s) => (
             <Card key={s.id} className={`p-4 ${s.status === 'pending' ? 'border-brand/50' : ''}`}>
               <div className="flex items-start justify-between gap-2">
@@ -127,7 +129,7 @@ function Approvals() {
       </section>
       <section>
         <h2 className="mb-2 text-sm font-extrabold uppercase tracking-wide text-muted">Stalls ({st.data.stalls.length})</h2>
-        <div className="space-y-2">
+        <div className="space-y-2 md:grid md:grid-cols-2 md:items-start md:gap-3 md:space-y-0">
           {st.data.stalls.map((s) => (
             <Card key={s.id} className={`p-4 ${s.status === 'pending' ? 'border-brand/50' : ''}`}>
               <div className="flex items-start justify-between gap-2">
@@ -166,9 +168,9 @@ function Students() {
     <div className="space-y-3">
       <Stat value={data.count} label="Students registered for the event" />
       {data.count === 0 ? <Card><EmptyState icon="🎓" title="No registrations yet" /></Card> : (
-        <Card className="divide-y divide-line px-4">
+        <Card className="divide-y divide-line px-4 md:grid md:grid-cols-2 md:gap-x-10 md:divide-y-0 md:px-6 md:py-2">
           {data.registrations.map((r) => (
-            <div key={r.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+            <div key={r.id} className="flex items-center justify-between gap-3 py-3 text-sm md:border-b md:border-line">
               <div className="min-w-0">
                 <p className="truncate font-semibold">{r.name}</p>
                 <p className="truncate text-xs text-muted">{r.email}{r.roll_no ? ` · ${r.roll_no}` : ''}{r.phone ? ` · ${r.phone}` : ''}</p>
@@ -192,8 +194,8 @@ function QrCodes() {
       <p className="text-sm text-muted">
         Codes point to <b className="text-ink">{data.base}</b>. {/localhost/.test(data.base) ? <> Phones can't open localhost: run <code>npm run phone</code> on the laptop, then refresh this page.</> : <> Phones can scan these. If the link stops working, run <code>npm run phone</code> again and reprint.</>}
       </p>
-      <Button variant="secondary" className="w-full print:hidden" onClick={() => window.print()}>🖨 Print all</Button>
-      <div className="grid grid-cols-2 gap-3">
+      <Button variant="secondary" className="w-full print:hidden md:w-auto md:px-6" onClick={() => window.print()}>🖨 Print all</Button>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
         {data.codes.map((c) => (
           <Card key={c.url} className={`break-inside-avoid p-3 text-center ${c.kind === 'event' ? 'col-span-2 border-brand/50' : ''}`}>
             <p className="text-[10px] font-bold uppercase tracking-wider text-brand">{c.kind === 'event' ? 'Event QR: all stalls' : 'Stall QR'}</p>
@@ -236,7 +238,7 @@ function EventForm() {
   }
 
   return (
-    <Card className="p-4">
+    <Card className="p-4 md:max-w-2xl md:p-6">
       <h2 className="mb-3 text-lg font-extrabold">{isNew ? 'Create the event' : 'Edit event'}</h2>
       <form onSubmit={save} className="space-y-3" noValidate>
         <Input label="Event name" value={f.name} onChange={set('name')} error={fields.name} />
@@ -282,7 +284,7 @@ function SwiggyConnect() {
   const live = data.mode === 'live';
   if (data.force_fallback) {
     return (
-      <div className="space-y-3">
+      <div className="space-y-3 md:max-w-2xl">
         <Card className="p-5 text-center">
           <div className="text-4xl">🗂️</div>
           <p className="mt-2 text-xl font-extrabold">Saved Swiggy data</p>
@@ -299,7 +301,7 @@ function SwiggyConnect() {
     );
   }
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 md:max-w-2xl">
       {params.get('connected') && <div className="rounded-card bg-ok-soft p-3 text-sm font-semibold text-ok">Swiggy connected ✓{params.get('no_address') ? ' (but the account has no saved address: add one in the Swiggy app)' : ''}</div>}
       {params.get('error') && <ErrorBox>Swiggy sign-in failed: {params.get('error')}</ErrorBox>}
       <Card className="p-5 text-center">
@@ -336,9 +338,9 @@ export default function OrganiserHome() {
   const badge = overview ? overview.pendingStalls + overview.pendingSocieties : 0;
 
   return (
-    <AppShell title="Organiser">
-      <div className="sticky top-[57px] z-10 border-b border-line bg-white print:hidden">
-        <div className="flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none]">
+    <AppShell title="Organiser" width="wide">
+      <div className="sticky top-[57px] z-10 border-b border-line bg-white print:hidden md:rounded-t-card">
+        <div className="flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] md:px-6 md:py-3">
           {TABS.map(([k, label]) => (
             <button key={k} onClick={() => goTo(k)}
               ref={(el) => { if (el && tab === k) el.scrollIntoView({ inline: 'center', block: 'nearest' }); }}
@@ -349,7 +351,7 @@ export default function OrganiserHome() {
           ))}
         </div>
       </div>
-      <div className="p-4 pb-10">
+      <div className="p-4 pb-10 md:p-8">
         {tab === 'overview' && <Overview goTo={goTo} />}
         {tab === 'approvals' && <Approvals />}
         {tab === 'students' && <Students />}

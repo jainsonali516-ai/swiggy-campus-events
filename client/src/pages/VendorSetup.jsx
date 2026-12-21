@@ -77,12 +77,12 @@ export default function VendorSetup() {
     finally { setBusy(false); }
   }
 
-  if (!societies) return <AppShell title="Set up your stall"><FullPageSpinner /></AppShell>;
+  if (!societies) return <AppShell title="Set up your stall" width="medium"><FullPageSpinner /></AppShell>;
   const approved = societies.filter((s) => s.status === 'approved');
 
   return (
-    <AppShell title="Set up your stall">
-      <div className="space-y-4 p-4 pb-10">
+    <AppShell title="Set up your stall" width="medium">
+      <div className="space-y-4 p-4 pb-10 md:p-8">
         <Link to="/vendor" className="text-sm font-semibold text-muted">← Dashboard</Link>
         <div>
           <h1 className="text-2xl font-extrabold">Set up your stall</h1>

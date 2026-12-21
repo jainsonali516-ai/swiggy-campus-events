@@ -45,16 +45,16 @@ export default function OrderPage() {
   const finished = order && ['collected', 'rejected'].includes(order.status);
   usePolling(load, 4000, !finished);
 
-  if (!order && error) return <AppShell><div className="p-4"><ErrorBox onRetry={load}>{error}</ErrorBox></div></AppShell>;
-  if (!order) return <AppShell><FullPageSpinner /></AppShell>;
+  if (!order && error) return <AppShell width="medium"><div className="p-4 md:p-8"><ErrorBox onRetry={load}>{error}</ErrorBox></div></AppShell>;
+  if (!order) return <AppShell width="medium"><FullPageSpinner /></AppShell>;
 
   const stepIndex = STEPS.findIndex((s) => s.key === order.status);
   const ready = order.status === 'ready';
   const rejected = order.status === 'rejected';
 
   return (
-    <AppShell>
-      <div className="space-y-3 p-4 pb-10">
+    <AppShell width="medium">
+      <div className="space-y-3 p-4 pb-10 md:p-8">
         <Link to={`/e/${order.event_slug}`} className="text-sm font-semibold text-muted">← Back to stalls</Link>
 
         {isNew && order.status === 'placed' && (
@@ -81,6 +81,8 @@ export default function OrderPage() {
           </div>
         )}
 
+        <div className="space-y-3 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0">
+        <div className="space-y-3">
         {/* Big order number */}
         <Card className={`p-5 text-center ${ready ? 'border-ok' : ''}`}>
           <p className="text-xs font-bold uppercase tracking-widest text-muted">Your order number</p>
@@ -94,6 +96,8 @@ export default function OrderPage() {
 
         {/* Ask for notification permission AFTER the order is placed (FR-17) */}
         {!finished && !ready && <NotifyCard order={order} />}
+        </div>
+        <div className="space-y-3">
 
         {/* Status stepper */}
         {!rejected && (
@@ -143,6 +147,8 @@ export default function OrderPage() {
             📺 See {order.stall_name}'s live board
           </Link>
         )}
+        </div>
+        </div>
 
         {error && <p className="text-center text-xs text-muted">Connection problem, retrying…</p>}
       </div>

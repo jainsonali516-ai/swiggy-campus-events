@@ -82,12 +82,12 @@ export function FilterChips({ filters, onChange }) {
 export function BottomSheet({ open, onClose, children }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 md:items-center md:p-6" onClick={onClose}>
       <div
-        className="w-full max-w-[480px] rounded-t-[24px] bg-white p-5 pb-8 shadow-2xl [animation:sheet-up_.2s_ease-out]"
+        className="max-h-[90vh] w-full max-w-[480px] overflow-y-auto rounded-t-[24px] bg-white p-5 pb-8 shadow-2xl [animation:sheet-up_.2s_ease-out] md:rounded-[24px] md:pb-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line md:hidden" />
         {children}
       </div>
     </div>
@@ -99,7 +99,7 @@ export function CartBar({ count, total, stallName }) {
   if (!count) return null;
   return (
     <div className="sticky bottom-0 z-30 bg-gradient-to-t from-white via-white to-white/0 px-4 pb-4 pt-2">
-      <Link to="/cart" className="flex items-center justify-between rounded-2xl bg-ok px-4 py-3 text-white shadow-lg">
+      <Link to="/cart" className="flex items-center justify-between rounded-2xl bg-ok px-4 py-3 text-white shadow-lg md:mx-auto md:max-w-md">
         <span>
           <span className="block text-sm font-extrabold">{count} item{count > 1 ? 's' : ''} | ₹{total}</span>
           {stallName && <span className="block text-xs opacity-90">from {stallName}</span>}

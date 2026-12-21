@@ -128,16 +128,19 @@ function OrdersTab({ stall }) {
       )}
       {error && <p className="mb-2 text-center text-xs text-muted">Connection problem, retrying…</p>}
       {data.active.length === 0 && (
-        <Card><EmptyState icon="🧑‍🍳" title="No active orders">New orders appear here automatically.</EmptyState></Card>
+        <Card className="mb-5"><EmptyState icon="🧑‍🍳" title="No active orders">New orders appear here automatically.</EmptyState></Card>
       )}
-      {groups.map(([title, list]) => list.length > 0 && (
-        <section key={title} className="mb-5">
-          <h2 className="mb-2 text-sm font-extrabold uppercase tracking-wide text-muted">{title} <span className="text-faint">({list.length})</span></h2>
-          <div className="space-y-3">
-            {list.map((o) => <OrderCard key={o.id} order={o} busy={busyId === o.id} isNew={newIds.includes(o.id)} onAction={changeStatus} />)}
-          </div>
-        </section>
-      ))}
+      <div className="md:grid md:grid-cols-3 md:items-start md:gap-5">
+        {groups.map(([title, list]) => (
+          <section key={title} className={`mb-5 ${list.length ? '' : 'hidden md:block'}`}>
+            <h2 className="mb-2 text-sm font-extrabold uppercase tracking-wide text-muted">{title} <span className="text-faint">({list.length})</span></h2>
+            <div className="space-y-3">
+              {list.map((o) => <OrderCard key={o.id} order={o} busy={busyId === o.id} isNew={newIds.includes(o.id)} onAction={changeStatus} />)}
+              {list.length === 0 && <p className="rounded-card border border-dashed border-line p-4 text-center text-sm text-faint">None</p>}
+            </div>
+          </section>
+        ))}
+      </div>
 
       {data.done.length > 0 && (
         <details className="mt-2">
@@ -209,9 +212,9 @@ function MenuTab({ stall }) {
     <>
       <p className="mb-3 text-sm text-muted">Turn an item off when it runs out. Students see it as <b>Sold out</b> within a few seconds.</p>
       {error && <div className="mb-3"><ErrorBox>{error}</ErrorBox></div>}
-      <Card className="divide-y divide-line px-4">
+      <Card className="divide-y divide-line px-4 md:grid md:grid-cols-2 md:gap-x-10 md:divide-y-0 md:px-6 md:py-2 lg:grid-cols-3">
         {items.map((i) => (
-          <div key={i.id} className="flex items-center justify-between gap-3 py-3">
+          <div key={i.id} className="flex items-center justify-between gap-3 py-3 md:border-b md:border-line">
             <div className="min-w-0">
               <div className="flex items-center gap-2"><VegDot veg={i.is_veg} size={12} /><span className={`truncate font-semibold ${i.is_available ? '' : 'text-faint line-through'}`}>{i.name}</span></div>
               <p className="text-sm text-muted">₹{i.price} · {i.is_available ? <span className="text-ok">In stock</span> : <span className="font-semibold text-nonveg">Sold out</span>}</p>
@@ -251,8 +254,8 @@ export default function VendorHome() {
   }
 
   return (
-    <AppShell title="Stall dashboard">
-      <div className="p-4 pb-10">
+    <AppShell title="Stall dashboard" width="wide">
+      <div className="p-4 pb-10 md:p-8">
         {error && !data && <ErrorBox onRetry={load}>{error}</ErrorBox>}
         {!data && !error && <FullPageSpinner />}
 
@@ -271,16 +274,16 @@ export default function VendorHome() {
         {stall && (
           <>
             {data.stalls.length > 1 && (
-              <select value={stallId} onChange={(e) => setStallId(Number(e.target.value))} className="mb-3 w-full rounded-xl border border-line bg-white px-3 py-2 font-semibold">
+              <select value={stallId} onChange={(e) => setStallId(Number(e.target.value))} className="mb-3 w-full rounded-xl md:max-w-sm border border-line bg-white px-3 py-2 font-semibold">
                 {data.stalls.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             )}
 
             {/* Stall header */}
-            <Card className="p-4">
+            <Card className="p-4 md:p-6">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h1 className="truncate text-xl font-extrabold">{stall.name}</h1>
+                  <h1 className="truncate text-xl font-extrabold md:text-2xl">{stall.name}</h1>
                   <p className="text-sm text-muted">{stall.tag}{stall.society_name ? ` · by ${stall.society_name}` : ' · Outside vendor'}</p>
                 </div>
                 <Chip tone={STATUS_TONE[stall.status]}>{stall.status === 'approved' ? 'Live' : stall.status}</Chip>
@@ -295,19 +298,19 @@ export default function VendorHome() {
                   {stall.status === 'pending' ? 'Waiting for the organiser to approve your stall. Students can\'t see it yet.' : 'This stall was rejected by the organiser.'}
                 </p>
               )}
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="mt-3 grid grid-cols-2 gap-2 md:max-w-lg">
                 <Link to={`/vendor/menu/${stall.id}`} className="rounded-xl border border-line py-2 text-center text-sm font-semibold">✏️ Edit menu</Link>
                 <Link to="/vendor/setup" className="rounded-xl border border-line py-2 text-center text-sm font-semibold">🏛 Society / new stall</Link>
               </div>
               {stall.status === 'approved' && (
-                <Link to={`/board/${stall.id}`} target="_blank" className="mt-3 block rounded-xl bg-surface py-2 text-center text-sm font-semibold">
+                <Link to={`/board/${stall.id}`} target="_blank" className="mt-3 block rounded-xl bg-surface py-2 text-center text-sm font-semibold md:max-w-lg">
                   📺 Open live board (for a screen at your stall) ↗
                 </Link>
               )}
             </Card>
 
             {/* Tabs */}
-            <div className="mt-4 grid grid-cols-2 rounded-xl bg-surface p-1 text-sm font-semibold">
+            <div className="mt-4 grid grid-cols-2 rounded-xl bg-surface p-1 text-sm font-semibold md:mt-6 md:max-w-md">
               {[['orders', `Orders${stall.active_orders ? ` (${stall.active_orders})` : ''}`], ['menu', 'Menu & stock']].map(([key, label]) => (
                 <button key={key} onClick={() => setTab(key)}
                   className={`rounded-lg py-2 ${tab === key ? 'bg-white shadow-sm' : 'text-muted'}`}>{label}</button>

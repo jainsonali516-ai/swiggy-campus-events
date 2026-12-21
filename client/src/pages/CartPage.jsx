@@ -51,7 +51,7 @@ export default function CartPage() {
 
   if (!cart.count) {
     return (
-      <AppShell>
+      <AppShell width="medium">
         <EmptyState icon="🛒" title="Your cart is empty">
           <Link to="/" className="font-semibold text-brand">Browse stalls</Link>
         </EmptyState>
@@ -64,8 +64,8 @@ export default function CartPage() {
   const hasSoldOut = cart.lines.some((l) => soldOutIds.includes(l.id));
 
   return (
-    <AppShell>
-      <div className="p-4 pb-40">
+    <AppShell width="medium">
+      <div className="p-4 pb-40 md:p-8 md:pb-8">
         <Link to={`/e/${slug}/s/${cart.cart.stall.id}`} className="text-sm font-semibold text-muted">← Back to menu</Link>
         <h1 className="mt-2 text-2xl font-extrabold">Your cart</h1>
         <p className="text-sm text-muted">from <b className="text-ink">{cart.cart.stall.name}</b> · pick up at the stall</p>
@@ -99,7 +99,7 @@ export default function CartPage() {
       </div>
 
       {/* Bottom action: log in -> register -> demo payment */}
-      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t border-line bg-white p-4">
+      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t border-line bg-white p-4 md:sticky md:max-w-none md:rounded-b-card md:px-8">
         {!user && (
           <Link to="/login?next=/cart" className="block rounded-xl bg-brand py-3 text-center font-semibold text-white">Log in to place order</Link>
         )}

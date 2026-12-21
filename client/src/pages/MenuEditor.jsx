@@ -126,19 +126,19 @@ export default function MenuEditor() {
     finally { setPublishing(false); }
   }
 
-  if (!data && error) return <AppShell title="Menu"><div className="p-4"><ErrorBox onRetry={load}>{error}</ErrorBox></div></AppShell>;
-  if (!data) return <AppShell title="Menu"><FullPageSpinner /></AppShell>;
+  if (!data && error) return <AppShell title="Menu" width="wide"><div className="p-4 md:p-8"><ErrorBox onRetry={load}>{error}</ErrorBox></div></AppShell>;
+  if (!data) return <AppShell title="Menu" width="wide"><FullPageSpinner /></AppShell>;
 
   const drafts = data.items.filter((i) => i.is_draft);
   const published = data.items.filter((i) => !i.is_draft);
 
   return (
-    <AppShell title="Menu">
-      <div className="space-y-4 p-4 pb-12">
+    <AppShell title="Menu" width="wide">
+      <div className="space-y-4 p-4 pb-12 md:p-8">
         <Link to="/vendor" className="text-sm font-semibold text-muted">← Dashboard</Link>
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h1 className="text-2xl font-extrabold">{data.stall.name}</h1>
+            <h1 className="text-2xl font-extrabold md:text-3xl">{data.stall.name}</h1>
             <p className="text-sm text-muted">Menu · {published.length} published{drafts.length ? ` · ${drafts.length} draft${drafts.length > 1 ? 's' : ''}` : ''}</p>
           </div>
           <Chip tone={data.stall.status === 'approved' ? 'green' : data.stall.status === 'pending' ? 'orange' : 'red'}>
@@ -147,6 +147,8 @@ export default function MenuEditor() {
         </div>
         {message && <div className="rounded-card bg-ok-soft p-3 text-sm font-semibold text-ok">{message}</div>}
 
+        <div className="space-y-4 md:grid md:grid-cols-[minmax(0,1fr)_340px] md:items-start md:gap-6 md:space-y-0">
+        <div className="min-w-0 space-y-4">
         {/* Swiggy import */}
         <Card className="p-4">
           <button onClick={() => setShowImport(!showImport)} className="flex w-full items-center justify-between text-left">
@@ -185,11 +187,14 @@ export default function MenuEditor() {
           <p className="mt-2 text-xs text-faint">Sold-out switches are on the dashboard's "Menu & stock" tab.</p>
         </Card>
 
+        </div>
+
         {/* Manual add */}
-        <Card className="p-4">
+        <Card className="p-4 md:sticky md:top-24">
           <h2 className="mb-3 text-lg font-extrabold">Add an item manually</h2>
           <AddItemForm stallId={stallId} onAdded={(item) => setData((d) => ({ ...d, items: [...d.items, item] }))} />
         </Card>
+        </div>
       </div>
     </AppShell>
   );

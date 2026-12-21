@@ -68,8 +68,23 @@ export default function Login() {
   }
 
   return (
-    <AppShell>
-      <div className="px-5 pb-10 pt-8">
+    <AppShell width="large">
+      <div className="md:grid md:grid-cols-2">
+      {/* Laptop only: welcome panel beside the form */}
+      <div className="relative hidden overflow-hidden bg-gradient-to-br from-brand to-[#ff8a4c] p-10 text-white md:flex md:flex-col md:justify-between">
+        <div className="absolute -bottom-10 -right-10 text-[220px] opacity-15">🎪</div>
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wider opacity-90">Campus Events</p>
+          <h2 className="mt-3 text-4xl font-extrabold leading-tight">Skip the queue at your college fest.</h2>
+          <p className="mt-3 text-lg opacity-95">Scan a QR code, order from any stall, and get a ping when your food is ready.</p>
+        </div>
+        <ul className="relative mt-10 space-y-3 text-[15px]">
+          <li className="flex gap-3"><span className="text-xl">🎓</span><span><b>Students</b>: browse stalls, order ahead, collect with an order number</span></li>
+          <li className="flex gap-3"><span className="text-xl">🧑‍🍳</span><span><b>Stall owners</b>: live order queue, sold-out switches, menu import from Swiggy</span></li>
+          <li className="flex gap-3"><span className="text-xl">📋</span><span><b>Organisers</b>: approvals, QR codes and live stats</span></li>
+        </ul>
+      </div>
+      <div className="px-5 pb-10 pt-8 md:px-12 md:py-12">
         <h1 className="text-[26px] font-extrabold leading-tight">
           {mode === 'login' ? 'Welcome back 👋' : 'Create your account'}
         </h1>
@@ -147,6 +162,7 @@ export default function Login() {
             ))}
           </div>
         </div>
+      </div>
       </div>
     </AppShell>
   );

@@ -26,13 +26,13 @@ export default function SwiggyCart() {
     finally { setPlacing(false); }
   }
 
-  if (cart.loading) return <AppShell title="Swiggy cart"><FullPageSpinner /></AppShell>;
+  if (cart.loading) return <AppShell title="Swiggy cart" width="medium"><FullPageSpinner /></AppShell>;
   const c = cart.cart;
 
   if (!c?.items.length) {
     return (
-      <AppShell title="Swiggy cart">
-        <div className="p-4">
+      <AppShell title="Swiggy cart" width="medium">
+        <div className="p-4 md:p-8">
           {cart.error && <ErrorBox onRetry={cart.refresh}>{cart.error}</ErrorBox>}
           <EmptyState icon="🛵" title="Your Swiggy cart is empty"><Link to="/swiggy" className="font-semibold text-brand">Browse restaurants</Link></EmptyState>
         </div>
@@ -44,8 +44,8 @@ export default function SwiggyCart() {
   const p = c.pricing;
 
   return (
-    <AppShell title="Swiggy cart">
-      <div className="space-y-3 p-4 pb-36">
+    <AppShell title="Swiggy cart" width="medium">
+      <div className="space-y-3 p-4 pb-36 md:p-8 md:pb-8">
         <Link to={`/swiggy/r/${c.restaurant.id}`} className="text-sm font-semibold text-muted">← Back to menu</Link>
         <div>
           <h1 className="text-2xl font-extrabold">Swiggy cart</h1>
@@ -80,7 +80,7 @@ export default function SwiggyCart() {
         <SharedCartNote simulated={c.simulated} />
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t border-line bg-white p-4">
+      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t border-line bg-white p-4 md:sticky md:max-w-none md:rounded-b-card md:px-8">
         <Button className="w-full" onClick={() => setConfirm(true)} disabled={Boolean(cart.busyId)}>
           Place order · ₹{p?.to_pay ?? ''} <span className="font-semibold opacity-80">(Demo checkout)</span>
         </Button>

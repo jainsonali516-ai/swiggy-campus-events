@@ -26,8 +26,8 @@ export default function SwiggyRestaurant() {
 
   if (!menu) {
     return (
-      <AppShell title="Order from Swiggy">
-        <div className="p-4">
+      <AppShell title="Order from Swiggy" width="wide">
+        <div className="p-4 md:p-8">
           <Link to="/swiggy" className="text-sm font-semibold text-muted">← Restaurants</Link>
           {error ? <div className="mt-3"><ErrorBox onRetry={load}>{error}</ErrorBox></div>
             : <p className="mt-6 flex items-center justify-center gap-2 text-muted"><Spinner small /> Loading the menu from Swiggy…</p>}
@@ -43,10 +43,10 @@ export default function SwiggyRestaurant() {
     .filter((c) => c.items.length);
 
   return (
-    <AppShell title="Order from Swiggy">
-      <div className="p-4 pb-2">
+    <AppShell title="Order from Swiggy" width="wide">
+      <div className="p-4 pb-2 md:p-8 md:pb-4">
         <Link to="/swiggy" className="text-sm font-semibold text-muted">← Restaurants</Link>
-        <h1 className="mt-2 text-2xl font-extrabold leading-tight">{menu.restaurant.name}</h1>
+        <h1 className="mt-2 text-2xl font-extrabold leading-tight md:text-3xl">{menu.restaurant.name}</h1>
         <p className="text-sm text-muted">{menu.restaurant.cuisines?.join(', ')}{menu.restaurant.area ? ` · ${menu.restaurant.area}` : ''}</p>
         <div className="mt-2"><SwiggySourceLabel simulated={menu.simulated} notice={menu.notice} /></div>
 
@@ -57,15 +57,15 @@ export default function SwiggyRestaurant() {
         {cart.error && <div className="mt-3"><ErrorBox>{cart.error}</ErrorBox></div>}
 
         {categories.map((c) => (
-          <details key={c.title} open className="mt-4">
-            <summary className="cursor-pointer text-[15px] font-extrabold">{c.title} <span className="font-semibold text-faint">({c.items.length})</span></summary>
-            <ul className="divide-y divide-line">
+          <details key={c.title} open className="mt-4 md:mt-6">
+            <summary className="cursor-pointer text-[15px] font-extrabold md:text-lg">{c.title} <span className="font-semibold text-faint">({c.items.length})</span></summary>
+            <ul className="divide-y divide-line md:grid md:grid-cols-2 md:gap-x-10 md:divide-y-0">
               {c.items.map((it) => {
                 const qty = cartHere ? cart.qtyOf(it.swiggy_id) : 0;
                 const item = { menu_item_id: it.swiggy_id, name: it.name.trim(), price: it.price, is_veg: it.is_veg };
                 const unavailable = !it.in_stock || it.has_options;
                 return (
-                  <li key={it.swiggy_id} className={`flex items-center justify-between gap-3 py-4 ${unavailable ? 'opacity-55' : ''}`}>
+                  <li key={it.swiggy_id} className={`flex items-center justify-between gap-3 py-4 md:border-b md:border-line ${unavailable ? 'opacity-55' : ''}`}>
                     <div className="min-w-0">
                       <VegDot veg={it.is_veg} />
                       <p className="mt-1 font-bold leading-snug">{it.name.trim()}</p>

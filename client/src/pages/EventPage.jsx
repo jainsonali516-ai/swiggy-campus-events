@@ -69,24 +69,25 @@ export default function EventPage() {
   const vegParam = filters.veg ? '?veg=1' : filters.nonveg ? '?nonveg=1' : '';
 
   return (
-    <AppShell>
-      <div className="p-4 pb-10">
+    <AppShell width="wide">
+      <div className="p-4 pb-10 md:p-8">
         {error && !data && <ErrorBox onRetry={load}>{error}</ErrorBox>}
         {!data && !error && <><div className="mb-4 h-36 animate-pulse rounded-card bg-surface" /><LoadingList /></>}
 
         {data && (
           <>
             {/* Event header */}
-            <div className="relative overflow-hidden rounded-card bg-gradient-to-br from-brand to-[#ff8a4c] p-5 text-white">
-              <div className="absolute -right-6 -top-6 text-[110px] opacity-15">🎪</div>
+            <div className="relative overflow-hidden rounded-card bg-gradient-to-br from-brand to-[#ff8a4c] p-5 text-white md:p-8">
+              <div className="absolute -right-6 -top-6 text-[110px] opacity-15 md:right-6 md:top-0 md:text-[180px]">🎪</div>
               <p className="text-xs font-semibold uppercase tracking-wider opacity-90">{formatDates(data.event.start_date, data.event.end_date)}</p>
-              <h1 className="mt-1 text-[26px] font-extrabold leading-tight">{data.event.name}</h1>
+              <h1 className="mt-1 text-[26px] font-extrabold leading-tight md:text-4xl">{data.event.name}</h1>
               <p className="mt-1 text-sm opacity-95">📍 {data.event.location}</p>
               <p className="mt-2 text-sm opacity-95">{data.event.description}</p>
             </div>
 
+            <div className="md:mt-4 md:grid md:grid-cols-2 md:items-start md:gap-4">
             {/* Registration status (NEW-2) */}
-            <div className="mt-3">
+            <div className="mt-3 md:mt-0">
               {!user && (
                 <Card className="flex items-center justify-between gap-3 p-4">
                   <p className="text-sm"><span className="font-semibold">Going to the fest?</span><br /><span className="text-muted">Log in to register and order ahead.</span></p>
@@ -109,7 +110,7 @@ export default function EventPage() {
 
             {/* The student's active orders */}
             {myOrders.length > 0 && (
-              <div className="mt-3 space-y-2">
+              <div className="mt-3 space-y-2 md:col-span-2 md:mt-0 md:grid md:grid-cols-2 md:gap-3 md:space-y-0 lg:grid-cols-3">
                 {myOrders.map((o) => (
                   <Link key={o.id} to={`/orders/${o.id}`} className={`flex items-center justify-between rounded-card border px-4 py-3 ${o.status === 'ready' ? 'border-ok bg-ok text-white' : 'border-line bg-white'}`}>
                     <span>
@@ -124,7 +125,7 @@ export default function EventPage() {
 
             {/* NEW-3: entry to "Order from Swiggy" */}
             {(!user || user.role === 'student') && (
-              <Link to="/swiggy" className="mt-3 flex items-center gap-3 rounded-card border border-line bg-white p-4 hover:shadow-md">
+              <Link to="/swiggy" className="mt-3 flex items-center gap-3 rounded-card border border-line bg-white p-4 hover:shadow-md md:row-start-1 md:col-start-2 md:mt-0">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-2xl">🛵</span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-extrabold">Order from Swiggy</span>
@@ -134,16 +135,18 @@ export default function EventPage() {
               </Link>
             )}
 
+            </div>
+
             {/* Filters + stall list */}
-            <div className="mt-6 flex items-end justify-between">
-              <h2 className="text-lg font-extrabold">Food stalls</h2>
+            <div className="mt-6 flex items-end justify-between md:mt-8">
+              <h2 className="text-lg font-extrabold md:text-2xl">Food stalls</h2>
               <span className="text-xs text-muted">{stalls.length} of {data.stalls.length}</span>
             </div>
             <div className="mt-3"><FilterChips filters={filters} onChange={setFilters} /></div>
 
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 space-y-3 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 lg:grid-cols-3">
               {stalls.length === 0 && (
-                <Card>
+                <Card className="md:col-span-full">
                   <EmptyState icon="🔍" title="No stalls match these filters">
                     <button onClick={() => setFilters({})} className="font-semibold text-brand">Clear filters</button>
                   </EmptyState>
