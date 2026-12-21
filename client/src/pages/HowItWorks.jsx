@@ -75,7 +75,7 @@ export default function HowItWorks() {
         {/* Video */}
         <section id="video" className="scroll-mt-20">
           <h2 className="text-2xl font-extrabold">See how it works in 5 minutes</h2>
-          <p className="mt-1 text-sm text-muted">A step-by-step walkthrough of every part, in simple English. Subtitles are built in, so no sound is needed.</p>
+          <p className="mt-1 text-sm text-muted">A step-by-step walkthrough of every part, in simple English. Subtitles are built in, with light background music.</p>
           <div className="mt-3 overflow-hidden rounded-card border border-line bg-black shadow-sm md:mx-auto md:max-w-4xl">
             <video
               id="hiw-video"
