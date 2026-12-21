@@ -190,7 +190,7 @@ function QrCodes() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted">
-        Codes point to <b className="text-ink">{data.base}</b>. For phones, set <code>PUBLIC_APP_URL</code> in <code>.env</code> to your HTTPS tunnel link and restart.
+        Codes point to <b className="text-ink">{data.base}</b>. {/localhost/.test(data.base) ? <> Phones can't open localhost: run <code>npm run phone</code> on the laptop, then refresh this page.</> : <> Phones can scan these. If the link stops working, run <code>npm run phone</code> again and reprint.</>}
       </p>
       <Button variant="secondary" className="w-full print:hidden" onClick={() => window.print()}>🖨 Print all</Button>
       <div className="grid grid-cols-2 gap-3">
@@ -280,6 +280,24 @@ function SwiggyConnect() {
 
   if (!data) return error ? <ErrorBox onRetry={load}>{error}</ErrorBox> : <FullPageSpinner />;
   const live = data.mode === 'live';
+  if (data.force_fallback) {
+    return (
+      <div className="space-y-3">
+        <Card className="p-5 text-center">
+          <div className="text-4xl">🗂️</div>
+          <p className="mt-2 text-xl font-extrabold">Saved Swiggy data</p>
+          <p className="text-sm text-muted">
+            This hosted demo uses real Swiggy menus saved earlier, labelled <b>"Simulated Swiggy data"</b>.
+            Menu import and "Order from Swiggy" work, but nothing talks to Swiggy live.
+          </p>
+        </Card>
+        <p className="rounded-xl bg-surface p-3 text-xs text-muted">
+          Live Swiggy (search, menus and cart through Swiggy MCP) runs on the team laptop, where the team's Swiggy account is signed in.
+          It is kept off the public website so nobody can use the team's real Swiggy cart. Placing real orders is blocked in code either way.
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="space-y-3">
       {params.get('connected') && <div className="rounded-card bg-ok-soft p-3 text-sm font-semibold text-ok">Swiggy connected ✓{params.get('no_address') ? ' (but the account has no saved address: add one in the Swiggy app)' : ''}</div>}

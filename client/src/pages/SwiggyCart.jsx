@@ -68,7 +68,7 @@ export default function SwiggyCart() {
 
         {p && (
           <Card className="p-4 text-sm">
-            <p className="mb-2 font-extrabold">Bill details <span className="font-semibold text-faint">(from Swiggy)</span></p>
+            <p className="mb-2 font-extrabold">Bill details <span className="font-semibold text-faint">{c.simulated ? '(simulated)' : '(from Swiggy)'}</span></p>
             <div className="flex justify-between"><span className="text-muted">Item total</span><span>₹{p.item_total}</span></div>
             <div className="mt-1 flex justify-between"><span className="text-muted">Delivery fee</span>
               <span>{p.delivery_strikeoff > p.delivery_charge && <s className="mr-1 text-faint">₹{p.delivery_strikeoff}</s>}{p.delivery_charge ? `₹${p.delivery_charge}` : <span className="text-ok">FREE</span>}</span></div>
@@ -77,7 +77,7 @@ export default function SwiggyCart() {
           </Card>
         )}
         {(error || cart.error) && <ErrorBox>{error || cart.error}</ErrorBox>}
-        <SharedCartNote />
+        <SharedCartNote simulated={c.simulated} />
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t border-line bg-white p-4">
@@ -92,8 +92,10 @@ export default function SwiggyCart() {
         </div>
         <h2 className="text-xl font-extrabold">Place this order?</h2>
         <p className="mt-1 text-sm text-muted">
-          In this prototype the cart above is real (from Swiggy), but checkout is simulated: no order is sent to {c.restaurant.name},
-          nothing is paid, and the Swiggy cart is cleared afterwards.
+          {c.simulated
+            ? <>In this prototype the cart above uses saved Swiggy data, and checkout is simulated: no order is sent to {c.restaurant.name} and nothing is paid.</>
+            : <>In this prototype the cart above is real (from Swiggy), but checkout is simulated: no order is sent to {c.restaurant.name},
+          nothing is paid, and the Swiggy cart is cleared afterwards.</>}
         </p>
         <Button className="mt-5 w-full" loading={placing} onClick={demoCheckout}>Confirm demo order · ₹{p?.to_pay ?? ''}</Button>
       </BottomSheet>

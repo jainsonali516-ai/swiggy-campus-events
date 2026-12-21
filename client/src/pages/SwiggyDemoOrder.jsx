@@ -70,7 +70,7 @@ export default function SwiggyDemoOrder() {
           <div className="mt-2 flex justify-between border-t border-line pt-2 font-extrabold">
             <span>Total <span className="font-semibold text-faint">(not charged)</span></span><span>₹{o.total}</span>
           </div>
-          <p className="mt-2 text-xs text-faint">Cart and bill came from Swiggy{o.simulated_cart ? ' (simulated data)' : ' via Swiggy MCP'}. The Swiggy cart has been cleared.</p>
+          <p className="mt-2 text-xs text-faint">{o.simulated_cart ? 'Cart and bill used saved Swiggy data (simulated).' : 'Cart and bill came from Swiggy via Swiggy MCP. The Swiggy cart has been cleared.'}</p>
         </Card>
 
         <Link to="/" className="block rounded-card border border-line bg-white py-3 text-center text-sm font-semibold">← Back to the fest</Link>

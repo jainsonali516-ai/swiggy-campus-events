@@ -10,6 +10,14 @@ import webpush from 'web-push';
 import { config } from './config.js';
 import { db } from './db.js';
 
+// No keys set (e.g. a fresh hosted demo)? Make a pair for this run. Subscriptions are
+// saved in the same database, which resets on restart anyway, so this is safe.
+if (!config.vapid.publicKey || !config.vapid.privateKey) {
+  const keys = webpush.generateVAPIDKeys();
+  config.vapid.publicKey = keys.publicKey;
+  config.vapid.privateKey = keys.privateKey;
+  console.log('[push] No VAPID keys in settings: generated a temporary pair for this run');
+}
 export const pushEnabled = Boolean(config.vapid.publicKey && config.vapid.privateKey);
 if (pushEnabled) {
   webpush.setVapidDetails(config.vapid.subject, config.vapid.publicKey, config.vapid.privateKey);

@@ -177,6 +177,9 @@ router.get('/swiggy', (req, res) => {
 });
 
 router.post('/swiggy/connect', async (req, res) => {
+  if (config.swiggy.forceFallback) {
+    return res.status(400).json({ error: 'Swiggy sign-in is turned off on this hosted demo. It uses saved Swiggy menus. Run the app on the team laptop to use live Swiggy.' });
+  }
   try {
     stopPending();
     const redirectUri = config.swiggy.redirectUri;

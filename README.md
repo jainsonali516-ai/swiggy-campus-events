@@ -55,6 +55,21 @@ swiggy-campus-events/
 └─ client/               # React + Vite + Tailwind (PWA)
 ```
 
+## Deploying (free, on Render)
+
+The repository includes [`render.yaml`](render.yaml), so Render sets everything up by itself:
+
+1. Sign in at **render.com** with GitHub.
+2. Choose **New → Blueprint** and pick this repository, then **Apply**.
+3. Wait about 5 minutes. The site is live at `https://swiggy-campus-events.onrender.com` (or a similar address Render shows you).
+
+**How the hosted version differs from the laptop version:**
+- **Swiggy uses saved menus**, labelled "Simulated Swiggy data" (`SWIGGY_FORCE_FALLBACK=true`). The team's Swiggy sign-in stays on the laptop, so nobody on the public site can use the team's real Swiggy cart. Live Swiggy is shown in the demo video.
+- **The demo data resets** on every restart or deploy (`npm run start:demo` seeds, then starts).
+- **The free plan sleeps** after 15 minutes without visitors, so the first visit after that takes about 1 minute.
+- Notification keys and the login secret are created automatically. Push works because the site is HTTPS.
+- QR codes use the site's own address automatically (`RENDER_EXTERNAL_URL`).
+
 ## Swiggy MCP
 
 - The app uses only the **Food** server: `https://mcp.swiggy.com/food` (Streamable HTTP, Bearer token).

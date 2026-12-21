@@ -77,6 +77,7 @@ export default function SwiggyRestaurant() {
                       {cart.busyId === it.swiggy_id
                         ? <span className="flex h-9 w-24 items-center justify-center rounded-lg border border-line text-ok"><Spinner small /></span>
                         : <QtyStepper qty={qty} disabled={unavailable}
+                            disabledLabel={!it.in_stock ? 'SOLD OUT' : 'NOT IN DEMO'}
                             onAdd={() => cart.setQty(restaurant, item, 1)}
                             onChange={(q) => cart.setQty(restaurant, item, q)} />}
                     </div>

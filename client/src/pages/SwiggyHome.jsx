@@ -1,5 +1,5 @@
 // NEW-3 "Order from Swiggy" (/swiggy): search real Swiggy restaurants near campus.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useSwiggyCart } from '../lib/useSwiggyCart.js';
@@ -27,11 +27,16 @@ export function SwiggyCartBar({ cart, count }) {
 }
 
 // Explains the prototype limits on every "Order from Swiggy" screen
-export function SharedCartNote() {
+export function SharedCartNote({ simulated = false }) {
   return (
     <p className="rounded-xl bg-surface p-3 text-xs text-muted">
-      <b className="text-ink">Prototype:</b> real Swiggy search, menus and cart via Swiggy MCP. Checkout is a <b>demo</b>: no real order is placed.
-      All students share the team's one Swiggy connection and cart.
+      {simulated ? (
+        <><b className="text-ink">Prototype:</b> showing <b>saved</b> Swiggy menus (real dishes and prices, saved earlier). The cart and bill are simulated here.
+        Checkout is a <b>demo</b>: no real order is placed.</>
+      ) : (
+        <><b className="text-ink">Prototype:</b> real Swiggy search, menus and cart via Swiggy MCP. Checkout is a <b>demo</b>: no real order is placed.
+        All students share the team's one Swiggy connection and cart.</>
+      )}
     </p>
   );
 }
@@ -43,6 +48,8 @@ export default function SwiggyHome() {
   const [results, setResults] = useState(saved?.results || null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [mode, setMode] = useState(null); // 'live' or 'fallback'
+  useEffect(() => { api('/swiggy/status').then((d) => setMode(d.mode)).catch(() => {}); }, []);
 
   async function search(q = query) {
     if (!q.trim()) return;
@@ -107,7 +114,7 @@ export default function SwiggyHome() {
             </ul>
           </>
         )}
-        {!results && !loading && <SharedCartNote />}
+        {!results && !loading && <SharedCartNote simulated={mode === 'fallback'} />}
       </div>
       <SwiggyCartBar cart={cart.cart} count={cart.count} />
     </AppShell>

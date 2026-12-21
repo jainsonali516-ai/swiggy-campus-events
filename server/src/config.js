@@ -22,14 +22,17 @@ function readPublicAppUrl() {
     const line = fs.readFileSync(path.join(ROOT_DIR, '.env'), 'utf8').match(/^PUBLIC_APP_URL=(.*)$/m);
     if (line && line[1].trim()) return line[1].trim();
   } catch { /* no .env */ }
-  return process.env.PUBLIC_APP_URL || 'http://localhost:5173';
+  // On Render, RENDER_EXTERNAL_URL is the site's own https address.
+  return process.env.PUBLIC_APP_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173';
 }
 
 export const config = {
   port: Number(process.env.PORT || 4000),
   jwtSecret: process.env.JWT_SECRET || 'dev-only-insecure-secret',
   get publicAppUrl() { return readPublicAppUrl(); },
-  dbFile: path.join(ROOT_DIR, 'server/data/campus.db'),
+  dbFile: process.env.DB_FILE || path.join(ROOT_DIR, 'server/data/campus.db'),
+  // Hosted demo (e.g. Render): the server also serves the built website from client/dist.
+  clientDist: path.join(ROOT_DIR, 'client/dist'),
   samplesDir: path.join(ROOT_DIR, 'docs/mcp-samples'),
   vapid: {
     publicKey: process.env.VAPID_PUBLIC_KEY || '',

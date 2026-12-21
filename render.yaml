@@ -1,0 +1,21 @@
+# Render "Blueprint": one free web service that runs the whole app (website + API).
+# Render reads this file when you choose New → Blueprint and pick this repository.
+services:
+  - type: web
+    name: swiggy-campus-events
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    # Loads the demo data, then starts. Data resets on every restart (fine for a demo).
+    startCommand: npm run start:demo
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: JWT_SECRET
+        generateValue: true
+      # The team's Swiggy sign-in stays on the team laptop. The hosted demo uses
+      # saved Swiggy menus, clearly labelled "Simulated Swiggy data".
+      - key: SWIGGY_FORCE_FALLBACK
+        value: "true"
+      # Notification keys are generated automatically when these are not set.

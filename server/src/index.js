@@ -9,6 +9,8 @@ import orderRoutes from './routes/orders.js';
 import pushRoutes from './routes/push.js';
 import swiggyRoutes from './routes/swiggy.js';
 import cors from 'cors';
+import fs from 'node:fs';
+import path from 'node:path';
 import { config } from './config.js';
 import { db } from './db.js';
 import { getConnection } from './swiggy/oauth.js';
@@ -50,6 +52,17 @@ app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: 'Something went wrong on the server' });
 });
+
+// Hosted demo: serve the built website (npm run build) from the same address.
+// Any non-API page (e.g. /e/utsav-2026) gets index.html and React shows the right screen.
+if (fs.existsSync(path.join(config.clientDist, 'index.html'))) {
+  app.use(express.static(config.clientDist, { index: false }));
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
+    res.sendFile(path.join(config.clientDist, 'index.html'));
+  });
+  console.log('Serving the website from client/dist');
+}
 
 app.listen(config.port, () => {
   console.log(`API running on http://localhost:${config.port}`);

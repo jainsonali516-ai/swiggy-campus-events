@@ -22,9 +22,9 @@ export function VegDot({ veg, size = 14 }) {
 }
 
 // "ADD" button that becomes a  −  2  +  stepper once the item is in the cart
-export function QtyStepper({ qty, onAdd, onChange, disabled }) {
+export function QtyStepper({ qty, onAdd, onChange, disabled, disabledLabel = 'SOLD OUT' }) {
   if (disabled) {
-    return <span className="inline-flex h-9 w-24 items-center justify-center rounded-lg border border-line bg-surface text-xs font-bold text-faint">SOLD OUT</span>;
+    return <span className="inline-flex h-9 w-24 items-center justify-center rounded-lg border border-line bg-surface text-center text-xs font-bold text-faint">{disabledLabel}</span>;
   }
   if (!qty) {
     return (
