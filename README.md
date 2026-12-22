@@ -4,7 +4,7 @@ Hackathon prototype for the **Swiggy Food Challenge (Campus Partnerships track)*
 Students at a college fest scan a QR code, order ahead from food stalls, and get notified when their food is ready.
 
 ## 🔗 Try it live: **https://swiggy-campus-events.onrender.com**
-The link opens a **How it works** page with a 5-minute video with subtitles, one-tap logins for all four roles and a 5-minute "try this" path. Or log in with **student@demo.in**, **vendor@demo.in**, **organiser@demo.in** or **swiggy@demo.in** (password **demo1234**). It works on phones too.
+The link opens a **How it works** page with a 7-minute video with subtitles and music, one-tap logins for all four roles and a 5-minute "try this" path. Or log in with **student@demo.in**, **vendor@demo.in**, **organiser@demo.in** or **swiggy@demo.in** (password **demo1234**). It works on phones too.
 *The free server sleeps when unused, so the first visit can take about 1 minute. On the live site, Swiggy uses saved menus (labelled "Simulated Swiggy data"); live Swiggy runs on the team laptop and is shown in the demo video.*
 
 > **Concept prototype.** Not an official Swiggy product. No Swiggy logos are used, and no endorsement is implied.
@@ -14,7 +14,7 @@ The full spec is in [PRD.md](PRD.md). The team's changes to it (societies, event
 
 **Documents:**
 - [SUBMISSION.md](SUBMISSION.md): one-page overview for judges
-- [Campus_Events_User_Guide.pdf](Campus_Events_User_Guide.pdf): step-by-step guide to every screen, for all four roles (31 pages)
+- [Campus_Events_User_Guide.pdf](Campus_Events_User_Guide.pdf): step-by-step guide to every screen, for all four roles (36 pages, updated 22 Dec with pickup times, loyalty, planning and review summaries)
 - [docs/Roles_and_Swiggy_Profit.pdf](docs/Roles_and_Swiggy_Profit.pdf): what each role does and how Swiggy profits (2 pages)
 - [docs/How_Everyone_Profits.png](docs/How_Everyone_Profits.png): one-slide picture of how all four gain
 

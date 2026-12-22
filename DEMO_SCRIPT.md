@@ -98,6 +98,14 @@ Show the "What is real vs simulated" table below.
 
 ---
 
+## Extra 60 s: features added on 22 Dec *(optional, after the student journey)*
+
+- **Pickup time dial** (cart → *Pick a time*): "I can also choose when to collect. The dial shows 15-minute times; full ones are greyed out."
+- **Loyalty card** (log in as `ishita@demo.in`, open Maggi & Chai Point): "Every app order is a stamp. Ishita is Loyal, so she gets 10% off, and she has a ₹30 code she can use here or at the counter."
+- **Redeem at the counter** (`vendor@demo.in` → *🎁 Loyalty* tab → type `CHAI30`): "Only app orders earn stamps, so students and stalls have a reason to stay on the platform."
+- **Plan & vendors** (`organiser@demo.in`): "The organiser plans the stalls, asks the Swiggy team for vendors, and a confirmed vendor fills the gap straight away."
+- **Review summary** (any stall page): say whether it is the AI summary or the labelled basic one.
+
 ## What is real vs simulated
 
 | Part | Status |
@@ -114,7 +122,11 @@ Show the "What is real vs simulated" table below.
 | Organiser approvals, registered students list, stats, QR codes | **Real** |
 | Two approvals per stall: organiser (stall space) + Swiggy team (FSSAI food licence check) | **Real** (licence numbers are sample data) |
 | Student reviews (1–5 stars after collecting), stall ratings, stalls sorted by rating, Swiggy team's top stalls and low-rating warning | **Real** (past reviews are sample data) |
-| Money split per order: ₹3 platform fee + 7% to Swiggy, 3% to the organiser, the rest to the stall | **Real calculation**, but the money is **simulated** |
+| Money split per order: ₹3 platform fee + 7% to Swiggy, 3% to the organiser, the rest to the stall | **Real calculation**; the amounts are **illustrative** |
+| Pickup time dial (15-minute slots with a cap per slot), scheduled orders | **Real** |
+| Loyalty card: stamps, Regular 5% / Loyal 10% discount, ₹30 reward codes usable in the app or at the counter | **Real** (example settings; amounts are illustrative) |
+| Plan & vendors: event type, stalls needed, Find on Swiggy, Swiggy team suggestions, confirmed vendors counted in "Have" | **Real** (the app never contacts vendors) |
+| Review summary (Likes / Complaints / Suggestion) | **Real**: written by AI (Claude or Gemini) when the server has a key, otherwise a labelled keyword summary |
 | Swiggy menu import for vendors | **Real**: Swiggy MCP search and menu calls through the team's Swiggy account. If Swiggy can't be reached, it uses cached real Swiggy menus, clearly labelled **"Simulated Swiggy data"** |
 | **NEW-3:** "Order from Swiggy" search, menu, cart and bill | **Real**: live Swiggy MCP, using the team's Swiggy cart |
 | "Order from Swiggy" checkout and delivery tracking | **Simulated**: labelled **"Demo checkout"**, fake order ID and timeline. **No real Swiggy order is ever placed.** The order and payment tools are blocked by an allow-list in the backend |

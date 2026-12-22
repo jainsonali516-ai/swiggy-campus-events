@@ -35,7 +35,7 @@ const STEPS = [
 ];
 
 // Where each part of the video starts (seconds)
-const CHAPTERS = [['Intro', 0], ['Student', 44], ['Stall owner', 123], ['Organiser', 171], ['Swiggy team', 199], ['Order from Swiggy', 260]];
+const CHAPTERS = [['Intro', 0], ['Student', 44], ['Stall owner', 178], ['Organiser', 249], ['Swiggy team', 308], ['Order from Swiggy', 385]];
 
 export default function HowItWorks() {
   const { user, login } = useAuth();
@@ -65,7 +65,7 @@ export default function HowItWorks() {
             Swiggy checks the food and handles payments, and everyone earns from every order.
           </p>
           <div className="relative mt-5 flex flex-wrap gap-2">
-            <a href="#video" className="rounded-xl bg-white px-4 py-2.5 font-bold text-brand">▶ Watch the 5-minute video</a>
+            <a href="#video" className="rounded-xl bg-white px-4 py-2.5 font-bold text-brand">▶ Watch the 7-minute video</a>
             <a href="#try" className="rounded-xl border border-white/60 px-4 py-2.5 font-semibold">Try it yourself ↓</a>
             <a href={GUIDE} target="_blank" rel="noreferrer" className="rounded-xl border border-white/60 px-4 py-2.5 font-semibold">User guide (PDF) ↗</a>
             <a href={GITHUB} target="_blank" rel="noreferrer" className="rounded-xl border border-white/60 px-4 py-2.5 font-semibold">Code on GitHub ↗</a>
@@ -74,7 +74,7 @@ export default function HowItWorks() {
 
         {/* Video */}
         <section id="video" className="scroll-mt-20">
-          <h2 className="text-2xl font-extrabold">See how it works in 5 minutes</h2>
+          <h2 className="text-2xl font-extrabold">See how it works in 7 minutes</h2>
           <p className="mt-1 text-sm text-muted">A step-by-step walkthrough of every part, in simple English. Subtitles are built in, with light background music.</p>
           <div className="mt-3 overflow-hidden rounded-card border border-line bg-black shadow-sm md:mx-auto md:max-w-4xl">
             <video
