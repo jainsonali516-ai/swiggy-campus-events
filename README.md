@@ -14,7 +14,7 @@ The full spec is in [PRD.md](PRD.md). The team's changes to it (societies, event
 
 **Documents:**
 - [SUBMISSION.md](SUBMISSION.md): one-page overview for judges
-- [Campus_Events_User_Guide.pdf](Campus_Events_User_Guide.pdf): step-by-step guide to every screen, for all four roles (36 pages, updated 22 Dec with pickup times, loyalty, planning and review summaries)
+- [Campus_Events_User_Guide.pdf](Campus_Events_User_Guide.pdf): step-by-step guide to every screen, for all four roles (37 pages, updated 22 Dec with pickup times, loyalty, planning, budget and sponsors, and review summaries)
 - [docs/Roles_and_Swiggy_Profit.pdf](docs/Roles_and_Swiggy_Profit.pdf): what each role does and how Swiggy profits (2 pages)
 - [docs/How_Everyone_Profits.png](docs/How_Everyone_Profits.png): one-slide picture of how all four gain
 
