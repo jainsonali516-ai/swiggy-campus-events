@@ -1,8 +1,10 @@
 // Review summary for one stall: "Likes / Complaints / Action for the stall".
 //
-// With Claude API credentials (ANTHROPIC_API_KEY in .env, or an `ant auth login` profile)
-// the summary is written by Claude. Without them, a simple built-in summary is used, labelled
-// as such, so the app still works everywhere. Summaries are saved and only made again when
+// Which AI writes it (server-side keys only, in .env or the hosting settings, never in git):
+//   ANTHROPIC_API_KEY set -> Claude (Gemini is tried next if Claude fails and a Gemini key is set)
+//   only GEMINI_API_KEY   -> Google Gemini (model from GEMINI_MODEL, default below)
+//   neither               -> a simple built-in keyword summary, labelled as such,
+// so the app still works everywhere. Summaries are saved and only made again when
 // a new review arrives, so the AI is called at most once per new review per stall.
 //
 // Privacy: only the star rating and the review text are sent, never names or emails.
@@ -10,12 +12,15 @@ import Anthropic from '@anthropic-ai/sdk';
 import { db } from '../db.js';
 
 const MODEL = 'claude-opus-5-5';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 const MIN_REVIEWS = 2; // below this there is nothing to summarise
 
 let client = null;
 let aiOffUntil = 0; // after a credentials/network failure, don't retry for a few minutes
+const hasClaudeKey = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
 function getClient() {
   if (Date.now() < aiOffUntil) return null;
+  if (!hasClaudeKey() && process.env.GEMINI_API_KEY) return null; // Gemini-only setup
   try {
     client ??= new Anthropic(); // reads ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN or an `ant` profile
     return client;
@@ -42,10 +47,61 @@ function parseLines(text) {
   return likes && complaints && action ? { likes, complaints, action } : null;
 }
 
+const reviewText = (stallName, reviews) => `Stall: ${stallName}\nReviews (${reviews.length}):\n`
+  + reviews.map((r) => `- ${r.rating}/5${r.comment ? `: ${r.comment}` : ' (no comment)'}`).join('\n');
+
+// Google Gemini, through its REST API (generateContent). The key goes in a header, never in the URL or logs.
+let geminiOffUntil = 0;
+const geminiPossible = () => Boolean(process.env.GEMINI_API_KEY) && Date.now() >= geminiOffUntil;
+async function geminiSummary(stallName, reviews) {
+  if (!geminiPossible()) return null;
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: [{ role: 'user', parts: [{ text: reviewText(stallName, reviews) }] }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 2000 },
+      }),
+      signal: AbortSignal.timeout(30000),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        console.warn(`AI review summary: Gemini refused the request (HTTP ${res.status}). Check GEMINI_API_KEY; using the basic summary.`);
+        geminiOffUntil = Date.now() + 10 * 60 * 1000;
+      } else if (res.status === 404) {
+        console.warn(`AI review summary: Gemini model "${GEMINI_MODEL}" not found. Set GEMINI_MODEL to a current model; using the basic summary.`);
+        geminiOffUntil = Date.now() + 10 * 60 * 1000;
+      } else if (res.status === 429) {
+        console.warn('AI review summary: Gemini rate limit reached; using the basic summary for now.');
+        geminiOffUntil = Date.now() + 60 * 1000;
+      } else {
+        console.warn(`AI review summary: Gemini error ${res.status}; using the basic summary.`);
+      }
+      return null;
+    }
+    const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('\n');
+    return parseLines(text); // null if blocked or not in the expected 3-line shape
+  } catch {
+    console.warn('AI review summary: could not reach Gemini; using the basic summary.');
+    geminiOffUntil = Date.now() + 60 * 1000;
+    return null;
+  }
+}
+
+// Claude first (if configured), then Gemini. Returns { likes, complaints, action, ai_by } or null.
 async function aiSummary(stallName, reviews) {
+  const claude = await claudeSummary(stallName, reviews);
+  if (claude) return { ...claude, ai_by: 'Claude' };
+  const gemini = await geminiSummary(stallName, reviews);
+  return gemini ? { ...gemini, ai_by: 'Gemini' } : null;
+}
+
+async function claudeSummary(stallName, reviews) {
   const c = getClient();
   if (!c) return null;
-  const list = reviews.map((r) => `- ${r.rating}/5${r.comment ? `: ${r.comment}` : ' (no comment)'}`).join('\n');
   try {
     const response = await c.beta.messages.create({
       model: MODEL,
@@ -54,7 +110,7 @@ async function aiSummary(stallName, reviews) {
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default', // if the model declines, the API retries on a fallback model
       system: SYSTEM,
-      messages: [{ role: 'user', content: `Stall: ${stallName}\nReviews (${reviews.length}):\n${list}` }],
+      messages: [{ role: 'user', content: reviewText(stallName, reviews) }],
     });
     if (response.stop_reason === 'refusal') return null;
     const text = response.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n');
@@ -116,7 +172,7 @@ export async function stallReviewSummary(stallId) {
   if (reviews.length < MIN_REVIEWS) return null;
 
   const saved = db.prepare('SELECT * FROM review_summaries WHERE stall_id = ?').get(stallId);
-  const aiPossible = Boolean(getClient());
+  const aiPossible = Boolean(getClient()) || geminiPossible();
   // Reuse the saved summary unless there are new reviews (or it was basic and the AI is now available)
   if (saved && saved.review_count === reviews.length && !(saved.source === 'basic' && aiPossible)) {
     return { ...JSON.parse(saved.body), source: saved.source, review_count: saved.review_count };

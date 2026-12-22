@@ -207,7 +207,7 @@ export function StallPhotos({ stallId, ids, size = 'h-28 w-40 md:h-36 md:w-52' }
 }
 
 // Short summary of student reviews: Likes / Complaints / Action for the stall.
-// Written by Claude (AI) when the server has Claude API access, otherwise a simple keyword summary.
+// Written by AI (Claude or Gemini, whichever key the server has), otherwise a simple keyword summary.
 // The label always says which one it is.
 export function ReviewSummary({ stallId, compact = false }) {
   const [s, setS] = useState(null);
@@ -228,7 +228,7 @@ export function ReviewSummary({ stallId, compact = false }) {
         {rows.map(([k, v]) => [<dt key={k} className="font-semibold">{k}</dt>, <dd key={k + 'v'}>{v}</dd>])}
       </dl>
       <p className="mt-1.5 text-[11px] text-faint">
-        {ai ? 'Written by AI (Claude) from student reviews. It can make mistakes.' : 'Basic keyword summary. The AI summary turns on when the server has a Claude API key.'}
+        {ai ? `Written by AI (${s.ai_by || 'Claude'}) from student reviews. It can make mistakes.` : 'Basic keyword summary. The AI summary turns on when the server has a Claude or Gemini API key.'}
       </p>
     </div>
   );
