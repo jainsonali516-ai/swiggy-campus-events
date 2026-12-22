@@ -140,7 +140,7 @@ export function VendorLoyalty({ stall }) {
       </ul>
       <div className="mt-3 grid grid-cols-2 gap-2 text-center text-sm md:grid-cols-4">
         {[[stats.repeat_customers, 'Repeat customers'], [stats.regulars, 'Regulars (3+ orders)'],
-          [`${stats.used_in_app} / ${stats.used_at_counter}`, 'Rewards used: app / counter'], [`₹${stats.discount_given}`, 'Discounts given in app']]
+          [`${stats.used_in_app} / ${stats.used_at_counter}`, 'Rewards used: app / counter'], [`₹${stats.discount_given}`, 'Discounts given in app (illustrative)']]
           .map(([v, l]) => <div key={l} className="rounded-xl bg-surface p-2"><p className="text-lg font-extrabold">{v}</p><p className="text-xs text-muted">{l}</p></div>)}
       </div>
 

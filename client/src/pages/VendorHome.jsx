@@ -315,7 +315,7 @@ export default function VendorHome() {
                     <Toggle on={Boolean(stall.is_open)} onChange={setOpen} label="Stall open" />
                   </div>
                   <p className="mt-2 text-sm text-muted">
-                    Sales ₹{stall.food_total} · <b className="text-ink">you get ₹{stall.vendor_payout}</b> <span className="text-xs">(after 7% Swiggy + 3% organiser · simulated)</span>
+                    Sales ₹{stall.food_total} · <b className="text-ink">you get ₹{stall.vendor_payout}</b> <span className="text-xs">(after 7% Swiggy + 3% organiser · illustrative figures)</span>
                   </p>
                   {stall.review_count >= 2 && <ReviewSummary stallId={stall.id} compact />}
                 </>

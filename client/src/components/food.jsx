@@ -263,19 +263,79 @@ export function PickupPicker({ slots, value, onChange, waitMinutes }) {
       </div>
       {later && (
         <>
-          <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1">
-            {slots.map((s) => (
-              <button key={s.at} type="button" disabled={s.full} onClick={() => onChange(s.at)}
-                className={`shrink-0 rounded-lg border px-3 py-2 text-sm ${value === s.at ? 'border-brand bg-brand font-bold text-white' : s.full ? 'border-line bg-surface text-faint line-through' : 'border-line bg-white font-semibold'}`}>
-                {pickupTime(s.at)}{s.full ? ' · full' : ''}
-              </button>
-            ))}
-          </div>
+          <TimeDial slots={slots} value={value} onChange={onChange} />
           <p className="mt-1 text-xs text-muted">
             {value ? `Your food will be made just before ${pickupTime(value)}. Come to the stall then.` : 'Choose a time. Each slot takes only as many orders as the stall can make in 15 minutes.'}
           </p>
         </>
       )}
+    </div>
+  );
+}
+
+// A clock face for one hour at a time: the 15-minute pickup slots sit on the rim at :00, :15, :30, :45.
+// Arrows move to the previous / next hour. Full slots are greyed out. Times are India time.
+const IST = 'Asia/Kolkata';
+const slotDate = (at) => new Date(at.replace(' ', 'T') + 'Z');
+function istParts(at) {
+  const d = slotDate(at);
+  const get = (o) => d.toLocaleString('en-IN', { timeZone: IST, ...o });
+  return { hourKey: d.toLocaleDateString('en-CA', { timeZone: IST }) + ' ' + get({ hour: '2-digit', hour12: false }),
+    minute: Number(get({ minute: '2-digit' })), hourLabel: get({ hour: 'numeric', hour12: true }).toUpperCase().replace(/\s+/g, ' ') };
+}
+export function TimeDial({ slots, value, onChange }) {
+  const hours = [];
+  for (const s of slots) {
+    const p = istParts(s.at);
+    let h = hours.find((x) => x.key === p.hourKey);
+    if (!h) hours.push(h = { key: p.hourKey, label: p.hourLabel, at: s.at, slots: [] });
+    h.slots.push({ ...s, minute: p.minute });
+  }
+  const chosenHour = value ? hours.findIndex((h) => h.slots.some((s) => s.at === value)) : -1;
+  const [idx, setIdx] = useState(Math.max(0, chosenHour));
+  if (!hours.length) return <p className="mt-2 text-sm text-muted">No pickup times left today.</p>;
+  const i = Math.min(idx, hours.length - 1);
+  const hour = hours[i];
+  const chosen = hour.slots.find((s) => s.at === value);
+  const mins = value ? Math.max(0, Math.round((slotDate(value) - Date.now()) / 60000)) : null;
+  const R = 88; // rim radius in px (dial is 230px)
+  const pos = (minute) => { const a = (minute / 60) * 2 * Math.PI - Math.PI / 2; return { left: 115 + R * Math.cos(a), top: 115 + R * Math.sin(a) }; };
+  const arrow = 'grid h-10 w-10 place-items-center rounded-full border border-line bg-white text-lg font-bold text-brand disabled:opacity-30';
+  return (
+    <div className="mt-3 flex items-center justify-center gap-3" data-testid="time-dial">
+      <button type="button" className={arrow} disabled={i === 0} onClick={() => setIdx(i - 1)} aria-label="Earlier hour">‹</button>
+      <div className="relative h-[230px] w-[230px] shrink-0 rounded-full border-2 border-line bg-surface">
+        {/* hour label and 5-minute ticks */}
+        {Array.from({ length: 12 }, (_, k) => {
+          const a = (k / 12) * 360;
+          return <span key={k} className={`absolute left-1/2 top-1/2 w-0.5 ${k % 3 === 0 ? 'h-2.5 bg-muted' : 'h-1.5 bg-line'}`}
+            style={{ transform: `rotate(${a}deg) translateY(-108px)`, transformOrigin: '0 0' }} />;
+        })}
+        {chosen && (
+          <span className="absolute left-1/2 top-1/2 h-0.5 origin-left rounded bg-brand"
+            style={{ width: R - 22, transform: `rotate(${(chosen.minute / 60) * 360 - 90}deg)` }} />
+        )}
+        <div className="absolute inset-[62px] grid place-items-center rounded-full bg-white text-center shadow-sm">
+          {chosen ? (
+            <span><span className="block text-lg font-extrabold leading-tight">{pickupTime(chosen.at)}</span><span className="block text-[11px] text-muted">in {mins} min</span></span>
+          ) : (
+            <span><span className="block text-base font-extrabold leading-tight">{hour.label}</span><span className="block text-[11px] text-muted">tap a time</span></span>
+          )}
+        </div>
+        {hour.slots.map((s) => {
+          const on = s.at === value;
+          return (
+            <button key={s.at} type="button" disabled={s.full} onClick={() => onChange(s.at)} data-testid="dial-slot"
+              aria-label={`${pickupTime(s.at)}${s.full ? ', full' : ''}`}
+              className={`absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 text-xs font-bold transition ${
+                on ? 'border-brand bg-brand text-white shadow' : s.full ? 'border-line bg-surface text-faint line-through' : 'border-brand/40 bg-white text-ink hover:border-brand'}`}
+              style={pos(s.minute)}>
+              {`:${String(s.minute).padStart(2, '0')}`}
+            </button>
+          );
+        })}
+      </div>
+      <button type="button" className={arrow} disabled={i === hours.length - 1} onClick={() => setIdx(i + 1)} aria-label="Later hour">›</button>
     </div>
   );
 }

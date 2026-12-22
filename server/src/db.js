@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS stalls (
   is_open       INTEGER NOT NULL DEFAULT 1,
   prep_minutes  INTEGER NOT NULL DEFAULT 4,            -- the stall owner's estimate: minutes to make one order
   loyalty_on    INTEGER NOT NULL DEFAULT 0,            -- 1 = the stall runs the loyalty card (see loyalty.js)
+  category      TEXT,                                  -- plan category it fills, set by the organiser ("counts as"); NULL = guessed from the tag
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -218,7 +219,8 @@ CREATE TABLE IF NOT EXISTS vendor_leads (
   detail        TEXT NOT NULL DEFAULT '',              -- cuisines, area, rating
   restaurant_id TEXT,                                  -- Swiggy restaurant id, when found through Swiggy search
   note          TEXT NOT NULL DEFAULT '',
-  status        TEXT NOT NULL CHECK (status IN ('suggested','shortlisted','contacted','dismissed')),
+  status        TEXT NOT NULL CHECK (status IN ('suggested','shortlisted','contacted','confirmed','dismissed')), -- confirmed = organiser wants this vendor
+  stall_id      INTEGER REFERENCES stalls(id),         -- the vendor's stall in the app, once they've registered (linked by the organiser)
   created_by    INTEGER NOT NULL REFERENCES users(id),
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -255,6 +257,14 @@ if (orderCols.length && !orderCols.includes('pickup_at')) {
 }
 if (stallCols.length && !stallCols.includes('loyalty_on')) {
   db.exec('ALTER TABLE stalls ADD COLUMN loyalty_on INTEGER NOT NULL DEFAULT 0');
+}
+if (stallCols.length && !stallCols.includes('category')) {
+  db.exec('ALTER TABLE stalls ADD COLUMN category TEXT');
+}
+const leadCols = db.prepare('PRAGMA table_info(vendor_leads)').all().map((c) => c.name);
+if (leadCols.length && !leadCols.includes('stall_id')) {
+  db.exec('ALTER TABLE vendor_leads ADD COLUMN stall_id INTEGER REFERENCES stalls(id)');
+  console.error('\n*** Vendor "confirmed" status needs a fresh database. Run:  npm run seed  ***\n');
 }
 if (orderCols.length && !orderCols.includes('discount')) {
   db.exec('ALTER TABLE orders ADD COLUMN discount INTEGER NOT NULL DEFAULT 0');

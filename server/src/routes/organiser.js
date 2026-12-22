@@ -12,7 +12,7 @@ import * as oauth from '../swiggy/oauth.js';
 import { callTool } from '../swiggy/client.js';
 import { swiggyMode } from '../swiggy/service.js';
 import { decideStall } from '../stallApproval.js';
-import { CATEGORIES, EVENT_TYPES, loadPlan, savePlan, findOnSwiggy, addLead } from '../eventPlan.js';
+import { CATEGORIES, EVENT_TYPES, loadPlan, savePlan, findOnSwiggy, addLead, setLeadStatus, linkLeadStall, setStallCategory, eventStalls, stallCategory } from '../eventPlan.js';
 
 const router = Router();
 router.use(requireRole('organiser')); // every route below is organiser-only
@@ -74,7 +74,7 @@ const needEvent = (res) => { const e = currentEvent(); if (!e) res.status(404).j
 // GET /api/organiser/plan: the plan, stalls already there per type, what's missing, vendor leads
 router.get('/plan', (req, res) => {
   const e = needEvent(res); if (!e) return;
-  res.json({ event: e, categories: CATEGORIES.map(({ key, label, icon }) => ({ key, label, icon })), event_types: EVENT_TYPES, ...loadPlan(e.id) });
+  res.json({ event: e, categories: CATEGORIES.map(({ key, label, icon }) => ({ key, label, icon })), event_types: EVENT_TYPES, stalls: eventStalls(e.id), ...loadPlan(e.id) });
 });
 
 // PUT /api/organiser/plan  { event_type, footfall, notes, needs: { snacks: 2, ... } }
@@ -109,15 +109,28 @@ router.post('/leads', (req, res) => {
   res.status(201).json(loadPlan(e.id));
 });
 
-// PATCH /api/organiser/leads/:id  { status: 'shortlisted' | 'contacted' | 'dismissed' }
+// PATCH /api/organiser/leads/:id  { status: 'shortlisted' | 'contacted' | 'confirmed' | 'dismissed' }
+// confirmed = the organiser wants this vendor: it counts towards "Have" straight away.
 router.patch('/leads/:id', (req, res) => {
   const e = needEvent(res); if (!e) return;
-  const status = String(req.body?.status || '');
-  if (!['shortlisted', 'contacted', 'dismissed'].includes(status)) return res.status(400).json({ error: 'Invalid status' });
-  const lead = db.prepare('SELECT id FROM vendor_leads WHERE id = ? AND event_id = ?').get(Number(req.params.id), e.id);
-  if (!lead) return res.status(404).json({ error: 'Vendor not found' });
-  db.prepare('UPDATE vendor_leads SET status = ? WHERE id = ?').run(status, lead.id);
-  res.json(loadPlan(e.id));
+  const r = setLeadStatus(e.id, req.params.id, String(req.body?.status || ''));
+  if (r.error) return res.status(r.status).json({ error: r.error });
+  res.json({ stalls: eventStalls(e.id), ...loadPlan(e.id) });
+});
+
+// PATCH /api/organiser/leads/:id/stall  { stall_id | null }: link a confirmed vendor to their stall in the app
+router.patch('/leads/:id/stall', (req, res) => {
+  const e = needEvent(res); if (!e) return;
+  const r = linkLeadStall(e.id, req.params.id, req.body?.stall_id ?? null);
+  if (r.error) return res.status(r.status).json({ error: r.error });
+  res.json({ stalls: eventStalls(e.id), ...loadPlan(e.id) });
+});
+
+// PATCH /api/organiser/stalls/:id/category  { category | null }: which planned stall type this stall fills
+router.patch('/stalls/:id/category', (req, res) => {
+  const r = setStallCategory(req.params.id, req.body?.category ?? null);
+  if (r.error) return res.status(r.status).json({ error: r.error });
+  res.json({ ok: true });
 });
 
 // ---------------- Approvals: societies (NEW-1) and stalls (FR-27) ----------------
@@ -133,7 +146,7 @@ router.get('/societies', (req, res) => {
 
 router.get('/stalls', (req, res) => {
   const stalls = db.prepare(`
-    SELECT s.id, s.name, s.tag, s.description, s.status, s.organiser_status, s.swiggy_status, s.swiggy_note, s.fssai_no,
+    SELECT s.id, s.name, s.tag, s.category, s.description, s.status, s.organiser_status, s.swiggy_status, s.swiggy_note, s.fssai_no,
            s.is_open, s.order_prefix, s.created_at,
            so.name AS society_name, so.status AS society_status, u.name AS owner_name, u.email AS owner_email,
            (SELECT COUNT(*) FROM menu_items m WHERE m.stall_id = s.id AND m.is_draft = 0) AS published_items,
@@ -141,8 +154,9 @@ router.get('/stalls', (req, res) => {
            (SELECT COUNT(*) FROM menu_items m WHERE m.stall_id = s.id AND m.source = 'swiggy_import') AS imported_items
     FROM stalls s JOIN users u ON u.id = s.owner_id LEFT JOIN societies so ON so.id = s.society_id
     ORDER BY CASE WHEN s.organiser_status = 'pending' AND s.status != 'rejected' THEN 0 WHEN s.status = 'pending' THEN 1
-                  WHEN s.status = 'approved' THEN 2 ELSE 3 END, s.name`).all();
-  res.json({ stalls });
+                  WHEN s.status = 'approved' THEN 2 ELSE 3 END, s.name`).all()
+    .map((s) => ({ ...s, counts_as: stallCategory(s) }));
+  res.json({ stalls, categories: CATEGORIES.map(({ key, label, icon }) => ({ key, label, icon })) });
 });
 
 // POST /api/organiser/societies/:id/approve | reject

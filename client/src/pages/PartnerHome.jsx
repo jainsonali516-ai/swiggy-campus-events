@@ -1,7 +1,7 @@
 // Swiggy team dashboard (swiggy accounts only), in two tabs:
 //   Food checks: approve each stall's food licence (FSSAI) before it can sell.
 //                A stall goes live only when the organiser AND the Swiggy team approve it.
-//   Payments:    how the money from campus orders is split (SIMULATED: demo payments only).
+//   Payments:    how the money from campus orders is split (ILLUSTRATIVE figures: demo payments only).
 // The college organiser keeps the event, societies, students and QR codes.
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -198,7 +198,7 @@ function TopStalls() {
             </li>
           ))}
         </ol>
-        <p className="mt-3 text-xs text-faint">Sales are food totals of paid orders (simulated payments). Ratings come from students after they collect their food. A stall is flagged when 3+ students rate it below 3.5.</p>
+        <p className="mt-3 text-xs text-faint">Sales are food totals of paid orders (illustrative figures). Ratings come from students after they collect their food. A stall is flagged when 3+ students rate it below 3.5.</p>
       </Card>
     </div>
   );
@@ -216,7 +216,7 @@ function Payments() {
   return (
     <div className="space-y-4">
       <div className="inline-flex items-center gap-1 rounded-full bg-[#fff6d6] px-2.5 py-1 text-xs font-bold text-[#8a6400]">
-        ⚠ SIMULATED · demo payments, no real money moves
+        ⚠ ILLUSTRATIVE figures · no real money moves
       </div>
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-4">

@@ -8,7 +8,7 @@
 //                       Use it in the app at checkout, or show the code at the stall counter
 //                       (offline visit): the stall owner types it in and gives ₹30 off the bill.
 //
-// These are EXAMPLE settings for the prototype. Money is simulated like every other payment here.
+// These are EXAMPLE settings for the prototype. Amounts are illustrative, like every other money figure here.
 import { randomInt } from 'node:crypto';
 import { db } from './db.js';
 

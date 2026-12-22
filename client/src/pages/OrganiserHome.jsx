@@ -57,7 +57,7 @@ function Overview({ goTo }) {
       <div className="grid grid-cols-2 gap-2 md:grid-cols-5 md:gap-4 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
         <Stat value={s.totalOrders} label="Orders so far" />
         <Stat value={`₹${s.revenue}`} label="Order value (demo payments)" />
-        <Stat value={`₹${s.organiserEarnings}`} label="Your share: 3% of every order (simulated)" />
+        <Stat value={`₹${s.organiserEarnings}`} label="Your share: 3% of every order (illustrative)" />
         <Stat value={s.registrations} label="Students registered" />
         <Stat value={o.approvedStalls} label="Live stalls" />
       </div>
@@ -100,6 +100,13 @@ function Approvals() {
   async function decide(kind, id, action) {
     setBusy(`${kind}${id}`); setError('');
     try { await api(`/organiser/${kind}/${id}/${action}`, { method: 'POST' }); await (kind === 'societies' ? soc.load() : st.load()); }
+    catch (e) { setError(e.message); }
+    finally { setBusy(''); }
+  }
+
+  async function setCountsAs(id, category) {
+    setBusy(`cat${id}`); setError('');
+    try { await api(`/organiser/stalls/${id}/category`, { method: 'PATCH', body: { category: category || null } }); await st.load(); }
     catch (e) { setError(e.message); }
     finally { setBusy(''); }
   }
@@ -154,6 +161,16 @@ function Approvals() {
                 Menu: {s.published_items} published{s.draft_items ? `, ${s.draft_items} draft` : ''}
                 {s.imported_items ? ` · ${s.imported_items} started from a Swiggy template` : ''}
               </p>
+              {s.status !== 'rejected' && (
+                <label className="mt-2 flex items-center gap-2 text-xs text-muted" data-testid="counts-as">
+                  Counts in your plan as
+                  <select value={s.category || ''} disabled={busy === `cat${s.id}`} onChange={(e) => setCountsAs(s.id, e.target.value)}
+                    className="rounded-lg border border-line bg-white px-2 py-1 text-xs font-semibold text-ink">
+                    <option value="">{s.category ? 'Guess from cuisine' : `${st.data.categories.find((c) => c.key === s.counts_as)?.label || 'Not counted'} (guessed)`}</option>
+                    {st.data.categories.map((c) => <option key={c.key} value={c.key}>{c.icon} {c.label}</option>)}
+                  </select>
+                </label>
+              )}
               {s.status === 'pending' && s.published_items === 0 && <p className="mt-1 text-xs font-semibold text-brand">No published items yet</p>}
               {s.organiser_status === 'approved' && s.swiggy_status === 'pending' && (
                 <p className="mt-1 text-xs text-muted">You approved it. It goes live after the Swiggy team checks the food licence.</p>

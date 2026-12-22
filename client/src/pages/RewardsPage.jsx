@@ -33,7 +33,7 @@ export default function RewardsPage() {
             <li>• {regular.min}+ orders at a stall: <b className="text-ink">{regular.label}, {regular.percent}% off</b>. {loyal.min}+: <b className="text-ink">{loyal.label}, {loyal.percent}% off</b>. Taken off automatically.</li>
             <li>• Every {rules.stampsPerReward}th order: a <b className="text-ink">₹{rules.rewardAmount} reward code</b>. Use it in the app, or show it at the stall counter when you walk up and pay there.</li>
           </ul>
-          <p className="mt-2 text-xs text-faint">Concept prototype: example settings, each stall chooses to join. Payments are simulated.</p>
+          <p className="mt-2 text-xs text-faint">Concept prototype: example settings, each stall chooses to join. Amounts are illustrative.</p>
         </div>
 
         {started.length === 0 && <EmptyState icon="🎟️" title="No loyalty cards yet">Order from a stall and collect your food to get your first stamp.</EmptyState>}

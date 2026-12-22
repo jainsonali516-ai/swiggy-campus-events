@@ -1,4 +1,4 @@
-// How the money from one campus order would be split. SIMULATED: payments are demo only,
+// How the money from one campus order would be split. ILLUSTRATIVE figures: payments are demo only,
 // so these are numbers on screen, not real transfers.
 //
 // Example, ₹100 of food:

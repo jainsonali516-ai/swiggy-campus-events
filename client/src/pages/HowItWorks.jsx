@@ -157,7 +157,7 @@ export default function HowItWorks() {
         <section className="grid gap-4 md:grid-cols-2">
           <div className="rounded-card border border-line bg-white p-5">
             <h2 className="text-xl font-extrabold">How everyone earns</h2>
-            <p className="text-sm text-muted">Every order is paid through Swiggy. For ₹100 of food the student pays ₹103:</p>
+            <p className="text-sm text-muted">Every order is paid through Swiggy. For ₹100 of food the student pays ₹103 <span className="text-faint">(illustrative split)</span>:</p>
             <div className="mt-3 flex h-10 overflow-hidden rounded-xl text-sm font-bold text-white">
               <div className="flex items-center justify-center bg-ok" style={{ width: '87.4%' }}>Stall ₹90</div>
               <div className="flex items-center justify-center bg-brand" style={{ width: '9.7%' }}>₹10</div>

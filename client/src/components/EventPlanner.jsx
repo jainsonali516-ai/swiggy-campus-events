@@ -7,8 +7,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 import { Button, Card, Chip, EmptyState, ErrorBox, FullPageSpinner, Input } from './ui.jsx';
 
-const LEAD_TONE = { suggested: 'orange', shortlisted: 'green', contacted: 'green', dismissed: 'grey' };
-const LEAD_WORD = { suggested: 'Suggested by Swiggy', shortlisted: 'Shortlisted', contacted: 'Contacted', dismissed: 'Not needed' };
+const LEAD_TONE = { suggested: 'orange', shortlisted: 'green', contacted: 'green', confirmed: 'green', dismissed: 'grey' };
+const LEAD_WORD = { suggested: 'Suggested by Swiggy', shortlisted: 'Shortlisted', contacted: 'Contacted', confirmed: 'Confirmed by organiser ✅', dismissed: 'Not needed' };
 
 // Swiggy restaurant search for one stall type, with a button on each result
 export function SwiggyFinder({ path, category, label, onPick, pickLabel, picked = [] }) {
@@ -46,7 +46,7 @@ export function SwiggyFinder({ path, category, label, onPick, pickLabel, picked 
   );
 }
 
-function LeadList({ leads, cats, onStatus }) {
+function LeadList({ leads, cats, onStatus, stalls, onLink }) {
   if (!leads.length) return <p className="text-sm text-muted">No vendors yet. Search Swiggy above, or ask the Swiggy team for help.</p>;
   return (
     <ul className="space-y-2">
@@ -60,9 +60,28 @@ function LeadList({ leads, cats, onStatus }) {
             </div>
             <Chip tone={LEAD_TONE[l.status]}>{LEAD_WORD[l.status]}</Chip>
           </div>
-          {onStatus && l.status !== 'dismissed' && (
+          {l.status === 'confirmed' && (
+            <p className="mt-1 text-xs text-ok">
+              {l.stall_id ? <>Stall in the app: <b>{l.stall_name}</b> ({l.stall_status === 'approved' ? 'live' : 'waiting for approval'}). Counted under {cats[l.category]?.label}.</>
+                : <>Counted under {cats[l.category]?.label} as a confirmed vendor (stall not set up in the app yet).</>}
+            </p>
+          )}
+          {onStatus && l.status === 'confirmed' && onLink && (
+            <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="link-stall">
+              <label className="flex w-full flex-col gap-1 text-xs text-muted sm:w-auto sm:flex-row sm:items-center sm:gap-2">Their stall in the app:
+                <select value={l.stall_id || ''} onChange={(e) => onLink(l.id, e.target.value || null)}
+                  className="rounded-lg border border-line bg-white px-2 py-1 text-xs font-semibold text-ink">
+                  <option value="">Not set up yet</option>
+                  {stalls.map((s) => <option key={s.id} value={s.id}>{s.name}{s.status === 'pending' ? ' (waiting for approval)' : ''}</option>)}
+                </select>
+              </label>
+              <button className="text-xs text-muted underline" onClick={() => onStatus(l.id, 'contacted')}>Undo confirm</button>
+            </div>
+          )}
+          {onStatus && l.status !== 'dismissed' && l.status !== 'confirmed' && (
             <div className="mt-2 flex flex-wrap gap-2">
-              {l.status === 'suggested' && <Button className="!px-3 !py-1.5 text-xs" onClick={() => onStatus(l.id, 'shortlisted')}>Shortlist</Button>}
+              <Button className="!bg-ok !px-3 !py-1.5 text-xs" onClick={() => onStatus(l.id, 'confirmed')}>✅ Confirm vendor</Button>
+              {l.status === 'suggested' && <Button variant="secondary" className="!px-3 !py-1.5 text-xs" onClick={() => onStatus(l.id, 'shortlisted')}>Shortlist</Button>}
               {l.status !== 'contacted' && <Button variant="secondary" className="!px-3 !py-1.5 text-xs" onClick={() => onStatus(l.id, 'contacted')}>Mark contacted</Button>}
               <Button variant="secondary" className="!px-3 !py-1.5 text-xs" onClick={() => onStatus(l.id, 'dismissed')}>Not needed</Button>
             </div>
@@ -102,6 +121,7 @@ export function OrganiserPlan() {
   const send = () => run('send', async () => { apply(await api('/organiser/plan/send', { method: 'POST' })); setMsg('Sent to the Swiggy team ✓'); });
   const pick = async (lead) => { const x = await api('/organiser/leads', { method: 'POST', body: lead }); apply(x); };
   const setStatus = (id, status) => run('lead', async () => apply(await api(`/organiser/leads/${id}`, { method: 'PATCH', body: { status } })));
+  const linkStall = (id, stallId) => run('lead', async () => apply(await api(`/organiser/leads/${id}/stall`, { method: 'PATCH', body: { stall_id: stallId ? Number(stallId) : null } })));
   const signupLink = `${window.location.origin}/login?mode=signup&role=vendor`;
   const shown = d.categories.filter((c) => (form.needs[c.key] || 0) > 0 || d.have[c.key] > 0);
   const others = d.categories.filter((c) => !shown.includes(c));
@@ -135,7 +155,7 @@ export function OrganiserPlan() {
       {/* 2. Stalls needed */}
       <Card className="p-4 md:p-6">
         <h2 className="text-lg font-extrabold">2. Which food stalls do you need?</h2>
-        <p className="text-sm text-muted">"Have" counts stalls already live or waiting for approval at your event.{type && type.key !== 'other' ? ` Starting mix for a ${type.label.toLowerCase()}: change it as you like.` : ''}</p>
+        <p className="text-sm text-muted">"Have" counts stalls already live or waiting for approval at your event, plus vendors you have confirmed.{type && type.key !== 'other' ? ` Starting mix for a ${type.label.toLowerCase()}: change it as you like.` : ''}</p>
         <ul className="mt-3 divide-y divide-line" data-testid="plan-needs">
           {shown.map((c) => {
             const need = form.needs[c.key] || 0, have = d.have[c.key];
@@ -146,6 +166,11 @@ export function OrganiserPlan() {
                   <div className="min-w-0">
                     <p className="font-semibold">{c.icon} {c.label}</p>
                     <p className="text-xs text-muted">Have {have} · {missing ? <b className="text-nonveg">{missing} more needed</b> : need ? <span className="text-ok">✓ covered</span> : 'not needed'}</p>
+                    {have > 0 && (() => {
+                      const x = d.have_detail?.[c.key] || {};
+                      const parts = [x.approved && `${x.approved} live`, x.pending && `${x.pending} waiting for approval`, x.confirmed && `${x.confirmed} confirmed vendor${x.confirmed > 1 ? 's' : ''} (stall not set up yet)`].filter(Boolean);
+                      return <p className="text-[11px] text-faint" data-testid={`have-${c.key}`}>{parts.join(' · ')}</p>;
+                    })()}
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     {gapKeys.includes(c.key) && !dirty && (
@@ -226,9 +251,9 @@ export function OrganiserPlan() {
       <Card className="p-4 md:p-6" data-testid="vendor-leads">
         <h2 className="text-lg font-extrabold">Your vendor list</h2>
         <p className="mb-3 text-xs text-muted">Contact these vendors yourself and share the sign-up link. This prototype does not message anyone.</p>
-        {swiggyLeads.length > 0 && <><p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted">Suggested by the Swiggy team</p><LeadList leads={swiggyLeads} cats={cats} onStatus={setStatus} /><div className="h-4" /></>}
+        {swiggyLeads.length > 0 && <><p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted">Suggested by the Swiggy team</p><LeadList leads={swiggyLeads} cats={cats} onStatus={setStatus} stalls={d.stalls || []} onLink={linkStall} /><div className="h-4" /></>}
         <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted">Your shortlist</p>
-        <LeadList leads={myLeads} cats={cats} onStatus={setStatus} />
+        <LeadList leads={myLeads} cats={cats} onStatus={setStatus} stalls={d.stalls || []} onLink={linkStall} />
       </Card>
     </div>
   );

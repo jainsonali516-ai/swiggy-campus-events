@@ -34,28 +34,42 @@ const TYPE = new Map(EVENT_TYPES.map((t) => [t.key, t]));
 
 export const categoryOf = (text) => CATEGORIES.find((c) => c.match.test(text || ''))?.key || null;
 
-// How many stalls the event already has per category (live + waiting for approval)
+// Which plan category a stall fills: the organiser's choice ("counts as"), otherwise guessed from its tag or name
+export const stallCategory = (s) => (s.category && CAT.has(s.category) ? s.category : categoryOf(s.tag) || categoryOf(s.name));
+
+// What the event already has per category:
+//   approved  - live stalls          pending - stalls waiting for approval
+//   confirmed - vendors the organiser has confirmed who haven't set up their stall in the app yet
+// Once a confirmed vendor's stall is linked, the stall is counted instead (never both).
 export function haveByCategory(eventId) {
-  const have = Object.fromEntries(CATEGORIES.map((c) => [c.key, 0]));
-  const stalls = db.prepare(`SELECT name, tag, status FROM stalls WHERE event_id = ? AND status IN ('approved','pending')`).all(eventId);
+  const detail = Object.fromEntries(CATEGORIES.map((c) => [c.key, { approved: 0, pending: 0, confirmed: 0 }]));
+  const stalls = db.prepare(`SELECT name, tag, category, status FROM stalls WHERE event_id = ? AND status IN ('approved','pending')`).all(eventId);
   for (const s of stalls) {
-    const k = categoryOf(s.tag) || categoryOf(s.name);
-    if (k) have[k] += 1;
+    const k = stallCategory(s);
+    if (k) detail[k][s.status] += 1;
   }
-  return have;
+  const confirmed = db.prepare(`SELECT category FROM vendor_leads WHERE event_id = ? AND status = 'confirmed' AND stall_id IS NULL`).all(eventId);
+  for (const l of confirmed) if (detail[l.category]) detail[l.category].confirmed += 1;
+  const have = Object.fromEntries(Object.entries(detail).map(([k, d]) => [k, d.approved + d.pending + d.confirmed]));
+  return { have, detail };
 }
+
+// Stalls an organiser can link a confirmed vendor to (this event, not rejected)
+export const eventStalls = (eventId) => db.prepare(`SELECT id, name, tag, category, status FROM stalls
+  WHERE event_id = ? AND status != 'rejected' ORDER BY name`).all(eventId).map((s) => ({ ...s, counts_as: stallCategory(s) }));
 
 export function loadPlan(eventId) {
   const row = db.prepare('SELECT * FROM event_plans WHERE event_id = ?').get(eventId);
   const plan = row
     ? { ...row, needs: JSON.parse(row.needs) }
     : { event_id: eventId, event_type: null, footfall: null, notes: '', needs: {}, status: 'draft', sent_at: null };
-  const have = haveByCategory(eventId);
+  const { have, detail } = haveByCategory(eventId);
   const gaps = CATEGORIES.filter((c) => (plan.needs[c.key] || 0) > have[c.key])
     .map((c) => ({ key: c.key, label: c.label, need: plan.needs[c.key], have: have[c.key], missing: plan.needs[c.key] - have[c.key] }));
-  const leads = db.prepare(`SELECT l.*, u.name AS added_by FROM vendor_leads l JOIN users u ON u.id = l.created_by
+  const leads = db.prepare(`SELECT l.*, u.name AS added_by, st.name AS stall_name, st.status AS stall_status
+    FROM vendor_leads l JOIN users u ON u.id = l.created_by LEFT JOIN stalls st ON st.id = l.stall_id
     WHERE l.event_id = ? ORDER BY l.id DESC`).all(eventId);
-  return { plan, have, gaps, leads };
+  return { plan, have, have_detail: detail, gaps, leads };
 }
 
 // Validates and saves { event_type, footfall, notes, needs: { key: count } }
@@ -95,6 +109,43 @@ export async function findOnSwiggy(categoryKey) {
     ? `Simulated Swiggy data: cached Swiggy results${restaurants.length ? '' : `, and none of them are ${cat.label.toLowerCase()}`}. Connect Swiggy for live results near the college.`
     : null;
   return { simulated: Boolean(r.simulated), notice, category: cat.key, restaurants: restaurants.slice(0, 8) };
+}
+
+// Organiser: change a vendor's status. Leaving "confirmed" removes the link to their stall.
+export function setLeadStatus(eventId, leadId, status) {
+  if (!['shortlisted', 'contacted', 'confirmed', 'dismissed'].includes(status)) return { status: 400, error: 'Invalid status' };
+  const lead = db.prepare('SELECT id FROM vendor_leads WHERE id = ? AND event_id = ?').get(Number(leadId), eventId);
+  if (!lead) return { status: 404, error: 'Vendor not found' };
+  db.prepare(`UPDATE vendor_leads SET status = ?, stall_id = CASE WHEN ? = 'confirmed' THEN stall_id ELSE NULL END WHERE id = ?`)
+    .run(status, status, lead.id);
+  return { ok: true };
+}
+
+// Organiser: "this confirmed vendor's stall in the app is ..." (stall_id null = not set up yet).
+// The stall then counts for the vendor's category, even if its tag says something else.
+export function linkLeadStall(eventId, leadId, stallId) {
+  const lead = db.prepare('SELECT * FROM vendor_leads WHERE id = ? AND event_id = ?').get(Number(leadId), eventId);
+  if (!lead) return { status: 404, error: 'Vendor not found' };
+  if (lead.status !== 'confirmed') return { status: 409, error: 'Confirm the vendor first' };
+  if (stallId == null || stallId === '') {
+    db.prepare('UPDATE vendor_leads SET stall_id = NULL WHERE id = ?').run(lead.id);
+    return { ok: true };
+  }
+  const stall = db.prepare(`SELECT id FROM stalls WHERE id = ? AND event_id = ? AND status != 'rejected'`).get(Number(stallId), eventId);
+  if (!stall) return { status: 400, error: 'Pick a stall from this event' };
+  db.prepare('UPDATE vendor_leads SET stall_id = NULL WHERE stall_id = ? AND id != ?').run(stall.id, lead.id); // one vendor per stall
+  db.prepare('UPDATE vendor_leads SET stall_id = ? WHERE id = ?').run(stall.id, lead.id);
+  db.prepare('UPDATE stalls SET category = ? WHERE id = ?').run(lead.category, stall.id);
+  return { ok: true };
+}
+
+// Organiser: which plan category a stall counts as (null = guess from its tag)
+export function setStallCategory(stallId, category) {
+  if (category != null && category !== '' && !CAT.has(String(category))) return { status: 400, error: 'Pick a stall type' };
+  const stall = db.prepare('SELECT id FROM stalls WHERE id = ?').get(Number(stallId));
+  if (!stall) return { status: 404, error: 'Stall not found' };
+  db.prepare('UPDATE stalls SET category = ? WHERE id = ?').run(category ? String(category) : null, stall.id);
+  return { ok: true };
 }
 
 // Adds a vendor lead. source: 'organiser' (shortlisted by the organiser) or 'swiggy' (suggested by the Swiggy team)
