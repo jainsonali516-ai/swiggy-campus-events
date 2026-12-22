@@ -62,7 +62,7 @@ export function loadPlan(eventId) {
   const row = db.prepare('SELECT * FROM event_plans WHERE event_id = ?').get(eventId);
   const plan = row
     ? { ...row, needs: JSON.parse(row.needs) }
-    : { event_id: eventId, event_type: null, footfall: null, notes: '', needs: {}, status: 'draft', sent_at: null };
+    : { event_id: eventId, event_type: null, footfall: null, budget: null, wants_sponsors: 0, notes: '', needs: {}, status: 'draft', sent_at: null };
   const { have, detail } = haveByCategory(eventId);
   const gaps = CATEGORIES.filter((c) => (plan.needs[c.key] || 0) > have[c.key])
     .map((c) => ({ key: c.key, label: c.label, need: plan.needs[c.key], have: have[c.key], missing: plan.needs[c.key] - have[c.key] }));
@@ -80,6 +80,9 @@ export function savePlan(eventId, body) {
   let footfall = body?.footfall === '' || body?.footfall == null ? null : Number(body.footfall);
   if (footfall !== null && (!Number.isInteger(footfall) || footfall < 10 || footfall > 100000)) errors.footfall = 'Enter a number of people between 10 and 100000';
   const notes = String(body?.notes || '').trim().slice(0, 300);
+  const budget = body?.budget === '' || body?.budget == null ? null : Number(body.budget);
+  if (budget !== null && (!Number.isInteger(budget) || budget < 0 || budget > 10000000)) errors.budget = 'Enter a budget in ₹ from 0 to 1,00,00,000';
+  const wantsSponsors = body?.wants_sponsors ? 1 : 0;
   const needs = {};
   for (const [k, v] of Object.entries(body?.needs || {})) {
     const n = Number(v);
@@ -88,10 +91,10 @@ export function savePlan(eventId, body) {
     if (n > 0) needs[k] = n;
   }
   if (Object.keys(errors).length) return { errors };
-  db.prepare(`INSERT INTO event_plans (event_id, event_type, footfall, notes, needs) VALUES (?, ?, ?, ?, ?)
-    ON CONFLICT (event_id) DO UPDATE SET event_type = excluded.event_type, footfall = excluded.footfall,
-    notes = excluded.notes, needs = excluded.needs, updated_at = datetime('now')`)
-    .run(eventId, type, footfall, notes, JSON.stringify(needs));
+  db.prepare(`INSERT INTO event_plans (event_id, event_type, footfall, budget, wants_sponsors, notes, needs) VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT (event_id) DO UPDATE SET event_type = excluded.event_type, footfall = excluded.footfall, budget = excluded.budget,
+    wants_sponsors = excluded.wants_sponsors, notes = excluded.notes, needs = excluded.needs, updated_at = datetime('now')`)
+    .run(eventId, type, footfall, budget, wantsSponsors, notes, JSON.stringify(needs));
   return { ok: true };
 }
 

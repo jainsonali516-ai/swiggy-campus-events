@@ -103,14 +103,14 @@ export function OrganiserPlan() {
   const [finding, setFinding] = useState(null);
   const [copied, setCopied] = useState(false);
 
-  const apply = useCallback((x) => { setD((old) => ({ ...old, ...x })); setForm({ event_type: x.plan.event_type, footfall: x.plan.footfall ?? '', notes: x.plan.notes || '', needs: { ...x.plan.needs } }); }, []);
+  const apply = useCallback((x) => { setD((old) => ({ ...old, ...x })); setForm({ event_type: x.plan.event_type, footfall: x.plan.footfall ?? '', budget: x.plan.budget ?? '', wants_sponsors: Boolean(x.plan.wants_sponsors), notes: x.plan.notes || '', needs: { ...x.plan.needs } }); }, []);
   useEffect(() => { api('/organiser/plan').then(apply).catch((e) => setError(e.message)); }, [apply]);
   if (!d || !form) return error ? <ErrorBox>{error}</ErrorBox> : <FullPageSpinner />;
 
   const cats = Object.fromEntries(d.categories.map((c) => [c.key, c]));
   const type = d.event_types.find((t) => t.key === form.event_type);
-  const dirty = JSON.stringify({ t: form.event_type, f: String(form.footfall ?? ''), n: form.notes, x: form.needs })
-    !== JSON.stringify({ t: d.plan.event_type, f: String(d.plan.footfall ?? ''), n: d.plan.notes || '', x: d.plan.needs });
+  const dirty = JSON.stringify({ t: form.event_type, f: String(form.footfall ?? ''), b: String(form.budget ?? ''), s: form.wants_sponsors, n: form.notes, x: form.needs })
+    !== JSON.stringify({ t: d.plan.event_type, f: String(d.plan.footfall ?? ''), b: String(d.plan.budget ?? ''), s: Boolean(d.plan.wants_sponsors), n: d.plan.notes || '', x: d.plan.needs });
   const setNeed = (k, n) => setForm({ ...form, needs: { ...form.needs, [k]: Math.max(0, Math.min(20, n)) } });
   const pickType = (t) => {
     const empty = !Object.values(form.needs).some((n) => n > 0);
@@ -144,12 +144,19 @@ export function OrganiserPlan() {
           ))}
         </div>
         {fields.event_type && <p className="mt-1 text-sm text-nonveg">{fields.event_type}</p>}
-        <div className="mt-3 grid gap-3 md:grid-cols-[180px_1fr]">
+        <div className="mt-3 grid gap-3 md:grid-cols-[180px_180px_1fr]">
           <Input label="Expected people" type="number" inputMode="numeric" placeholder="e.g. 800" value={form.footfall} error={fields.footfall}
             onChange={(e) => setForm({ ...form, footfall: e.target.value })} />
+          <Input label="Budget in ₹ (optional)" type="number" inputMode="numeric" placeholder="e.g. 30000" value={form.budget} error={fields.budget}
+            onChange={(e) => setForm({ ...form, budget: e.target.value })} />
           <Input label="Notes for vendors (optional)" placeholder="e.g. evening shows, food area near the parking lot" value={form.notes}
             onChange={(e) => setForm({ ...form, notes: e.target.value })} />
         </div>
+        <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 text-sm" data-testid="wants-sponsors">
+          <input type="checkbox" className="mt-0.5 h-5 w-5 accent-brand" checked={form.wants_sponsors}
+            onChange={(e) => setForm({ ...form, wants_sponsors: e.target.checked })} />
+          <span><b>We're also looking for sponsors</b><span className="block text-xs text-muted">The Swiggy team sees this with your request and can suggest restaurant and café brands that may sponsor the event.</span></span>
+        </label>
       </Card>
 
       {/* 2. Stalls needed */}
@@ -239,7 +246,7 @@ export function OrganiserPlan() {
             <p className="mt-1">Sent ✓ The Swiggy team can see your plan and what's missing.{swiggyLeads.length ? ` They have suggested ${swiggyLeads.length} vendor${swiggyLeads.length > 1 ? 's' : ''}: see below.` : ' Their suggestions will appear below.'}</p>
           ) : (
             <>
-              <p className="mt-1 text-muted">Swiggy's partnerships team sees your event type, people expected and missing stalls, and suggests restaurant partners near the college.</p>
+              <p className="mt-1 text-muted">Swiggy's partnerships team sees your event type, people expected, budget, whether you want sponsors and the missing stalls, and suggests restaurant partners near the college.</p>
               <Button className="mt-2" onClick={send} loading={busy === 'send'} disabled={dirty || !d.gaps.length}>Send request to Swiggy</Button>
               {dirty && <p className="mt-1 text-xs text-muted">Save the plan first.</p>}
             </>
@@ -284,7 +291,8 @@ export function PartnerVendorRequests() {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h2 className="text-lg font-extrabold">{r.event.name}</h2>
-                <p className="text-sm text-muted">{r.type_label}{r.plan.footfall ? ` · about ${r.plan.footfall} people` : ''} · {r.event.start_date} to {r.event.end_date}{r.event.location ? ` · ${r.event.location}` : ''}</p>
+                <p className="text-sm text-muted">{r.type_label}{r.plan.footfall ? ` · about ${r.plan.footfall} people` : ''}{r.plan.budget != null ? ` · budget ₹${Number(r.plan.budget).toLocaleString('en-IN')}` : ''} · {r.event.start_date} to {r.event.end_date}{r.event.location ? ` · ${r.event.location}` : ''}</p>
+                {r.plan.wants_sponsors ? <p className="mt-1 inline-block rounded-md bg-[#fff6d6] px-2 py-0.5 text-xs font-bold text-[#8a6400]" data-testid="wants-sponsors-chip">🤝 Also looking for sponsors</p> : null}
                 {r.plan.notes && <p className="mt-1 text-sm">💬 "{r.plan.notes}"</p>}
               </div>
               <Chip tone={ours.length ? 'green' : 'orange'}>{ours.length ? `${ours.length} suggested` : 'Needs your help'}</Chip>

@@ -134,7 +134,7 @@ transaction(() => {
   otherStudents.forEach((s, i) => insReg.run(eventId, s.id, s.roll, i % 3 === 0 ? `98765432${10 + i}` : null));
   // The organiser's plan for the fest (draft: not yet sent to the Swiggy team), so the
   // "Plan & vendors" tab shows what's missing: 2 snack stalls wanted but 1 there, and no dessert stall.
-  db.prepare('INSERT INTO event_plans (event_id, event_type, notes, needs) VALUES (?, ?, ?, ?)').run(eventId, 'cultural',
+  db.prepare('INSERT INTO event_plans (event_id, event_type, budget, wants_sponsors, notes, needs) VALUES (?, ?, ?, ?, ?, ?)').run(eventId, 'cultural', 30000, 1, // sample budget
     'Main stage evening shows, food area near the parking lot',
     JSON.stringify({ snacks: 2, chaat: 1, meals: 1, chinese: 1, south: 1, rolls: 1, drinks: 1, desserts: 1 }));
 

@@ -201,6 +201,8 @@ CREATE TABLE IF NOT EXISTS event_plans (
   event_id   INTEGER PRIMARY KEY REFERENCES events(id),
   event_type TEXT,
   footfall   INTEGER,                                  -- expected number of people
+  budget     INTEGER,                                  -- food / vendor budget in ₹ (optional)
+  wants_sponsors INTEGER NOT NULL DEFAULT 0,           -- 1 = the society is also looking for sponsors
   notes      TEXT NOT NULL DEFAULT '',
   needs      TEXT NOT NULL DEFAULT '{}',               -- JSON { category: number of stalls wanted }
   status     TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','sent')), -- sent = asked Swiggy for help
@@ -260,6 +262,11 @@ if (stallCols.length && !stallCols.includes('loyalty_on')) {
 }
 if (stallCols.length && !stallCols.includes('category')) {
   db.exec('ALTER TABLE stalls ADD COLUMN category TEXT');
+}
+const planCols = db.prepare('PRAGMA table_info(event_plans)').all().map((c) => c.name);
+if (planCols.length && !planCols.includes('budget')) {
+  db.exec('ALTER TABLE event_plans ADD COLUMN budget INTEGER');
+  db.exec('ALTER TABLE event_plans ADD COLUMN wants_sponsors INTEGER NOT NULL DEFAULT 0');
 }
 const leadCols = db.prepare('PRAGMA table_info(vendor_leads)').all().map((c) => c.name);
 if (leadCols.length && !leadCols.includes('stall_id')) {
