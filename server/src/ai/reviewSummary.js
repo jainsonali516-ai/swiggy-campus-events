@@ -39,6 +39,8 @@ Action for the stall: <one practical suggestion>
 Only use what the reviews say. Do not invent facts.`;
 
 function parseLines(text) {
+  // Accept small formatting extras some models add: **bold**, bullets, headings
+  text = String(text || '').replace(/[*_#`]/g, '').replace(/^\s*[-•]\s*/gm, '');
   const pick = (label) => {
     const m = new RegExp(`^\\s*${label}\\s*:\\s*(.+)$`, 'im').exec(text);
     return m ? m[1].trim() : null;
@@ -62,7 +64,7 @@ async function geminiSummary(stallName, reviews) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM }] },
         contents: [{ role: 'user', parts: [{ text: reviewText(stallName, reviews) }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 2000 },
+        generationConfig: { temperature: 0.2, maxOutputTokens: 8000 }, // room for the model's thinking + 3 short lines
       }),
       signal: AbortSignal.timeout(30000),
     });
