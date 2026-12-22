@@ -9,6 +9,7 @@ import AppShell from '../components/AppShell.jsx';
 import { Card, ErrorBox, FullPageSpinner } from '../components/ui.jsx';
 import NotifyCard from '../components/NotifyCard.jsx';
 import { StarPicker, pickupTime } from '../components/food.jsx';
+import { LoyaltyCard, RewardCode } from '../components/Loyalty.jsx';
 
 const STEPS = [
   { key: 'placed', label: 'Order placed', sub: 'Waiting for the stall to accept' },
@@ -151,6 +152,12 @@ export default function OrderPage() {
               <span>{it.qty} × {it.name}</span><span>₹{it.price * it.qty}</span>
             </div>
           ))}
+          {order.discount > 0 && (
+            <div className="mt-1 flex justify-between text-ok"><span>🎁 Loyalty discount</span><span>−₹{order.discount}</span></div>
+          )}
+          {order.reward_discount > 0 && (
+            <div className="mt-1 flex justify-between text-ok"><span>🎁 Reward used</span><span>−₹{order.reward_discount}</span></div>
+          )}
           {order.platform_fee > 0 && (
             <div className="mt-1 flex justify-between text-muted"><span>Platform fee</span><span>₹{order.platform_fee}</span></div>
           )}
@@ -160,7 +167,15 @@ export default function OrderPage() {
           <p className="mt-2 text-xs text-faint">Placed at {timeOf(order.created_at)}</p>
         </Card>
 
+        {order.status === 'collected' && order.reward_earned && (
+          <Card className="p-4" data-testid="reward-earned">
+            <p className="font-extrabold">🎉 Your loyalty card is full: you earned ₹{order.reward_earned.amount} off!</p>
+            <p className="mb-2 text-sm text-muted">Use it on your next app order here, or show this code at the {order.stall_name} counter.</p>
+            {order.reward_earned.status === 'active' ? <RewardCode reward={order.reward_earned} stallName={order.stall_name} /> : <p className="text-sm text-muted">Code {order.reward_earned.code}: already used.</p>}
+          </Card>
+        )}
         {order.status === 'collected' && <ReviewCard order={order} onSaved={load} />}
+        {order.status === 'collected' && order.loyalty?.on && <LoyaltyCard card={order.loyalty} stallName={order.stall_name} showCodes={false} />}
 
         {!finished && (
           <Link to={`/board/${order.stall_id}`} className="block rounded-card border border-line bg-white py-3 text-center text-sm font-semibold">

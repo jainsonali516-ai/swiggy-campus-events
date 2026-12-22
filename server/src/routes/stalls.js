@@ -10,7 +10,7 @@ const router = Router();
 // Sold-out items ARE included (with is_available = 0) so the page can show them disabled.
 router.get('/:id/menu', (req, res) => {
   const stall = db.prepare(`
-    SELECT s.id, s.name, s.tag, s.description, s.is_open, s.status, s.order_prefix,
+    SELECT s.id, s.name, s.tag, s.description, s.is_open, s.status, s.order_prefix, s.loyalty_on,
            so.name AS society_name, e.slug AS event_slug, e.name AS event_name, ${RATING_COLS('s')}, ${QUEUE_COLS('s')}
     FROM stalls s
     JOIN events e ON e.id = s.event_id

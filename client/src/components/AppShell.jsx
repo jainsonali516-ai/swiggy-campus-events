@@ -30,6 +30,12 @@ export default function AppShell({ children, title, width = 'narrow' }) {
             </span>
           </Link>
           <div className="flex shrink-0 items-center gap-2 md:gap-3">
+            {user?.role === 'student' && (
+              <Link to="/rewards" title="My rewards" data-testid="rewards-link" className="whitespace-nowrap text-xs font-semibold text-brand hover:underline md:text-sm">
+                <span className="grid h-7 w-7 place-items-center rounded-full border border-brand/40 md:hidden">🎁</span>
+                <span className="hidden md:inline">🎁 Rewards</span>
+              </Link>
+            )}
             <Link to="/how-it-works" title="How it works" className="whitespace-nowrap text-xs font-semibold text-brand hover:underline md:text-sm">
               <span className="grid h-7 w-7 place-items-center rounded-full border border-brand/40 md:hidden">?</span>
               <span className="hidden md:inline">How it works</span>

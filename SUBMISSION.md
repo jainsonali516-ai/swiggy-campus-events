@@ -31,6 +31,7 @@ A mobile-first web app with four roles:
 - **Pickup time slots:** students can order now or choose a 15-minute pickup slot. Each slot is capped at what the stall can make in 15 minutes, so stalls are not overloaded and students skip the queue.
 - **Plan & vendors:** the organiser picks the event type and the food stalls it needs, sees which are missing, and finds vendors: college clubs, local vendors (shareable sign-up link) and restaurants on Swiggy (read-only search). They can ask the Swiggy partnerships team, who suggest restaurant partners from a new Vendor requests tab.
 - **AI review summary:** Claude turns each stall's reviews into Likes / Complaints / Suggestion for students, stall owners and the Swiggy food check. Falls back to a labelled keyword summary when no API key is set.
+- **Loyalty card:** stamps for every app order at a stall; Regular (5% off) after 3 orders, Loyal (10% off) after 8; every 5th order earns a ₹30 reward code usable in the app or shown at the stall counter on an offline visit. Stalls opt in and fund it; only app orders count, which keeps repeat business on the platform. Example settings, simulated money.
 
 ## Business model: how everyone earns
 Every campus order is paid through the platform, and the money is split automatically (calculated for every order in the prototype; the payment itself is simulated). For ₹100 of food:

@@ -10,6 +10,7 @@ import AppShell from '../components/AppShell.jsx';
 import RegisterSheet from '../components/RegisterSheet.jsx';
 import { Button, Card, EmptyState, ErrorBox, Spinner } from '../components/ui.jsx';
 import { BottomSheet, PickupPicker, QtyStepper, VegDot, WaitInfo, pickupTime } from '../components/food.jsx';
+import { priceWithLoyalty, useLoyaltyCard } from '../components/Loyalty.jsx';
 
 export default function CartPage() {
   const { user } = useAuth();
@@ -25,6 +26,7 @@ export default function CartPage() {
   const [soldOutIds, setSoldOutIds] = useState([]);
   const [slots, setSlots] = useState(null); // pickup slots for this stall
   const [pickupAt, setPickupAt] = useState(null); // null = as soon as possible
+  const [rewardId, setRewardId] = useState(null); // a loyalty reward to use on this order
 
   const loadEvent = useCallback(() => {
     if (!slug) return;
@@ -39,6 +41,7 @@ export default function CartPage() {
   }, [stallId]);
   useEffect(() => { loadSlots(); }, [loadSlots]);
   usePolling(loadSlots, 30000);
+  const [loyalty, loadLoyalty] = useLoyaltyCard(stallId);
 
   async function placeOrder() {
     setPaying(true); setError('');
@@ -46,7 +49,7 @@ export default function CartPage() {
     try {
       const d = await api('/orders', {
         method: 'POST',
-        body: { stall_id: cart.cart.stall.id, items: cart.lines.map((l) => ({ item_id: l.id, qty: l.qty })), pickup_at: pickupAt },
+        body: { stall_id: cart.cart.stall.id, items: cart.lines.map((l) => ({ item_id: l.id, qty: l.qty })), pickup_at: pickupAt, reward_id: rewardId },
       });
       cart.clear();
       navigate(`/orders/${d.order.id}?new=1`, { replace: true });
@@ -56,6 +59,7 @@ export default function CartPage() {
       if (e.data?.code === 'SOLD_OUT') setSoldOutIds(e.data.sold_out_ids || []);
       if (e.data?.code === 'NOT_REGISTERED') loadEvent();
       if (e.data?.code === 'SLOT_FULL' || e.data?.code === 'BAD_SLOT') { setPickupAt(null); loadSlots(); }
+      if (e.data?.code === 'REWARD_GONE') { setRewardId(null); loadLoyalty(); }
     } finally {
       setPaying(false);
     }
@@ -73,7 +77,8 @@ export default function CartPage() {
 
   const isStudent = user?.role === 'student';
   const fee = eventInfo?.fees?.platform_fee ?? 3; // flat platform fee per order (kept by Swiggy, simulated)
-  const toPay = cart.total + fee;
+  const price = priceWithLoyalty(loyalty, cart.total, rewardId); // loyalty discounts (the server checks them again)
+  const toPay = price.total + fee;
   const registered = eventInfo?.registered;
   const live = eventInfo?.stalls?.find((s) => s.id === cart.cart.stall.id); // queue + wait time right now
   const hasSoldOut = cart.lines.some((l) => soldOutIds.includes(l.id));
@@ -108,10 +113,27 @@ export default function CartPage() {
 
         <Card className="mt-3 p-4 text-sm">
           <div className="flex justify-between"><span className="text-muted">Item total</span><span>₹{cart.total}</span></div>
+          {price.discount > 0 && (
+            <div className="mt-1 flex justify-between text-ok" data-testid="loyalty-discount"><span>🎁 {loyalty.tier.label} discount ({price.percent}%)</span><span>−₹{price.discount}</span></div>
+          )}
+          {price.rewardDiscount > 0 && (
+            <div className="mt-1 flex justify-between text-ok"><span>🎁 Reward used</span><span>−₹{price.rewardDiscount}</span></div>
+          )}
           <div className="mt-1 flex justify-between"><span className="text-muted">Platform fee</span><span>₹{fee}</span></div>
           <div className="mt-1 flex justify-between"><span className="text-muted">Pickup fee</span><span className="text-ok">FREE</span></div>
           <div className="mt-3 flex justify-between border-t border-line pt-3 text-base font-extrabold"><span>To pay</span><span>₹{toPay}</span></div>
         </Card>
+
+        {loyalty?.rewards?.length > 0 && (
+          <label className="mt-3 flex cursor-pointer items-center gap-3 rounded-card border border-brand/40 bg-brand-soft p-3 text-sm" data-testid="use-reward">
+            <input type="checkbox" className="h-5 w-5 accent-brand" checked={!!rewardId}
+              onChange={(e) => setRewardId(e.target.checked ? loyalty.rewards[0].id : null)} />
+            <span><b>Use my ₹{loyalty.rewards[0].amount} reward</b> (code {loyalty.rewards[0].code})<span className="block text-xs text-muted">Or keep it and show the code at the counter next time.</span></span>
+          </label>
+        )}
+        {loyalty?.on && !loyalty.tier && loyalty.next_tier && (
+          <p className="mt-3 text-xs text-muted">🎁 This order is a stamp on your loyalty card. {loyalty.next_tier.orders_to_go} more collected order{loyalty.next_tier.orders_to_go > 1 ? 's' : ''} here and you get {loyalty.next_tier.percent}% off.</p>
+        )}
 
         {error && <div className="mt-3"><ErrorBox>{error}</ErrorBox></div>}
       </div>

@@ -5,13 +5,14 @@ import { slotsFor } from '../slots.js';
 import { requireAuth, requireRole } from '../auth.js';
 import { notifyOrderReady } from '../push.js';
 import { splitFor } from '../fees.js';
+import { priceOrder, stampCollected, cardFor } from '../loyalty.js';
 
 const router = Router();
 
 // Loads one order with its items and stall, in the shape the frontend uses.
 export function loadOrder(id) {
   const order = db.prepare(`
-    SELECT o.id, o.order_no, o.status, o.total, o.platform_fee, o.reject_reason, o.pickup_at, o.created_at, o.updated_at,
+    SELECT o.id, o.order_no, o.status, o.total, o.discount, o.reward_discount, o.platform_fee, o.reject_reason, o.pickup_at, o.created_at, o.updated_at,
            ${DUE('o')} AS is_due,
            o.student_id, o.stall_id, s.name AS stall_name, s.owner_id AS stall_owner_id,
            e.slug AS event_slug, e.name AS event_name
@@ -33,8 +34,10 @@ export function loadOrder(id) {
   return order;
 }
 
-// POST /api/orders  { stall_id, items: [{ item_id, qty }], pickup_at? }
+// POST /api/orders  { stall_id, items: [{ item_id, qty }], pickup_at?, reward_id? }
 // pickup_at: one of the slots from GET /api/stalls/:id/slots, or empty for "as soon as possible".
+// Loyalty (loyalty.js): the Regular/Loyal discount is applied here on the server; reward_id uses
+// one of the student's own ₹30 rewards for this stall.
 // Payment is SIMULATED ("Demo payment"): nothing is charged.
 router.post('/', requireRole('student'), (req, res) => {
   const stallId = Number(req.body?.stall_id);
@@ -87,7 +90,10 @@ router.post('/', requireRole('student'), (req, res) => {
   }
 
   // Prices always come from the database, never from the browser
-  const total = menu.reduce((sum, m) => sum + m.price * qtyById.get(m.id), 0);
+  const foodTotal = menu.reduce((sum, m) => sum + m.price * qtyById.get(m.id), 0);
+  const price = priceOrder({ studentId: req.user.id, stall, foodTotal, rewardId: req.body?.reward_id });
+  if (price.error) return res.status(409).json({ error: price.error, code: 'REWARD_GONE' });
+  const total = price.total; // what the student pays for the food, after loyalty discounts
 
   const orderId = transaction(() => {
     const seq = db.prepare('SELECT COALESCE(MAX(seq), 0) + 1 AS n FROM orders WHERE stall_id = ?').get(stallId).n;
@@ -95,9 +101,16 @@ router.post('/', requireRole('student'), (req, res) => {
     // Money split (simulated): platform fee + Swiggy commission, organiser share, vendor payout
     const split = splitFor(total);
     const id = Number(db.prepare(`INSERT INTO orders (stall_id, student_id, seq, order_no, status, total,
-        platform_fee, swiggy_commission, organiser_share, vendor_payout, pickup_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        platform_fee, swiggy_commission, organiser_share, vendor_payout, pickup_at, discount, reward_discount)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(stallId, req.user.id, seq, orderNo, 'placed', total,
-        split.platform_fee, split.swiggy_commission, split.organiser_share, split.vendor_payout, pickupAt).lastInsertRowid);
+        split.platform_fee, split.swiggy_commission, split.organiser_share, split.vendor_payout, pickupAt,
+        price.discount, price.reward_discount).lastInsertRowid);
+    if (price.reward) {
+      const used = db.prepare(`UPDATE loyalty_rewards SET status = 'used', used_where = 'app', used_order_id = ?, used_at = datetime('now')
+        WHERE id = ? AND status = 'active'`).run(id, price.reward.id);
+      if (used.changes !== 1) throw Object.assign(new Error('That reward was just used. Please refresh.'), { status: 409 });
+    }
     const insItem = db.prepare('INSERT INTO order_items (order_id, item_id, name_snapshot, price_snapshot, qty) VALUES (?, ?, ?, ?, ?)');
     for (const m of menu) insItem.run(id, m.id, m.name, m.price, qtyById.get(m.id)); // snapshot name + price
     return id;
@@ -129,8 +142,16 @@ router.patch('/:id/status', requireRole('vendor'), async (req, res) => {
   const reason = String(req.body?.reason || '').trim().slice(0, 140);
   if (status === 'rejected' && !reason) return res.status(400).json({ error: 'Please give a reason for rejecting' });
 
-  db.prepare(`UPDATE orders SET status = ?, reject_reason = ?, updated_at = datetime('now') WHERE id = ?`)
-    .run(status, status === 'rejected' ? reason : null, order.id);
+  transaction(() => {
+    db.prepare(`UPDATE orders SET status = ?, reject_reason = ?, updated_at = datetime('now') WHERE id = ?`)
+      .run(status, status === 'rejected' ? reason : null, order.id);
+    // Loyalty: a rejected order gives back the reward used on it; a collected order is a stamp
+    if (status === 'rejected') {
+      db.prepare(`UPDATE loyalty_rewards SET status = 'active', used_where = NULL, used_order_id = NULL, used_at = NULL
+        WHERE used_order_id = ?`).run(order.id);
+    }
+    if (status === 'collected') stampCollected(order, db.prepare('SELECT * FROM stalls WHERE id = ?').get(order.stall_id));
+  });
   const updated = loadOrder(order.id);
   delete updated.stall_owner_id;
 
@@ -178,6 +199,12 @@ router.get('/:id', requireAuth, (req, res) => {
   );
   if (!allowed) return res.status(404).json({ error: 'Order not found' });
   delete order.stall_owner_id;
+  if (u.role === 'student') {
+    // Loyalty card at this stall, and the reward this order earned (if it was a 5th stamp)
+    const stall = db.prepare('SELECT id, loyalty_on FROM stalls WHERE id = ?').get(order.stall_id);
+    order.loyalty = cardFor(u.id, stall);
+    order.reward_earned = db.prepare(`SELECT code, amount, status, expires_at FROM loyalty_rewards WHERE earned_order_id = ?`).get(order.id) || null;
+  }
   res.json({ order });
 });
 

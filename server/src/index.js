@@ -9,6 +9,7 @@ import orderRoutes from './routes/orders.js';
 import pushRoutes from './routes/push.js';
 import swiggyRoutes from './routes/swiggy.js';
 import partnerRoutes from './routes/partner.js';
+import loyaltyRoutes from './routes/loyalty.js';
 import cors from 'cors';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,6 +48,7 @@ app.use('/api/stalls', stallRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/push', pushRoutes);
 app.use('/api/swiggy', swiggyRoutes);
+app.use('/api/loyalty', loyaltyRoutes); // students: loyalty cards and rewards
 app.use('/api/partner', partnerRoutes); // Swiggy team: stall food checks + payment split
 
 // Unknown API route -> JSON 404 (instead of an HTML page)
@@ -54,6 +56,8 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // Any uncaught error -> JSON 500 with a readable message
 app.use((err, req, res, next) => {
+  // Errors the app raised on purpose with a 4xx status (e.g. "That reward was just used") are shown as they are
+  if (err.status >= 400 && err.status < 500 && err.expose !== false) return res.status(err.status).json({ error: err.message });
   console.error(err);
   res.status(500).json({ error: 'Something went wrong on the server' });
 });

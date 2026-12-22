@@ -11,6 +11,7 @@ import { photoUrl, shrinkPhoto } from '../lib/photos.js';
 import AppShell from '../components/AppShell.jsx';
 import { Button, Card, Chip, EmptyState, ErrorBox, FullPageSpinner } from '../components/ui.jsx';
 import { BottomSheet, Rating, ReviewSummary, VegDot, pickupTime } from '../components/food.jsx';
+import { VendorLoyalty } from '../components/Loyalty.jsx';
 
 const STATUS_TONE = { approved: 'green', pending: 'orange', rejected: 'red' };
 const STEP_ICON = { approved: '✅', pending: '⏳', rejected: '❌' };
@@ -50,6 +51,7 @@ function OrderCard({ order, onAction, busy, isNew }) {
           <p className="text-3xl font-extrabold leading-none tracking-tight">#{order.order_no}</p>
           <p className="mt-1 text-xs text-muted">{order.student_name} · {minutesAgo(order.created_at)}</p>
           {order.pickup_at && <p className="mt-1 inline-block rounded-md bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand">🕒 Pickup at {pickupTime(order.pickup_at)}</p>}
+          {order.discount + order.reward_discount > 0 && <p className="ml-1 mt-1 inline-block rounded-md bg-ok-soft px-2 py-0.5 text-xs font-bold text-ok">🎁 Loyal customer · −₹{order.discount + order.reward_discount}</p>}
         </div>
         <p className="text-lg font-extrabold">₹{order.total}</p>
       </div>
@@ -343,14 +345,14 @@ export default function VendorHome() {
             <StallExtras stall={stall} onChange={load} />
 
             {/* Tabs */}
-            <div className="mt-4 grid grid-cols-2 rounded-xl bg-surface p-1 text-sm font-semibold md:mt-6 md:max-w-md">
-              {[['orders', `Orders${stall.active_orders ? ` (${stall.active_orders})` : ''}`], ['menu', 'Menu & stock']].map(([key, label]) => (
+            <div className="mt-4 grid grid-cols-3 rounded-xl bg-surface p-1 text-sm font-semibold md:mt-6 md:max-w-lg">
+              {[['orders', `Orders${stall.active_orders ? ` (${stall.active_orders})` : ''}`], ['menu', 'Menu & stock'], ['loyalty', '🎁 Loyalty']].map(([key, label]) => (
                 <button key={key} onClick={() => setTab(key)}
                   className={`rounded-lg py-2 ${tab === key ? 'bg-white shadow-sm' : 'text-muted'}`}>{label}</button>
               ))}
             </div>
             <div className="mt-4">
-              {tab === 'orders' ? <OrdersTab stall={stall} /> : <MenuTab stall={stall} />}
+              {tab === 'orders' ? <OrdersTab stall={stall} /> : tab === 'loyalty' ? <VendorLoyalty stall={stall} /> : <MenuTab stall={stall} />}
             </div>
           </>
         )}

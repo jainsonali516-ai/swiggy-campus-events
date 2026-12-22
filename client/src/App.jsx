@@ -16,6 +16,7 @@ import HowItWorks from './pages/HowItWorks.jsx';
 import StallPage from './pages/StallPage.jsx';
 import CartPage from './pages/CartPage.jsx';
 import OrderPage from './pages/OrderPage.jsx';
+import RewardsPage from './pages/RewardsPage.jsx';
 import { CartProvider } from './lib/cart.jsx';
 import LiveBoard from './pages/LiveBoard.jsx';
 import ReadyToast from './components/ReadyToast.jsx';
@@ -54,6 +55,7 @@ export default function App() {
         {/* Public: live order board for a stall */}
         <Route path="/board/:stallId" element={<LiveBoard />} />
         <Route path="/orders/:id" element={<RequireRole role="student"><OrderPage /></RequireRole>} />
+        <Route path="/rewards" element={<RequireRole role="student"><RewardsPage /></RequireRole>} />
         {/* NEW-3 "Order from Swiggy" (students): real Swiggy cart, demo checkout */}
         <Route path="/swiggy" element={<RequireRole role="student"><SwiggyHome /></RequireRole>} />
         <Route path="/swiggy/r/:id" element={<RequireRole role="student"><SwiggyRestaurant /></RequireRole>} />

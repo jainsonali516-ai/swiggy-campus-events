@@ -2,6 +2,7 @@
 import { Router } from 'express';
 import { db, RATING_COLS, QUEUE_COLS, DUE, waitMinutes, photoIds } from '../db.js';
 import { requireRole } from '../auth.js';
+import { LOYALTY, findCounterReward } from '../loyalty.js';
 
 const router = Router();
 router.use(requireRole('vendor')); // every route below is vendor-only
@@ -15,7 +16,7 @@ export function ownStall(stallId, userId) {
 router.get('/dashboard', (req, res) => {
   const stalls = db.prepare(`
     SELECT s.id, s.name, s.tag, s.status, s.organiser_status, s.swiggy_status, s.swiggy_note, s.fssai_no,
-           s.is_open, s.order_prefix, so.name AS society_name, e.slug AS event_slug, ${RATING_COLS('s')}, ${QUEUE_COLS('s')},
+           s.is_open, s.order_prefix, s.loyalty_on, so.name AS society_name, e.slug AS event_slug, ${RATING_COLS('s')}, ${QUEUE_COLS('s')},
            (SELECT COALESCE(SUM(o.total), 0) FROM orders o WHERE o.stall_id = s.id AND o.status != 'rejected') AS food_total,
            (SELECT COALESCE(SUM(o.vendor_payout), 0) FROM orders o WHERE o.stall_id = s.id AND o.status != 'rejected') AS vendor_payout,
            (SELECT COUNT(*) FROM orders o WHERE o.stall_id = s.id AND o.status IN ('placed','preparing','ready')) AS active_orders,
@@ -39,7 +40,7 @@ router.get('/stalls/:id/orders', (req, res) => {
     const items = db.prepare('SELECT name_snapshot AS name, qty FROM order_items WHERE order_id = ?');
     return orders.map((o) => ({ ...o, items: items.all(o.id) }));
   };
-  const cols = `o.id, o.order_no, o.status, o.total, o.reject_reason, o.pickup_at, ${DUE('o')} AS is_due, o.created_at, o.updated_at, u.name AS student_name`;
+  const cols = `o.id, o.order_no, o.status, o.total, o.reject_reason, o.discount, o.reward_discount, o.pickup_at, ${DUE('o')} AS is_due, o.created_at, o.updated_at, u.name AS student_name`;
   const active = db.prepare(`SELECT ${cols} FROM orders o JOIN users u ON u.id = o.student_id
     WHERE o.stall_id = ? AND o.status IN ('placed','preparing','ready') ORDER BY o.id ASC`).all(stall.id);
   const done = db.prepare(`SELECT ${cols} FROM orders o JOIN users u ON u.id = o.student_id
@@ -84,6 +85,65 @@ router.patch('/stalls/:id/prep', (req, res) => {
   if (!Number.isInteger(m) || m < 1 || m > 60) return res.status(400).json({ error: 'Minutes per order must be a whole number from 1 to 60' });
   db.prepare('UPDATE stalls SET prep_minutes = ? WHERE id = ?').run(m, stall.id);
   res.json({ prep_minutes: m });
+});
+
+// ---------- Loyalty card (see loyalty.js) ----------
+// GET /api/vendor/stalls/:id/loyalty: is it on, the rules, and how it's going
+router.get('/stalls/:id/loyalty', (req, res) => {
+  const stall = ownStall(req.params.id, req.user.id);
+  if (!stall) return res.status(404).json({ error: 'Stall not found' });
+  const perStudent = db.prepare(`SELECT COUNT(*) AS n FROM orders WHERE stall_id = ? AND status = 'collected' GROUP BY student_id`).all(stall.id);
+  const minTier = Math.min(...LOYALTY.tiers.map((t) => t.min));
+  const r = db.prepare(`SELECT
+      SUM(status = 'active' AND expires_at > datetime('now')) AS active,
+      SUM(used_where = 'app') AS used_app, SUM(used_where = 'counter') AS used_counter, COUNT(*) AS issued
+    FROM loyalty_rewards WHERE stall_id = ?`).get(stall.id);
+  const d = db.prepare(`SELECT COALESCE(SUM(discount + reward_discount), 0) AS given,
+      SUM(discount + reward_discount > 0) AS orders FROM orders WHERE stall_id = ? AND status != 'rejected'`).get(stall.id);
+  res.json({
+    on: Boolean(stall.loyalty_on),
+    rules: LOYALTY,
+    stats: {
+      customers: perStudent.length,
+      repeat_customers: perStudent.filter((p) => p.n >= 2).length,
+      regulars: perStudent.filter((p) => p.n >= minTier).length,
+      rewards_issued: r.issued || 0, rewards_active: r.active || 0,
+      used_in_app: r.used_app || 0, used_at_counter: r.used_counter || 0,
+      discount_given: d.given, discounted_orders: d.orders || 0,
+    },
+  });
+});
+
+// PATCH /api/vendor/stalls/:id/loyalty  { on }: start or stop the loyalty card.
+// Stopping ends the Regular/Loyal discount and new rewards; codes already earned still work until they expire.
+router.patch('/stalls/:id/loyalty', (req, res) => {
+  const stall = ownStall(req.params.id, req.user.id);
+  if (!stall) return res.status(404).json({ error: 'Stall not found' });
+  const on = req.body?.on ? 1 : 0;
+  db.prepare('UPDATE stalls SET loyalty_on = ? WHERE id = ?').run(on, stall.id);
+  res.json({ on: Boolean(on) });
+});
+
+// Offline visit: the student shows a reward code at the counter.
+// POST /api/vendor/loyalty/check  { code }: what the code is worth (only codes for this vendor's stalls)
+const showReward = (r) => ({ code: r.code, amount: r.amount, status: r.status, used_where: r.used_where, used_at: r.used_at,
+  expires_at: r.expires_at, expired: Boolean(r.expired), stall_name: r.stall_name, student_name: r.student_name.split(' ')[0] });
+router.post('/loyalty/check', (req, res) => {
+  const r = findCounterReward(req.body?.code, req.user.id);
+  if (!r) return res.status(404).json({ error: 'No reward with this code at your stall. Check the letters and try again.' });
+  res.json({ reward: showReward(r) });
+});
+
+// POST /api/vendor/loyalty/redeem  { code }: give the discount at the counter and mark the code used
+router.post('/loyalty/redeem', (req, res) => {
+  const r = findCounterReward(req.body?.code, req.user.id);
+  if (!r) return res.status(404).json({ error: 'No reward with this code at your stall. Check the letters and try again.' });
+  if (r.status !== 'active') return res.status(409).json({ error: 'This reward was already used', reward: showReward(r) });
+  if (r.expired) return res.status(409).json({ error: 'This reward has expired', reward: showReward(r) });
+  const done = db.prepare(`UPDATE loyalty_rewards SET status = 'used', used_where = 'counter', used_at = datetime('now')
+    WHERE id = ? AND status = 'active'`).run(r.id);
+  if (done.changes !== 1) return res.status(409).json({ error: 'This reward was already used' });
+  res.json({ reward: showReward(findCounterReward(r.code, req.user.id)) });
 });
 
 // POST /api/vendor/stalls/:id/photos  { image: "data:image/jpeg;base64,..." }: add a stall photo.

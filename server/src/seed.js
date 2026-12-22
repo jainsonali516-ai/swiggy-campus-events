@@ -177,6 +177,29 @@ transaction(() => {
     }
   }
 
+  // ---------- Loyalty card (loyalty.js): every approved stall runs it in the demo ----------
+  db.prepare(`UPDATE stalls SET loyalty_on = 1 WHERE status = 'approved'`).run();
+  // Ishita is a regular at Maggi & Chai Point: 9 collected app orders in all (with the 2 above/below),
+  // so she is "Loyal" (10% off), has 4 of 5 stamps, and a ₹30 reward from her 5th order to use.
+  {
+    const ishita = otherStudents[0].id;
+    const stallId = stallIds.A;
+    const menu = itemsOf(stallId);
+    for (let j = 0; j < 7; j++) {
+      const seq = (seqByStall.A = (seqByStall.A || 0) + 1);
+      const m = menu[j % menu.length];
+      const ago = `-${3 * 24 - j * 7} hours`;
+      const sp = splitFor(m.price);
+      const orderId = Number(insOrder.run(stallId, ishita, seq, `A-${String(seq).padStart(3, '0')}`, 'collected', m.price,
+        sp.platform_fee, sp.swiggy_commission, sp.organiser_share, sp.vendor_payout, ago, ago).lastInsertRowid);
+      insOI.run(orderId, m.id, m.name, m.price, 1);
+    }
+    const fifth = db.prepare(`SELECT id, created_at FROM orders WHERE student_id = ? AND stall_id = ? AND status = 'collected'
+      ORDER BY created_at, id LIMIT 1 OFFSET 4`).get(ishita, stallId);
+    db.prepare(`INSERT INTO loyalty_rewards (code, student_id, stall_id, amount, earned_order_id, expires_at, created_at)
+      VALUES ('CHAI30', ?, ?, 30, ?, datetime(?, '+30 days'), ?)`).run(ishita, stallId, fifth.id, fifth.created_at, fifth.created_at);
+  }
+
   // ---------- Today ----------
   // [stall prefix, status, minutes ago]
   const sampleOrders = [
@@ -219,4 +242,5 @@ console.log('  organiser@demo.in   organiser');
 console.log('  swiggy@demo.in      Swiggy team (food licence checks + money split)');
 console.log('  student@demo.in     student (not yet registered for the event)');
 console.log('  vendor@demo.in      vendor (Maggi & Chai Point, Dance Club)');
+console.log('  ishita@demo.in      student, a "Loyal" regular at Maggi & Chai Point (reward code CHAI30)');
 console.log(`\nEvent page: ${config.publicAppUrl}/e/utsav-2026`);

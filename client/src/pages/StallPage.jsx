@@ -10,6 +10,7 @@ import AppShell from '../components/AppShell.jsx';
 import { ErrorBox, Chip, Card, EmptyState, Button } from '../components/ui.jsx';
 import { BottomSheet, CartBar, FilterChips, QtyStepper, Rating, ReviewSummary, StallPhotos, StallTile, VegDot, WaitInfo } from '../components/food.jsx';
 import { photoUrl } from '../lib/photos.js';
+import { LoyaltyCard, useLoyaltyCard } from '../components/Loyalty.jsx';
 
 function filterItems(items, f) {
   let list = items.filter((i) => {
@@ -31,6 +32,7 @@ export default function StallPage() {
   const [error, setError] = useState('');
   const [filters, setFilters] = useState({ veg: params.get('veg') === '1', nonveg: params.get('nonveg') === '1' });
   const [switchFor, setSwitchFor] = useState(null); // item waiting for "Clear cart and switch stall?"
+  const [loyalty] = useLoyaltyCard(stallId); // the student's loyalty card here (students only)
 
   const load = useCallback(() => {
     api(`/stalls/${stallId}/menu`).then((d) => { setData(d); setError(''); }).catch((e) => setError(e.message));
@@ -80,6 +82,9 @@ export default function StallPage() {
             {stall.description && <p className="mt-3 text-sm text-muted">{stall.description}</p>}
             {stall.photo_ids?.length > 0 && <div className="mt-3"><StallPhotos stallId={stall.id} ids={stall.photo_ids} /></div>}
             {stall.is_open ? <div className="mt-3 md:max-w-2xl"><WaitInfo minutes={stall.wait_minutes} queue={stall.queue_count} prep={stall.prep_minutes} stallName={stall.name} /></div> : null}
+            {loyalty ? <LoyaltyCard card={loyalty} /> : stall.loyalty_on ? (
+              <p className="mt-3 rounded-xl bg-brand-soft p-3 text-sm md:max-w-2xl" data-testid="loyalty-teaser">🎁 <b>Loyalty card:</b> regulars get 5–10% off, and every 5th order earns a ₹30 reward. Log in as a student to collect stamps.</p>
+            ) : null}
             {data.reviews?.length > 0 && <div className="md:max-w-2xl"><ReviewSummary stallId={stall.id} /></div>}
             {data.reviews?.length > 0 && <Reviews reviews={data.reviews} />}
             {!stall.is_open && (

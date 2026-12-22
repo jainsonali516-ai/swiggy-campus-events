@@ -67,6 +67,7 @@ CREATE TABLE IF NOT EXISTS stalls (
   swiggy_note   TEXT,                                  -- reason shown to the vendor if the Swiggy team rejects
   is_open       INTEGER NOT NULL DEFAULT 1,
   prep_minutes  INTEGER NOT NULL DEFAULT 4,            -- the stall owner's estimate: minutes to make one order
+  loyalty_on    INTEGER NOT NULL DEFAULT 0,            -- 1 = the stall runs the loyalty card (see loyalty.js)
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -100,6 +101,9 @@ CREATE TABLE IF NOT EXISTS orders (
   vendor_payout    INTEGER NOT NULL DEFAULT 0,         -- the rest, goes to the stall
   reject_reason TEXT,
   pickup_at     TEXT,                                  -- chosen pickup slot (UTC); NULL = as soon as possible
+  -- Loyalty (see loyalty.js). total is AFTER these: food price - discount - reward_discount.
+  discount        INTEGER NOT NULL DEFAULT 0,          -- frequency discount (Regular 5% / Loyal 10%)
+  reward_discount INTEGER NOT NULL DEFAULT 0,          -- a ₹30 stamp reward used on this order
   created_at    TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (stall_id, seq)                               -- unique per stall (a stall belongs to one event)
@@ -218,6 +222,23 @@ CREATE TABLE IF NOT EXISTS vendor_leads (
   created_by    INTEGER NOT NULL REFERENCES users(id),
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Loyalty rewards: earned with every 5th collected order at a stall. Used once, in the app
+-- (used_where 'app') or shown at the stall counter on an offline visit (used_where 'counter').
+CREATE TABLE IF NOT EXISTS loyalty_rewards (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  code            TEXT NOT NULL UNIQUE,                -- 6 characters, e.g. "K7M2QX"
+  student_id      INTEGER NOT NULL REFERENCES users(id),
+  stall_id        INTEGER NOT NULL REFERENCES stalls(id),
+  amount          INTEGER NOT NULL,                    -- ₹ off
+  earned_order_id INTEGER REFERENCES orders(id),
+  status          TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','used')),
+  used_where      TEXT CHECK (used_where IN ('app','counter')),
+  used_order_id   INTEGER REFERENCES orders(id),
+  used_at         TEXT,
+  expires_at      TEXT NOT NULL,
+  created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;
 
 db.exec(SCHEMA);
@@ -231,6 +252,13 @@ if (stallCols.length && !stallCols.includes('prep_minutes')) {
 const orderCols = db.prepare('PRAGMA table_info(orders)').all().map((c) => c.name);
 if (orderCols.length && !orderCols.includes('pickup_at')) {
   db.exec('ALTER TABLE orders ADD COLUMN pickup_at TEXT');
+}
+if (stallCols.length && !stallCols.includes('loyalty_on')) {
+  db.exec('ALTER TABLE stalls ADD COLUMN loyalty_on INTEGER NOT NULL DEFAULT 0');
+}
+if (orderCols.length && !orderCols.includes('discount')) {
+  db.exec('ALTER TABLE orders ADD COLUMN discount INTEGER NOT NULL DEFAULT 0');
+  db.exec('ALTER TABLE orders ADD COLUMN reward_discount INTEGER NOT NULL DEFAULT 0');
 }
 if (!stallCols.includes('swiggy_status') && !process.argv[1]?.endsWith('seed.js')) {
   console.error('\n*** The database is from an older version of the app. Run:  npm run seed  ***\n');
