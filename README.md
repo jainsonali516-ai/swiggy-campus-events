@@ -117,7 +117,7 @@ The repository includes [`render.yaml`](render.yaml), so Render sets everything 
 
 **How the hosted version differs from the laptop version:**
 - **Swiggy uses saved menus**, labelled "Simulated Swiggy data" (`SWIGGY_FORCE_FALLBACK=true`). The team's Swiggy sign-in stays on the laptop, so nobody on the public site can use the team's real Swiggy cart. Live Swiggy is shown in the demo video.
-- **The demo data resets** on every restart or deploy (`npm run start:demo` seeds, then starts).
+- **The demo data resets** on every restart or deploy (`npm run start:demo` seeds, then starts). On the live site the stall boards start empty (`SEED_TODAY_ORDERS=false`), so new orders are easy to see; past orders with reviews and loyalty stamps stay. Locally, `npm run seed` also adds today's sample orders.
 - **The free plan sleeps** after 15 minutes without visitors, so the first visit after that takes about 1 minute.
 - Notification keys and the login secret are created automatically. Push works because the site is HTTPS.
 - QR codes use the site's own address automatically (`RENDER_EXTERNAL_URL`).

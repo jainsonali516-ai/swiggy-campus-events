@@ -13,7 +13,7 @@
     "build": "npm run build -w client",
     "phone": "node server/scripts/phone-link.js",
     "start": "node server/src/index.js",
-    "start:demo": "node server/src/seed.js && node server/src/index.js"
+    "start:demo": "SEED_TODAY_ORDERS=false node server/src/seed.js && node server/src/index.js"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

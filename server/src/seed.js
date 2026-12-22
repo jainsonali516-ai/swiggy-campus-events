@@ -139,6 +139,9 @@ transaction(() => {
     JSON.stringify({ snacks: 2, chaat: 1, meals: 1, chinese: 1, south: 1, rolls: 1, drinks: 1, desserts: 1 }));
 
   // ---------- Some orders, so the live board and stats are not empty ----------
+  // SEED_TODAY_ORDERS=false skips today's sample orders (an empty live board for recording a demo).
+  // Past orders stay: they carry the student reviews and Ishita's loyalty stamps.
+  const todayOrders = process.env.SEED_TODAY_ORDERS !== 'false';
   const insOrder = db.prepare(`INSERT INTO orders (stall_id, student_id, seq, order_no, status, total,
       platform_fee, swiggy_commission, organiser_share, vendor_payout, created_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', ?), datetime('now', ?))`);
@@ -185,7 +188,7 @@ transaction(() => {
     const ishita = otherStudents[0].id;
     const stallId = stallIds.A;
     const menu = itemsOf(stallId);
-    for (let j = 0; j < 7; j++) {
+    for (let j = 0; j < (todayOrders ? 7 : 8); j++) { // one more when today's sample order of hers is skipped
       const seq = (seqByStall.A = (seqByStall.A || 0) + 1);
       const m = menu[j % menu.length];
       const ago = `-${3 * 24 - j * 7} hours`;
@@ -209,7 +212,7 @@ transaction(() => {
     ['D', 'collected', 50], ['D', 'collected', 40], ['D', 'ready', 8],
     ['E', 'preparing', 7], ['F', 'collected', 30], ['G', 'placed', 1],
   ];
-  sampleOrders.forEach(([prefix, status, minsAgo], i) => {
+  if (todayOrders) sampleOrders.forEach(([prefix, status, minsAgo], i) => {
     const stallId = stallIds[prefix];
     const seq = (seqByStall[prefix] = (seqByStall[prefix] || 0) + 1);
     const menu = itemsOf(stallId);
