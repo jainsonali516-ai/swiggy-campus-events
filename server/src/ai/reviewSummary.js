@@ -13,6 +13,9 @@ import { db } from '../db.js';
 
 const MODEL = 'claude-opus-5-5';
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+// When a model is busy (HTTP 503) or missing, the next one is tried
+const GEMINI_MODELS = [...new Set([GEMINI_MODEL, 'gemini-3.7-flash', 'gemini-3.6-flash'])];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MIN_REVIEWS = 2; // below this there is nothing to summarise
 
 let client = null;
@@ -57,8 +60,23 @@ let geminiOffUntil = 0;
 const geminiPossible = () => Boolean(process.env.GEMINI_API_KEY) && Date.now() >= geminiOffUntil;
 async function geminiSummary(stallName, reviews) {
   if (!geminiPossible()) return null;
+  for (const model of GEMINI_MODELS) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const r = await geminiCall(model, stallName, reviews);
+      if (r.ok) return r.summary;
+      if (r.busy && attempt === 1) { await sleep(1500); continue; } // busy: wait a moment, try once more
+      if (r.busy || r.missing) break; // still busy or not found: try the next model
+      return null; // key problem, rate limit or bad answer: stop here
+    }
+  }
+  console.warn('AI review summary: all Gemini models busy; using the basic summary for now.');
+  return null;
+}
+
+// One request to one Gemini model. Returns { ok, summary } or { busy } / { missing } / {}.
+async function geminiCall(model, stallName, reviews) {
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`, {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
       body: JSON.stringify({
@@ -74,22 +92,27 @@ async function geminiSummary(stallName, reviews) {
         console.warn(`AI review summary: Gemini refused the request (HTTP ${res.status}). Check GEMINI_API_KEY; using the basic summary.`);
         geminiOffUntil = Date.now() + 10 * 60 * 1000;
       } else if (res.status === 404) {
-        console.warn(`AI review summary: Gemini model "${GEMINI_MODEL}" not found. Set GEMINI_MODEL to a current model; using the basic summary.`);
-        geminiOffUntil = Date.now() + 10 * 60 * 1000;
+        console.warn(`AI review summary: Gemini model "${model}" not found, trying the next one. (GEMINI_MODEL sets the first choice.)`);
+        return { missing: true };
+      } else if (res.status === 500 || res.status === 503) {
+        console.warn(`AI review summary: Gemini model "${model}" is busy (HTTP ${res.status}).`);
+        return { busy: true };
       } else if (res.status === 429) {
         console.warn('AI review summary: Gemini rate limit reached; using the basic summary for now.');
         geminiOffUntil = Date.now() + 60 * 1000;
       } else {
         console.warn(`AI review summary: Gemini error ${res.status}; using the basic summary.`);
       }
-      return null;
+      return {};
     }
     const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('\n');
-    return parseLines(text); // null if blocked or not in the expected 3-line shape
+    const summary = parseLines(text); // null if blocked or not in the expected 3-line shape
+    if (!summary) console.warn(`AI review summary: Gemini "${model}" answer was not in the expected shape; using the basic summary.`);
+    return summary ? { ok: true, summary } : {};
   } catch {
     console.warn('AI review summary: could not reach Gemini; using the basic summary.');
     geminiOffUntil = Date.now() + 60 * 1000;
-    return null;
+    return {};
   }
 }
 
